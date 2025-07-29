@@ -7,7 +7,7 @@
 
 ## Members
 * Jerome Khoury (s4004264)
-* Student Name 2 (sXXXXX)
+* Tim Ung (s4071444)
 * Student Name 3 (sXXXXX)
 * Student Name 4 (sXXXXX)
 

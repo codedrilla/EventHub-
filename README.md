@@ -8,7 +8,7 @@
 ## Members
 * Jerome Khoury (s4004264)
 * Tim Ung (s4071444)
-* Student Name 3 (sXXXXX)
+* Nathaniel Kong (s3964304)
 * Student Name 4 (sXXXXX)
 
 ## Records

@@ -6,7 +6,7 @@
 ## Group-PX-XX
 
 ## Members
-* Student Name 1 (sXXXXX)
+* Jerome Khoury (s4004264)
 * Student Name 2 (sXXXXX)
 * Student Name 3 (sXXXXX)
 * Student Name 4 (sXXXXX)

@@ -3,7 +3,7 @@
 
 # Group Information
 
-## Group-PX-XX
+## Group-P07-04
 
 ## Members
 * Jerome Khoury (s4004264)

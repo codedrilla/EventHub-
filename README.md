@@ -17,6 +17,7 @@
 * Github Project Board : https://github.com/orgs/cosc2299-2025/projects/8/views/2
 * Github Issue Tracker: https://github.com/cosc2299-2025/team-project-group-p07-04/issues
 * Communication Tool : https://teams.microsoft.com/l/team/19%3AWTEh_LWAK8dAqiPwuKSp0ayTpBCdDqDpyW-sQ302zw01%40thread.tacv2/conversations?groupId=93c49fc4-8e00-4d84-a51e-d2d522a32cc3&tenantId=d1323671-cdbe-4417-b4d4-bdb24b51316b
+* User Stories: https://rmiteduau.sharepoint.com/:x:/r/sites/Group-P07-04/Shared%20Documents/General/User%20Stories.xlsx?d=w901e6193d43c4ee98c1175440bb5a337&csf=1&web=1&e=est3ss
 
 ## Definition of Done (DoD)
 

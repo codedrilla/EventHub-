@@ -10,6 +10,7 @@
 * Tim Ung (s4071444)
 * Nathaniel Kong (s3964304)
 * Harnoor Jot Aulakh (s4089266)
+* Thierry Keane (s4043824)
 
 ## Records
 

@@ -9,7 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @SpringBootApplication
 public class WebappApplication {
 
-	public static void main(String[] args) {
+	public static void main(String[] args) { //Main Spring Boot entry point
 		SpringApplication.run(WebappApplication.class, args);
 	}
 

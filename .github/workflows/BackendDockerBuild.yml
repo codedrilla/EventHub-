@@ -1,0 +1,33 @@
+name: Backend Docker Build
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/BackendDockerBuild.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+  workflow_dispatch: {}
+
+jobs:
+  build-backend-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          platforms: linux/amd64
+          tags: eventhub-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

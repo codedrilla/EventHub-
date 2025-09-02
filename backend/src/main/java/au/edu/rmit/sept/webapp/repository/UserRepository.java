@@ -1,7 +1,10 @@
 package au.edu.rmit.sept.webapp.repository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class UserRepository { //Data access layer
@@ -25,8 +28,5 @@ public class UserRepository { //Data access layer
 
         // Execute insert
         jdbc.update(sql, name, unixTimestamp, desc, attendeesStr, organiserID);
-
-        // SQLite doesn't support RETURNING in JDBC by default, but you can fetch last insert ID
-        Integer newId = jdbc.queryForObject("SELECT last_insert_rowid()", Integer.class);
     }
 }

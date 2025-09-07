@@ -15,7 +15,7 @@ public class UserRepository { //Data access layer
     }
 
     public void createEvent(String name, String date, String time, String desc, List<String> attendees, int organiserID) {
-        String sql = "INSERT INTO Event (Event_Name, Event_DateTime, Event_Description, Event_Attendees, Event_OrganiserID) "
+        String sql = "INSERT INTO Events (Event_Name, Event_DateTime, Event_Description, Event_Attendees, Event_OrganiserID) "
                    + "VALUES (?, ?, ?, ?, ?)";
 
         // Combine into LocalDateTime and convert to Unix timestamp

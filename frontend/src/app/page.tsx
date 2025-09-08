@@ -4,10 +4,10 @@ import Image from 'next/image'
 export default function page() {
 
   // highlighters
-  const [isLoginOn, setIsLoginOn] = useState(false);
+  const [isLoginOn, setIsLoginOn] = useState(true);
   const [isStudent, setIsStudent] = useState(true);
 
-  // User States
+  // Registration States
   const [accType, setAccType] = useState("")
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
@@ -17,6 +17,12 @@ export default function page() {
 
   // Password Info
   const [passInfo, setPassInfo] = useState(false)
+  const [loginPassOn, setLoginPassOn] = useState(false)
+  const [RegPassOn, setRegPassOn] = useState(false)
+
+  // Login States
+  const [emailInput, setEmailInput] = useState("")
+  const [passInput, setPassInput] = useState("") 
 
 
   function handleRegistration() {
@@ -64,11 +70,11 @@ export default function page() {
               {/* User Filling Section */}
               <div className='flex flex-col items-center gap-10 mt-12 w-full'>
                   {/* Email */}
-                  <input className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Email'></input>
+                  <input onChange={(e)=>{setEmailInput(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Enter Email'></input>
                   
                   {/* Password */}
                   <div className = "flex items-center gap-2">
-                    <input className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Password'></input>
+                    <input onChange={(e)=>{setPassInput(e.target.value)}} type={loginPassOn ? "" : "password"} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Enter Password'></input>
                     <Image alt='norLogo' src ="/info.png" width={90} height={200} className = "flex h-auto w-auto cursor-pointer"/>
                   </div>
 
@@ -102,7 +108,7 @@ export default function page() {
               </div>
 
               <input onChange={(e)=>{setEmail(e.target.value)}} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Email'/>
-              <input onChange ={(e)=>{setPassword(e.target.value)}} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
+              <input onChange ={(e)=>{setPassword(e.target.value)}} type={RegPassOn ? "" : "password"} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
 
               <button onClick={()=>{handleRegistration()}} className='bg-black text-white w-1/2 font-bold text-lg py-1 rounded-xl cursor-pointer'>Create Account</button>
 

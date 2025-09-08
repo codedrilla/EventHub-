@@ -19,6 +19,14 @@ export default function page() {
   const [passInfo, setPassInfo] = useState(false)
 
 
+  function handleRegistration() {
+    throw new Error('Function not implemented.');
+  }
+
+  function handleLogin() {
+    throw new Error('Function not implemented.');
+  }
+
   return (
     <div className = "w-screen h-screen bg-white flex">
 
@@ -65,7 +73,7 @@ export default function page() {
                   </div>
 
                   {/* Login Button */}
-                  <button className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
+                  <button onClick={()=>{handleLogin()}} className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
               </div>
 
             </div> 
@@ -82,21 +90,21 @@ export default function page() {
 
                 {/* Account Type */}
                 <div className='flex justify-between gap-2 w-1/2 border-2 rounded-md mb-4'>
-                  <button onClick={()=>{setIsStudent(true)}}className= {`w-full rounded-md font-semibold text-center cursor-pointer ${isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Student</button>
-                  <button onClick={()=>{setIsStudent(false)}}className= {`w-full rounded-md font-semibold text-center cursor-pointer ${!isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Organizer</button>
+                  <button onClick={()=>{setIsStudent(true);setAccType("student")}}className= {`w-full rounded-md font-semibold text-center cursor-pointer ${isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Student</button>
+                  <button onClick={()=>{setIsStudent(false);setAccType("organizer")}}className= {`w-full rounded-md font-semibold text-center cursor-pointer ${!isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Organizer</button>
                 </div>
             
               </div>
 
               <div className='flex gap-2 w-full justify-between'>
-                <input className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='First Name'/>
-                <input className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
+                <input onChange ={(e)=>{setFirstName(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='First Name'/>
+                <input onChange ={(e)=>{setLastName(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
               </div>
 
-              <input className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Email'/>
-              <input className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
+              <input onChange={(e)=>{setEmail(e.target.value)}} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Email'/>
+              <input onChange ={(e)=>{setPassword(e.target.value)}} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
 
-              <button className='bg-black text-white w-1/2 font-bold text-lg py-1 rounded-xl cursor-pointer'>Create Account</button>
+              <button onClick={()=>{handleRegistration()}} className='bg-black text-white w-1/2 font-bold text-lg py-1 rounded-xl cursor-pointer'>Create Account</button>
 
 
             </div>

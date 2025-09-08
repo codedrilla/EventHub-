@@ -108,7 +108,11 @@ export default function page() {
               </div>
 
               <input onChange={(e)=>{setEmail(e.target.value)}} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Email'/>
-              <input onChange ={(e)=>{setPassword(e.target.value)}} type={RegPassOn ? "" : "password"} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
+
+              <div className='relative w-full'>
+                <input onChange ={(e)=>{setPassword(e.target.value)}} type={RegPassOn ? "" : "password"} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
+                <Image onClick={()=>{setRegPassOn(!RegPassOn)}} alt='norLogo' src ={RegPassOn ? "/passOff.png" : "/passOn.png"} width={25} height={20} className = "absolute cursor-pointer inset-y-2 right-1"/>
+              </div>
 
               <button onClick={()=>{handleRegistration()}} className='bg-black text-white w-1/2 font-bold text-lg py-1 rounded-xl cursor-pointer'>Create Account</button>
 

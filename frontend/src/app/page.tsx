@@ -4,16 +4,33 @@ import Image from 'next/image'
 export default function page() {
 
   // highlighters
-  const [isLoginOn, setIsLoginOn] = useState(true);
+  const [isLoginOn, setIsLoginOn] = useState(false);
   const [isStudent, setIsStudent] = useState(true);
 
-  // Registration States
-  const [accType, setAccType] = useState("")
-  const [firstName, setFirstName] = useState("")
-  const [lastName, setLastName] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  // Validating Email
+  const email_regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
+  // Registration States
+  type User = {
+    acctType:string,
+    firstName:string,
+    lastName:string,
+    email:string, 
+    password:string
+  }
+  
+  const [registrationDetails, setRegistrationDetails] = useState<User>({acctType:"", firstName:"",lastName:"", email:"", password:""});
+  
+  const handleInputs = (e:React.ChangeEvent<HTMLInputElement>)=>{
+    setRegistrationDetails(
+        prev=>
+        ({
+          ...prev,
+          [e.target.id]: e.target.value
+        })
+      )
+  }
+  
 
   // Password Info
   const [passInfo, setPassInfo] = useState(false)
@@ -23,7 +40,6 @@ export default function page() {
   // Login States
   const [emailInput, setEmailInput] = useState("")
   const [passInput, setPassInput] = useState("") 
-
 
   function handleRegistration() {
     throw new Error('Function not implemented.');
@@ -70,12 +86,12 @@ export default function page() {
               {/* User Filling Section */}
               <div className='flex flex-col items-center gap-10 mt-12 w-full'>
                   {/* Email */}
-                  <input onChange={(e)=>{setEmailInput(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Enter Email'></input>
+                  <input onChange={(e)=>{setEmailInput(e.target.value)}} className = "w-3/4 border-1 outline-none px-2 py-1 rounded-xl text-black border-[#133336] h-10" placeholder='Enter Email' />
                   
                   {/* Password */}
-                  <div className = "flex items-center gap-2 relative">
-                    <input onChange={(e)=>{setPassInput(e.target.value)}} type={loginPassOn ? "" : "password"} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Enter Password'></input>
-                    <Image onClick={()=>{setLoginPassOn(!loginPassOn)}} alt='norLogo' src ={loginPassOn ? "/passOff.png" : "/passOn.png"} width={25} height={20} className = "absolute cursor-pointer inset-y-2 right-1"/>
+                  <div className = "flex w-3/4 items-center gap-2 h-10 border-1 border-[#133336] px-2 rounded-xl">
+                    <input maxLength={20} onChange={(e)=>{setPassInput(e.target.value)}} type={loginPassOn ? "" : "password"} className = "flex h-full w-full rounded-xl text-black outline-none" placeholder='Enter Password' />
+                    <Image onClick={()=>{setLoginPassOn(!loginPassOn)}} alt='norLogo' src ={loginPassOn ? "/passOff.svg" : "/passOn.svg"} width={25} height={20} className = "flex h-[3.5vh] cursor-pointer"/>
                   </div>
 
                   {/* Login Button */}
@@ -96,22 +112,25 @@ export default function page() {
 
                 {/* Account Type */}
                 <div className='flex justify-between gap-2 w-1/2 border-2 rounded-md mb-4'>
-                  <button onClick={()=>{setIsStudent(true);setAccType("student")}}className= {`w-full rounded-md font-semibold text-center cursor-pointer ${isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Student</button>
-                  <button onClick={()=>{setIsStudent(false);setAccType("organizer")}}className= {`w-full rounded-md font-semibold text-center cursor-pointer ${!isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Organizer</button>
+                  <button onClick={()=>{setIsStudent(true); setRegistrationDetails(prev=>({...prev, acctType:"student"}))}} className= {`w-full rounded-md font-semibold text-center cursor-pointer ${isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Student</button>
+                  <button onClick={()=>{setIsStudent(false); setRegistrationDetails(prev=>({...prev, acctType:"organiser"}))}} className= {`w-full rounded-md font-semibold text-center cursor-pointer ${!isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Organizer</button>
                 </div>
             
               </div>
 
-              <div className='flex gap-2 w-full justify-between'>
-                <input onChange ={(e)=>{setFirstName(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='First Name'/>
-                <input onChange ={(e)=>{setLastName(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
+              <div className='flex gap-2 w-full justify-between h-10'>
+                <input id="firstName" maxLength={20} onChange ={handleInputs}  className = "border-1 px-2 py-1 outline-none  rounded-xl text-black border-[#133336]" placeholder='First Name'/>
+                <input id="lastName"  maxLength={20} onChange ={handleInputs}  className = "border-1 px-2 py-1  outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
               </div>
+              
+              <input id='email' onChange={handleInputs} className = "w-full outline-none border-1 px-2 py-1 rounded-xl text-black border-[#133336] h-10" placeholder='Set Email'/>
 
-              <input onChange={(e)=>{setEmail(e.target.value)}} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Email'/>
-
-              <div className='relative w-full'>
-                <input onChange ={(e)=>{setPassword(e.target.value)}} type={RegPassOn ? "" : "password"} className = "w-full border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Set Password'/>
-                <Image onClick={()=>{setRegPassOn(!RegPassOn)}} alt='norLogo' src ={RegPassOn ? "/passOff.png" : "/passOn.png"} width={25} height={20} className = "absolute cursor-pointer inset-y-2 right-1"/>
+              <div className='w-full flex items-center relative'>
+                <div className='flex w-full border-1 border-[#133336] rounded-xl items-center px-2 py-1'>
+                  <input id="password" maxLength={20} onChange ={handleInputs} type={RegPassOn ? "" : "password"} className = "flex w-full outline-none text-black " placeholder='Set Password'/>
+                  <img onClick={()=>{setRegPassOn(!RegPassOn)}} src ={RegPassOn ? "/passOff.svg" : "/passOn.svg"} className = "cursor-pointer flex h-[3.5vh]" ></img>
+                </div>
+                <img src ="/info.png" className = "absolute cursor-pointer flex h-[2vh] -right-6"></img>
               </div>
 
               <button onClick={()=>{handleRegistration()}} className='bg-black text-white w-1/2 font-bold text-lg py-1 rounded-xl cursor-pointer'>Create Account</button>

@@ -73,9 +73,9 @@ export default function page() {
                   <input onChange={(e)=>{setEmailInput(e.target.value)}} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Enter Email'></input>
                   
                   {/* Password */}
-                  <div className = "flex items-center gap-2">
+                  <div className = "flex items-center gap-2 relative">
                     <input onChange={(e)=>{setPassInput(e.target.value)}} type={loginPassOn ? "" : "password"} className = "border-1 px-2 py-1 rounded-xl text-black border-[#133336]" placeholder='Enter Password'></input>
-                    <Image alt='norLogo' src ="/info.png" width={90} height={200} className = "flex h-auto w-auto cursor-pointer"/>
+                    <Image onClick={()=>{setLoginPassOn(!loginPassOn)}} alt='norLogo' src ={loginPassOn ? "/passOff.png" : "/passOn.png"} width={25} height={20} className = "absolute cursor-pointer inset-y-2 right-1"/>
                   </div>
 
                   {/* Login Button */}

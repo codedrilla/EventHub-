@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import Image from 'next/image'
-export default function page() {
+export default function Page() {
 
   // highlighters
   const [isLoginOn, setIsLoginOn] = useState(false);

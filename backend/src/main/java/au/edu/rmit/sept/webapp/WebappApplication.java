@@ -6,14 +6,15 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+// temporary change to test back end CI
 @SpringBootApplication
 public class WebappApplication {
 
-	public static void main(String[] args) { //Main Spring Boot entry point
-		SpringApplication.run(WebappApplication.class, args);
-	}
+    public static void main(String[] args) { // Main Spring Boot entry point
+        SpringApplication.run(WebappApplication.class, args);
+    }
 
-	@Bean
+    @Bean
     public CommandLineRunner dbCheck(JdbcTemplate jdbc) {
         return args -> {
             //jdbc.execute("CREATE TABLE IF NOT EXISTS check_tbl(id INTEGER PRIMARY KEY, name TEXT)");

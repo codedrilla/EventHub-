@@ -1,32 +1,49 @@
 package au.edu.rmit.sept.webapp;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-import org.springframework.boot.CommandLineRunner;
-
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.boot.test.context.SpringBootTest;
 import au.edu.rmit.sept.webapp.service.UserService;
 
 import java.util.List;
 
-@SpringBootApplication
-public class CreateEventTest {
-    public static void main(String[] args) {
-        SpringApplication.run(CreateEventTest.class, args);
-    }
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-    @Bean
-    public CommandLineRunner dbCheck(UserService userService) {
-        return args -> {
-            userService.createEvent(
-                "Test Event",
+@SpringBootTest
+class CreateEventTest {
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void testCreateEventInsertsRow() {
+        // randomise name each time
+        String uniqueName = "JUnit Test Event " + System.currentTimeMillis();
+        int organiserId = 1;
+
+        // call create event and test if the function throws error or not
+        assertDoesNotThrow(() -> userService.createEvent(
+                uniqueName,
                 "2025-09-07",
                 "22:00",
-                "This is a test event.",
+                "This is a JUnit test event.",
                 List.of("alice", "bob"),
-                1
-            );
-            System.out.println("Event created successfully.");
-        };
+                organiserId));
+
+        // check if the event is actually created and exist in the database
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                Integer.class,
+                uniqueName, organiserId);
+
+        assertThat(count).isEqualTo(1);
+
+        // delete it from database
+        jdbc.update(
+                "DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                uniqueName, organiserId);
     }
 }

@@ -1,0 +1,162 @@
+/* === Full-width hero section === */
+.fullBleed {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  border-radius: 0;
+
+}
+
+/* HERO */
+/* HERO: smaller, responsive height */
+.hero {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 52vh, 560px); /* ↓ was 1000px */
+  overflow: hidden;
+  border-radius: 0;
+}
+
+/* Show a nicer part of the photo if needed */
+.heroImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%; /* tweak 0%..100% to shift the crop */
+  display: block;
+  border-radius: 0;
+}
+
+/* Overlay card: move it DOWN */
+.overlay {
+  position: absolute;
+  left: 108px;
+  top: 140px; /* ↑ was 10px; increase to push it lower */
+  width: 320px;
+  background: rgba(255,255,255,.88);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  backdrop-filter: blur(2px);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #111827;
+  margin: 6px 0;
+}
+.icon {
+  width: 18px;
+  display: inline-flex;
+  justify-content: center;
+}
+.rsvpBtn {
+  margin-top: 12px;
+  width: 160px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid #0f3b47;
+  background: #245a67;
+  color: #e6f0f2;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* === Body content === */
+.body {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+  background: #fff;
+  color: #0f172a;
+  border-radius: 0;
+
+}
+
+/* Title bar: left title, right button */
+.titleBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+}
+.title {
+  font-size: 28px;
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 800;
+}
+.galleryBtn {
+  border-radius: 999px;
+  border: 1px solid var(--border, #d1d5db);
+  background: #e6f0f2;
+  color: #0f3b47;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+
+/* Paragraphs and description */
+.blurb {
+  margin: 10px 0 22px;
+  color: #374151;
+}
+.h2 {
+  font-size: 24px;
+  margin: 28px 0 12px;
+  font-weight: 800;
+}
+.detailsList {
+  display: grid;
+  gap: 6px;
+  color: #111827;
+}
+.para {
+  margin: 8px 0;
+  color: #111827;
+}
+
+/* CTA button row */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 40px;
+}
+.primaryBtn {
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primaryBtn:hover {
+  background: #256f6f;
+}
+.secondaryBtn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Related events section */
+.related {
+  margin: 48px 0;
+}
+.related h3 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+:where(.fullBleed, .hero) { overflow: visible; }

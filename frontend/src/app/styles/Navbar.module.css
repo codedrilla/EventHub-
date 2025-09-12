@@ -1,0 +1,46 @@
+/* Header bar */
+.header {
+  background: var(--brand);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-bottom: 40px;
+}
+
+/* Inner layout (3-column grid: menu | brand | profile) */
+.inner {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  max-width: 100%;      
+  margin: 0 auto;
+  height: 72px;
+  padding: 0 16px;      
+}
+
+/* Icon buttons */
+.iconBtn {
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.inner > .iconBtn:first-child { justify-self: start; }
+.inner > .iconBtn:last-child { justify-self: end; }
+
+/* Brand */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+}
+
+/* Logo */
+.logoImg {
+  height: 100%;
+  max-height: 90px;
+  width: auto;
+  display: block;
+  margin-top: 13px;
+}

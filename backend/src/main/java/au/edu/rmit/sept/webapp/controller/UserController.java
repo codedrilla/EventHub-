@@ -4,9 +4,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.List;
 import au.edu.rmit.sept.webapp.service.UserService;
-import au.edu.rmit.sept.webapp.controller.EventCreateRequest;
+import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
 
 @RestController
 @RequestMapping("/api")

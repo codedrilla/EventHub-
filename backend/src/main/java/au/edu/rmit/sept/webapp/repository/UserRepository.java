@@ -32,7 +32,7 @@ public class UserRepository { //Data access layer
     }
 
     public void addAttendee(int userID, int eventID){
-        String sql = "INSERT INTO Event_Attendees (EventID, UserID) VALUES (?, ?)";
+        String sql = "INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)";
         jdbc.update(sql, eventID, userID);
     }
 }

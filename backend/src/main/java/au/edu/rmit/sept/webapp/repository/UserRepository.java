@@ -30,4 +30,9 @@ public class UserRepository { //Data access layer
         // Execute insert
         jdbc.update(sql, name, unixTimestampStart, desc, organiserID, unixTimestampEnd, category, String.join(",", keywords));
     }
+
+    public void addAttendee(int userID, int eventID){
+        String sql = "INSERT INTO Event_Attendees (EventID, UserID) VALUES (?, ?)";
+        jdbc.update(sql, eventID, userID);
+    }
 }

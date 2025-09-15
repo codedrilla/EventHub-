@@ -16,4 +16,8 @@ public class UserService { //Business logic layer
     public void createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords) {
         userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords);
     }
+
+    public void addAttendee(int userID, int eventID){
+        
+    }
 }

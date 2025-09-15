@@ -8,8 +8,7 @@ export const events: Event[] = [
     date: "29 Aug 2025",
     location: "MSAC Stadium",
     blurb: "WE ARE BACK! Our annual badminton tournament is happening soon!",
-    imageUrl:
-      "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1000&auto=format&fit=crop",
+    imageUrl: "/badminton.png",
     link: "/events/badminton-2025-08-29",
   },
   {
@@ -18,8 +17,7 @@ export const events: Event[] = [
     date: "3 September 2025",
     location: "MSAC Stadium",
     blurb: "Our weekly basketball tournament is happening as usual!",
-    imageUrl:
-      "https://images.unsplash.com/photo-1518065893535-efe9b58756c3?q=80&w=1000&auto=format&fit=crop",
+    imageUrl: "/basketball.webp",
     link: "/events/weekly-basketball-2025-09-03",
   },
   {
@@ -29,8 +27,7 @@ export const events: Event[] = [
     location: "Melbourne City",
     blurb:
       "Join us for an ice-cream Social Event where you can enjoy good food and make friends!",
-    imageUrl:
-      "https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?q=80&w=1000&auto=format&fit=crop",
+    imageUrl: "/icecream.png",
     link: "/events/icecream-social-2025-11-30",
   },
 ];

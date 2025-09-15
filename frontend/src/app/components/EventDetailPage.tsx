@@ -1,61 +1,47 @@
 import Image from "next/image";
 import FilterButton from "./FilterButton";
+import styles from "../styles/EventDetailPage.module.css";
 
 export default function EventDetailPage() {
   return (
     <>
-      {/* Section Header */}
-      <div className="sectionHeader">
-        <h2>Event Details</h2>
-        <FilterButton />
-      </div>
-
-      {/* Event Poster / Banner */}
-      <div className="eventHero">
-        <Image
-          src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80"
-          alt="Badminton Tournament Poster"
-          width={1200}
-          height={400}
-          className="heroImg"
-        />
-      </div>
-
-      {/* Event Core Information */}
-      <div className="eventInfo">
-        <h1 className="eventTitle">Badminton Tournament</h1>
-        <div className="meta">
-          <div className="row">
-            <span>29 Aug 2025</span>
-          </div>
-          <div className="row">
-            <span>MSAC Stadium</span>
+      
+      {/* Full-bleed hero using your module classes */}
+      <section className={styles.fullBleed}>
+        <div className={styles.hero}>
+          <Image
+            src="/badminton.png"
+            alt="Badminton Tournament Poster"
+            width={1600}
+            height={700}
+            className={styles.heroImg}
+          />
+          <div className={styles.overlay}>
+            <div className={styles.row}><span className={styles.icon}>📅</span><span>29 Aug 2025</span></div>
+            <div className={styles.row}><span className={styles.icon}>📍</span><span>MSAC Stadium</span></div>
+            <button className={styles.rsvpBtn}>RSVP</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Event Description */}
-      <section className="eventDescription">
-        <h3>About this event</h3>
-        <p>
+      <section className={styles.body}>
+        <div className={styles.titleBar}>
+          <h1 className={styles.title}>Badminton Tournament</h1>
+          <button className={styles.galleryBtn}>Open Gallery</button>
+        </div>
+
+        <p className={styles.blurb}>
           WE ARE BACK! Our annual badminton tournament is happening soon.
-          Join us for a day of fun and competition!
+          Join us for a day of fun and competition! It&apos;s going to be exciting — don&apos;t miss out!
         </p>
-        <p>
-          It&apos;s going to be exciting — don&apos;t miss out!
-        </p>
-      </section>
 
-      {/* RSVP and Action Buttons */}
-      <section className="eventActions">
-        <button className="primaryBtn">RSVP</button>
-        <button className="secondaryBtn">Share</button>
-      </section>
+        <h2 className={styles.h2}>About this event</h2>
+        <p className={styles.para}>This is placeholder copy for the wireframe.</p>
 
-      {/* Related Events */}
-      <section className="relatedEvents">
-        <h3>Other events you may like</h3>
-        <div className="grid">{/* <EventCard /> list here */}</div>
+        <div className={styles.actions}>
+         
+          <button className={styles.secondaryBtn}>Share</button>
+        </div>
       </section>
     </>
   );

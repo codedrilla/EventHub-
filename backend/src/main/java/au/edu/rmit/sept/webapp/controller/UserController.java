@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import au.edu.rmit.sept.webapp.service.UserService;
+import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
 
 @RestController
@@ -17,13 +18,22 @@ public class UserController { //Web layer (handles HTTP requests)
     public String createEvent(@RequestBody EventCreateRequest eventRequest) {
         userService.createEvent(
             eventRequest.getName(),
-            eventRequest.getDate(),
-            eventRequest.getTime(),
+            eventRequest.getStartDate(),
+            eventRequest.getStartTime(),
+            eventRequest.getEndDate(),
+            eventRequest.getEndTime(),
             eventRequest.getDesc(),
-            eventRequest.getAttendees(),
-            eventRequest.getOrganiserID()
+            eventRequest.getOrganiserID(),
+            eventRequest.getCategory(),
+            eventRequest.getKeywords()
         );
 
         return "Event created successfully!";
+    }
+
+    @PostMapping("/add_attendee")
+    public String addAttendee(@RequestBody AttendeeAddRequest attendeeRequest) {
+        userService.addAttendee(attendeeRequest.getUserID(), attendeeRequest.getEventID());
+        return "Attendee added successfully!";
     }
 }

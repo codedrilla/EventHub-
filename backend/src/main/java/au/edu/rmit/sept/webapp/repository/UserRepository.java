@@ -14,19 +14,20 @@ public class UserRepository { //Data access layer
         this.jdbc = jdbc;
     }
 
-    public void createEvent(String name, String date, String time, String desc, List<String> attendees, int organiserID) {
-        String sql = "INSERT INTO Events (Event_Name, Event_DateTime, Event_Description, Event_Attendees, Event_OrganiserID) "
-                   + "VALUES (?, ?, ?, ?, ?)";
+    public void createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords) {
+        String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         // Combine into LocalDateTime and convert to Unix timestamp
-        String dateTimeStr = date + " " + time;
+        String dateTimeStrStart = startDate + " " + startTime;
+        String dateTimeStrEnd = endDate + " " + endTime;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        LocalDateTime localDateTime = LocalDateTime.parse(dateTimeStr, formatter);
-        long unixTimestamp = Timestamp.valueOf(localDateTime).getTime() / 1000;
-
-        String attendeesStr = String.join(",", attendees);
+        LocalDateTime localDateTimeStart = LocalDateTime.parse(dateTimeStrStart, formatter);
+        LocalDateTime localDateTimeEnd = LocalDateTime.parse(dateTimeStrEnd, formatter);
+        long unixTimestampStart = Timestamp.valueOf(localDateTimeStart).getTime() / 1000;
+        long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
 
         // Execute insert
-        jdbc.update(sql, name, unixTimestamp, desc, attendeesStr, organiserID);
+        jdbc.update(sql, name, unixTimestampStart, desc, organiserID, unixTimestampEnd, category, String.join(",", keywords));
     }
 }

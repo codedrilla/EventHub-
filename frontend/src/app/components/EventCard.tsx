@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Image from "next/image";
 import styles from "../styles/EventCard.module.css";
 
 export type Event = {
@@ -15,7 +15,13 @@ export default function EventCard({ e }: { e: Event }) {
   return (
     <article className={styles.card}>
       <div className={styles.mediaWrap}>
-        <img src={e.imageUrl} alt={e.title} className={styles.media} />
+        <Image
+          src={e.imageUrl}
+          alt={e.title}
+          width={640}   
+          height={360} 
+          className={styles.media}
+        />
       </div>
 
       <div className={styles.body}>

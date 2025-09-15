@@ -1,61 +1,62 @@
-import styles from "../styles/EventDetailPage.module.css";
+import Image from "next/image";
+import FilterButton from "./FilterButton";
 
 export default function EventDetailPage() {
   return (
     <>
-      {/* FULL-BLEED HERO */}
-      <div className={styles.fullBleed}>
-        <div className={styles.hero}>
-          <img
-            src="/badminton.png"
-            alt="Badminton Tournament"
-            className={styles.heroImg}
-          />
+      {/* Section Header */}
+      <div className="sectionHeader">
+        <h2>Event Details</h2>
+        <FilterButton />
+      </div>
 
-          {/* semi-transparent card on the left */}
-          <div className={styles.overlay}>
-            <div className={styles.row}>
-              <span className={styles.icon}>📅</span>29 Aug 2025
-            </div>
-            <div className={styles.row}>
-              <span className={styles.icon}>📍</span>MSAC Stadium
-            </div>
-            <div className={styles.row}>
-              <span className={styles.icon}>💵</span>$25 per pax
-            </div>
-            <button className={styles.rsvpBtn}>RSVP</button>
+      {/* Event Poster / Banner */}
+      <div className="eventHero">
+        <Image
+          src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80"
+          alt="Badminton Tournament Poster"
+          width={1200}
+          height={400}
+          className="heroImg"
+        />
+      </div>
+
+      {/* Event Core Information */}
+      <div className="eventInfo">
+        <h1 className="eventTitle">Badminton Tournament</h1>
+        <div className="meta">
+          <div className="row">
+            <span>29 Aug 2025</span>
+          </div>
+          <div className="row">
+            <span>MSAC Stadium</span>
           </div>
         </div>
       </div>
 
-      {/* BODY */}
-      <div className={styles.body}>
-        <div className={styles.titleBar}>
-          <h1 className={styles.title}>Badminton Tournament</h1>
-          <button className={styles.galleryBtn}>Event Gallery</button>
-        </div>
-
-        <p className={styles.blurb}>
-          Compete in our Badminton Tournament! Test your skills in a knockout
-          format, meet fellow players, and play for prizes. All levels welcome.
+      {/* Event Description */}
+      <section className="eventDescription">
+        <h3>About this event</h3>
+        <p>
+          WE ARE BACK! Our annual badminton tournament is happening soon.
+          Join us for a day of fun and competition!
         </p>
-
-        <h2 className={styles.h2}>Event details</h2>
-        <div className={styles.detailsList}>
-          <div><strong>Venue:</strong> MSAC Stadium</div>
-          <div><strong>Date:</strong> 29 Aug 2025</div>
-          <div><strong>Entry fees:</strong> $25 per pax</div>
-        </div>
-
-        <h2 className={styles.h2}>Terms and Condition</h2>
-        <p className={styles.para}>
-          Entrants must be 16 years or older, and entrants under 18 must have a
-          parent's or Legal guardian's consent.
+        <p>
+          It&apos;s going to be exciting — don&apos;t miss out!
         </p>
-        <p className={styles.para}>
-          Bring your own equipments as it won’t be provided by the organizer!
-        </p>
-      </div>
+      </section>
+
+      {/* RSVP and Action Buttons */}
+      <section className="eventActions">
+        <button className="primaryBtn">RSVP</button>
+        <button className="secondaryBtn">Share</button>
+      </section>
+
+      {/* Related Events */}
+      <section className="relatedEvents">
+        <h3>Other events you may like</h3>
+        <div className="grid">{/* <EventCard /> list here */}</div>
+      </section>
     </>
   );
 }

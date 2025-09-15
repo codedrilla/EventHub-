@@ -1,7 +1,7 @@
 import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
 
-const events: Event[] = [
+export const events: Event[] = [
   {
     id: "badminton-2025-08-29",
     title: "Badminton Tournament",

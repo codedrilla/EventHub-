@@ -18,6 +18,6 @@ public class UserService { //Business logic layer
     }
 
     public void addAttendee(int userID, int eventID){
-        
+        userRepository.addAttendee(userID, eventID);
     }
 }

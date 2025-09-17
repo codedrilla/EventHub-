@@ -64,18 +64,33 @@ class CreateEventTest {
 				organiserId));
 	}
 
-	// Negative test case for createEvent function - null organiser ID
+	// Negative test case: empty event name
 	@Test
-	void testCreateEventWithNullOrganiserId() {
-		String uniqueName = "Null Organiser Event " + System.currentTimeMillis();
+	void testCreateEventWithEmptyName() {
+		int organiserId = 1;
+
+		assertThrows(Exception.class, () -> userService.createEvent(
+				"",
+				"2025-09-07",
+				"22:00",
+				"Event with no name should fail",
+				List.of("bob"),
+				organiserId));
+	}
+
+	// Negative test case: null attendees list
+	@Test
+	void testCreateEventWithNullAttendees() {
+		String uniqueName = "Null Attendees Event " + System.currentTimeMillis();
+		int organiserId = 1;
 
 		assertThrows(Exception.class, () -> userService.createEvent(
 				uniqueName,
 				"2025-09-07",
 				"22:00",
-				"This should fail due to null organiser ID.",
-				List.of("bob"),
-				0)); // organiser ID 0 is invalid in most cases
+				"Attendees list is null",
+				null, // invalid
+				organiserId));
 	}
 
 	// Boundary test case: very long event name

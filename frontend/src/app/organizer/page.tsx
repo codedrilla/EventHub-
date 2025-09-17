@@ -4,16 +4,18 @@ import EventCard from '../components/EventCard';
 
 export default function page() {
   
+  
+  
   return (
-    <div className='h-full w-full bg-white flex flex-col items-center gap-10'>
-        
+    <div className='relative h-full w-full bg-white flex flex-col items-center gap-10'>
+      
       {/* Create a new event Button  */}
-       <div className='flex w-full justify-start pl-10'>
-        <button className ="flex justify-center bg-black rounded-lg text-white cursor-pointer  py-3 text-xl w-1/7">Create New Event</button>
+       <div className='absolute w-full justify-start pl-10 mt-25'>
+        <button className ="flex justify-center bg-[#4C7C7E] rounded-lg text-white cursor-pointer  py-3 text-xl w-1/7">Create New Event</button>
        </div>
 
 
-      <div className='font-bold text-4xl text-[#285F6B] w-full flex items-center justify-center pt-10'>Your Events</div>
+      <div className='font-bold text-4xl text-[#285F6B] w-full flex items-center justify-center pt-25'>Your Events</div>
        
       {/* Organizers Events  Display */}
       <div className='w-[60%] h-[60%] flex gap-10'>

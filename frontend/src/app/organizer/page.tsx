@@ -23,7 +23,10 @@ export default function page() {
   const [titleValid, setTitleValid] = useState(true)
   const [descValid, setDescValid] = useState(true);
   const [locationValid, setLocationValid] = useState(true);
+  const [dateValid, setDateValid] = useState(true)
+  const [timeValid, setTimeValid] = useState(true)
 
+  // Event Creation Form Data
   const [formData, setFormData] = useState<Event>(
     {
       title : '',
@@ -35,30 +38,44 @@ export default function page() {
       organiserId: '1'
     }
   );
+
+  const handleFormInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>)=>{
+      setFormData(prev => ({
+        ...prev,
+        [e.target.id]: e.target.value
+      }))
+    }
   
   function handleCreateEvent()  {
-    axios.post(
-      "create_event",
-      formData
-      
-    ).then((response)=>{
-      // just log the response
-      console.log(response);
-    })
+    // simple input validation
+    if (formData.title === ""){
+        setTitleValid(false);
+    } else {
+        setTitleValid(true);
+    }
+    if (formData.description === "") {
+        setDescValid(false);
+    } else {
+        setDescValid(true);
+    }
+    if (formData.location === "") {
+        setLocationValid(false);
+    } else {
+        setLocationValid(true);
+    }
+    if (formData.date === "") {
+        setDateValid(false);
+    } else {
+        setDateValid(true);
+    }
+    if (formData.time === "") {
+        setTimeValid(false);
+    } else {
+        setTimeValid(true);
+    }
+    // axios.post("create_event", formData).then((response)=>{console.log(response);})
 
-    useEffect(()=>{
-
-
-      
-      
-
-
-
-
-      
-    },[])
-
-
+    // useEffect(()=>{},[])
 
   }
   
@@ -89,7 +106,7 @@ export default function page() {
                     <label className='font-bold'>Title:</label>
                     {titleValid === false && <div className='text-red-800 text-lg font-bold'>Title Cannot Be Empty!</div>}
                 </div>
-                <input className='border-2 px-2 rounded-md'/>
+                <input id = "title" onChange={handleFormInput} className='border-2 px-2 rounded-md'/>
               </div>
 
               <div title="location" className='flex flex-col w-fit gap-2'>
@@ -97,7 +114,7 @@ export default function page() {
                    <label className='font-bold'>Location:</label>
                     {locationValid === false && <div className='text-red-800 text-lg font-bold'>Location Cannot Be Empty!</div>}
                 </div>
-                <input className='border-2 px-2 rounded-md'/>
+                <input id = "location" onChange={handleFormInput} className='border-2 px-2 rounded-md'/>
               </div>
             </div>
 
@@ -107,15 +124,20 @@ export default function page() {
                    <label className='font-bold'>Description:</label>
                    {descValid === false && <div className='text-red-800 text-lg font-bold'>Description Cannot Be Empty!</div>}
               </div>
-              <textarea className='border-2 px-2 rounded-md w-full h-40 resize-none'/>
+              <textarea id = "description" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-40 resize-none'/>
             </div>
           
           {/* Date and Time input fields */}
             <div title="dateTime" className='flex flex-col w-fit gap-2'>
-              <label className='font-bold'>Date/Time:</label>
               <div className='flex gap-3'>
-                <input type='time' className='border-2 px-2 rounded-md'/>
-                 <input type='date' className='border-2 px-2 rounded-md'/>
+                <label className='font-bold'>Date/Time:</label>
+                {dateValid === false && timeValid === true && <div className='text-red-800 text-lg font-bold'>Date Cannot Be Empty!</div> }
+                {timeValid === false && dateValid === true && <div className='text-red-800 text-lg font-bold'>Time Cannot Be Empty!</div> }
+                {timeValid === false && dateValid === false && <div className='text-red-800 text-lg font-bold'>Time and Date Cannot Be Empty!</div>}
+              </div>
+              <div className='flex gap-3'>
+                <input id="time" onChange={handleFormInput} type='time' className='border-2 px-2 rounded-md'/>
+                 <input id="date" onChange={handleFormInput} type='date' className='border-2 px-2 rounded-md'/>
               </div>
             </div>
           </form>

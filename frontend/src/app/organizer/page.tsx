@@ -31,8 +31,8 @@ export default function page() {
     {
       title : '',
       description: '',
-      date : new Date().toISOString(),
-      time: new Date().toISOString().split("T")[1],
+      date : new Date().toISOString().split("T")[0].toString(), //from the ISOstring get only date
+      time: new Date().toISOString().split("T")[1].substring(0,8).toString(), // from the ISOstring get only the time in HH:MM:SS format
       location:"",
       attendees: [],
       organiserId: '1'
@@ -40,12 +40,24 @@ export default function page() {
   );
 
   const handleFormInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>)=>{
-      setFormData(prev => ({
-        ...prev,
-        [e.target.id]: e.target.value
-      }))
+    if (e.target.id === 'date'){
+      console.log(isDateValid(e.target.value));
     }
+    
+    setFormData(prev => ({
+      ...prev,
+      [e.target.id]: e.target.value
+    }))
+  }
   
+
+  const isDateValid = (date:string)=>{
+    // ensure that the date entered by the user is not smaller than (a date in the past) today 
+    // this function only compares the date part of the date as the two inputs for date and time are separate
+    return new Date(date).setHours(0,0,0,0) >= new Date().setHours(0,0,0,0);
+  }
+
+
   function handleCreateEvent()  {
     // simple input validation
     if (formData.title === ""){
@@ -63,7 +75,8 @@ export default function page() {
     } else {
         setLocationValid(true);
     }
-    if (formData.date === "") {
+    if (formData.date === "" || !isDateValid(formData.date.toString())) {
+
         setDateValid(false);
     } else {
         setDateValid(true);
@@ -73,11 +86,12 @@ export default function page() {
     } else {
         setTimeValid(true);
     }
+    
     // axios.post("create_event", formData).then((response)=>{console.log(response);})
 
-    // useEffect(()=>{},[])
 
   }
+
   
   
   return (
@@ -131,13 +145,13 @@ export default function page() {
             <div title="dateTime" className='flex flex-col w-fit gap-2'>
               <div className='flex gap-3'>
                 <label className='font-bold'>Date/Time:</label>
-                {dateValid === false && timeValid === true && <div className='text-red-800 text-lg font-bold'>Date Cannot Be Empty!</div> }
+                {dateValid === false && timeValid === true && <div className='text-red-800 text-lg font-bold'>Date is Invalid</div> }
                 {timeValid === false && dateValid === true && <div className='text-red-800 text-lg font-bold'>Time Cannot Be Empty!</div> }
                 {timeValid === false && dateValid === false && <div className='text-red-800 text-lg font-bold'>Time and Date Cannot Be Empty!</div>}
               </div>
               <div className='flex gap-3'>
-                <input id="time" onChange={handleFormInput} type='time' className='border-2 px-2 rounded-md'/>
-                 <input id="date" onChange={handleFormInput} type='date' className='border-2 px-2 rounded-md'/>
+                <input  id="time" onChange={handleFormInput} type='time' value={formData.time.toString()} className='border-2 px-2 rounded-md'/>
+                 <input id="date" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.date.toString()} className='border-2 px-2 rounded-md'/>
               </div>
             </div>
           </form>

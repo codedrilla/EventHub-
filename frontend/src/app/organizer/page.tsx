@@ -1,11 +1,66 @@
 "use client"
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {events} from "../page";
 import EventCard from '../components/EventCard';
-
+import axios from 'axios';
 export default function page() {
+
+  //Event Object
+  type Event = {
+    title:String, 
+    description:String, 
+    date:String,
+    time:String,
+    location:String,
+    attendees:Array<String>, 
+    organiserId:String
+  }
   
   const [openPopUp, setOpenPopUp] = useState(false);
+  const [deletePopUp, setDeletePopUp] = useState(false);
+
+  //Input Validation Usestates
+  const [titleValid, setTitleValid] = useState(true)
+  const [descValid, setDescValid] = useState(true);
+  const [locationValid, setLocationValid] = useState(true);
+
+  const [formData, setFormData] = useState<Event>(
+    {
+      title : '',
+      description: '',
+      date : new Date().toISOString(),
+      time: new Date().toISOString().split("T")[1],
+      location:"",
+      attendees: [],
+      organiserId: '1'
+    }
+  );
+  
+  function handleCreateEvent()  {
+    axios.post(
+      "create_event",
+      formData
+      
+    ).then((response)=>{
+      // just log the response
+      console.log(response);
+    })
+
+    useEffect(()=>{
+
+
+      
+      
+
+
+
+
+      
+    },[])
+
+
+
+  }
   
   
   return (
@@ -21,23 +76,58 @@ export default function page() {
        <div className='flex w-screen h-screen justify-center items-center backdrop-blur-sm absolute'>
         <div className= 'flex flex-col w-[50vw] h-[80vh] bg-white rounded-md border-[#133336] border-2 p-2'>
           
-          <button onClick = {()=>{setOpenPopUp(false)}} className='bg-[#133336] flex hover:bg-[#0D2224] text-white rounded-full px-3 py-2 cursor-pointer w-fit'>Close</button>
+          {/* Button to close the form */}
+          <button onClick = {()=>{setOpenPopUp(false)}} className='bg-black flex text-white rounded-full px-3 py-2 cursor-pointer w-fit'>Close</button>
           
-          <div className='flex flex-col h-full'></div>
+          {/* Create Event Form */}
+          <form className='flex flex-col w-full h-full text-lg text-[#1C4A4D] justify-start mt-10 gap-7'>
+
+            {/* Location and Title input Fields */}
+            <div className='flex gap-20'>
+              <div title="title" className='flex flex-col w-fit gap-2'> 
+                  <div className='flex gap-3'>
+                    <label className='font-bold'>Title:</label>
+                    {titleValid === false && <div className='text-red-800 text-lg font-bold'>Title Cannot Be Empty!</div>}
+                </div>
+                <input className='border-2 px-2 rounded-md'/>
+              </div>
+
+              <div title="location" className='flex flex-col w-fit gap-2'>
+                <div className='flex gap-3'>
+                   <label className='font-bold'>Location:</label>
+                    {locationValid === false && <div className='text-red-800 text-lg font-bold'>Location Cannot Be Empty!</div>}
+                </div>
+                <input className='border-2 px-2 rounded-md'/>
+              </div>
+            </div>
+
+            {/* Description input field */}
+            <div title="description" className='flex flex-col w-full gap-2'>
+              <div className='flex gap-3'>
+                   <label className='font-bold'>Description:</label>
+                   {descValid === false && <div className='text-red-800 text-lg font-bold'>Description Cannot Be Empty!</div>}
+              </div>
+              <textarea className='border-2 px-2 rounded-md w-full h-40 resize-none'/>
+            </div>
           
-          
-          
-          
-          
-          
-          <button onClick = {()=>{setOpenPopUp(false)}} className='bg-[#133336] font-bold text-white rounded-full px-3 py-2 cursor-pointer w-full'>Confirm</button>
-      </div>  
-          </div>
+          {/* Date and Time input fields */}
+            <div title="dateTime" className='flex flex-col w-fit gap-2'>
+              <label className='font-bold'>Date/Time:</label>
+              <div className='flex gap-3'>
+                <input type='time' className='border-2 px-2 rounded-md'/>
+                 <input type='date' className='border-2 px-2 rounded-md'/>
+              </div>
+            </div>
+          </form>
+        
+          <button onClick = {()=>{handleCreateEvent()}} className='bg-[#133336] flex justify-center hover:bg-[#0D2224] font-bold text-white rounded-full px-3 py-2 cursor-pointer w-full'>Confirm</button>
+         </div>  
+        </div>
        }
 
-
-      <div className='font-bold text-4xl text-[#285F6B] w-full flex items-center justify-center'>Your Events</div>
-       
+      
+      
+      <div className='font-bold text-4xl text-[#285F6B] w-full flex items-center justify-center'>Your Events</div> 
       {/* Organizers Events  Display */}
       <div className='w-[60%] h-[60%] flex gap-10'>
             {events.map((e) => (
@@ -51,11 +141,26 @@ export default function page() {
                 {/* buttons container */}
                 <div className="flex flex-col w-full h-fit gap-1 items-center">
                   <button className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
-                  <button className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>Delete</button>
+                  <button onClick = {()=>(setDeletePopUp(true))} className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>Delete</button>
                 </div>
               </div>))}
-        </div>
-    
+      </div>
+
+      {/* Display confirmation message when deleting event  */}
+      {deletePopUp === true && <div className='flex absolute h-screen w-screen justify-center items-center backdrop-blur-md'>
+        
+          <div className='bg-white rounded-md border-2 border-[#133336] flex flex-col gap-7 p-2 w-[25vw] h-[25vh] items-center justify-center'>
+
+              <p className='text-lg font-bold text-[#133336] text-center'>Are You Sure You Want To Delete This Event?</p>
+              
+              <div className='flex gap-10 text-white'>
+                <button className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
+                <button onClick = {()=>{setDeletePopUp(false)}} className='bg-[#133336] px-5 py-2 rounded-full cursor-pointer'>No</button>
+              </div>
+
+          </div>
+      </div>}    
+              
     
    </div>
   )

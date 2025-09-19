@@ -61,10 +61,18 @@ export default function page() {
   }
   
 
-  const isDateValid = (date:string)=>{
-    // ensure that the date entered by the user is not smaller than (a date in the past) today 
-    // this function only compares the date part of the date as the two inputs for date and time are separate
-    return new Date(date).setHours(0,0,0,0) >= new Date().setHours(0,0,0,0);
+  const checkStartEndDate = ()=>{
+    const start = new Date(formData.startDate + "T" + formData.startTime);
+    const end = new Date(formData.endDate + "T"+formData.endTime);
+    const today  = new Date().setHours(0,0,0,0); //12:00:00 am
+    return start.getTime() >= today && end > start; 
+  }
+
+  const checkStartEndTime = ()=>{
+    const start = new Date(formData.startDate + "T" + formData.startTime);
+    const end = new Date(formData.endDate + "T"+formData.endTime);
+    const today = new Date();
+    return start>=today && start.getTime() < end.getTime();
   }
 
 
@@ -74,19 +82,16 @@ export default function page() {
     setTitleValid(formData.title !== "");
     setDescValid(formData.description !== "");
     setLocationValid(formData.location !== "");
-    setDateValid(formData.startDate !== "" && isDateValid(formData.endDate.toString()));
+    setTimeValid(formData.startTime !== "" && formData.endTime !=="" && checkStartEndTime())
+    setDateValid(formData.startDate !== "" && formData.endDate!=="" && checkStartEndDate());
+    
     const val = Number(formData.capacity);
     setCapValid(val <= 1000  && val>=10 );
 
-    
-    if (formData.startTime === "" || formData.endDate === "" || formData.startTime < formData.endTime) {
-        setTimeValid(false);
-    } else {
-        setTimeValid(true);
+    if(!([titleValid, descValid, locationValid, timeValid, dateValid, capValid].some(x=>x===false))){
+      // axios.post("create_event", formData).then((response)=>{console.log(response);})
     }
     
-    // axios.post("create_event", formData).then((response)=>{console.log(response);})
-
 
   }
 
@@ -136,7 +141,6 @@ export default function page() {
                     {capValid === false && <div className='text-red-800 text-sm font-bold'>Invalid capacity: must be between 10 and 1000.</div>}
                   </div>
                   <input id='capacity' max={100} onChange={handleFormInput} type="number" min="10" className='border-2 w-30 text-center rounded-md' value={formData.capacity}/>
-                  
               </div>
               
             </div>
@@ -172,20 +176,21 @@ export default function page() {
           {/* Date and Time input fields */}
             <div title="dateTime" className='flex flex-col w-full gap-2'>
               <div className='flex gap-3'>
-                {dateValid === false && timeValid === true && <div className='text-red-800 text-lg font-bold'>Date is Invalid</div> }
-                {timeValid === false && dateValid === true && <div className='text-red-800 text-lg font-bold'>Time Cannot Be Empty!</div> }
-                {timeValid === false && dateValid === false && <div className='text-red-800 text-lg font-bold'>Time and Date Cannot Be Empty!</div>}
+                {dateValid === false && timeValid === true && <div className='text-red-800 text-sm font-bold'>Date is Invalid</div> }
+                {timeValid === false && dateValid === true && <div className='text-red-800 text-sm font-bold'>Time is Invalid</div> }
+                {timeValid === false && dateValid === false && <div className='text-red-800 text-sm font-bold'>Time and Date is Invalid</div>}
               </div>
-              <div className='flex gap-3 justify-between w-full h-fit items-center px-10'>
+              <div className='flex justify-start w-full h-fit items-center gap-10 '>
                   <div className='flex flex-col gap-2'>
-                   <label>Start Date &amp; Time</label>
+                   <label className='font-bold'>Start Date &amp; Time</label>
                    <input id="startDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.startDate.toString()} className='border-2 px-2 rounded-md'/>
-                   <input id="startTime" onChange={handleFormInput} type='time' value={formData.endTime.toString()} className='border-2 px-2 rounded-md'/>
+                   <input id="startTime" onChange={handleFormInput} type='time' value={formData.startTime.toString()} className='border-2 px-2 rounded-md'/>
                   </div>
+                  <p className='flex font-bold text-4xl h-full items-center mt-4'>:</p>
                   <div className='flex flex-col gap-2'>
-                    <label>End Date &amp; Time</label>
+                    <label className='font-bold'>End Date &amp; Time</label>
                     <input id="endDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.endDate.toString()} className='border-2 px-2 rounded-md'/>
-                    <input  id="endTime" onChange={handleFormInput} type='time' value={formData.startTime.toString()} className='border-2 px-2 rounded-md'/>
+                    <input  id="endTime" onChange={handleFormInput} type='time' value={formData.endTime.toString()} className='border-2 px-2 rounded-md'/>
                   </div>
               </div>
             </div>

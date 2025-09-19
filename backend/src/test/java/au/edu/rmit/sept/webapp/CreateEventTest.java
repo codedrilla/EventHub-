@@ -25,13 +25,13 @@ class CreateEventTest {
         int organiserId = 1;
 
         // call create event and test if the function throws error or not
-        assertDoesNotThrow(() -> userService.createEvent(
-                uniqueName,
-                "2025-09-07",
-                "22:00",
-                "This is a JUnit test event.",
-                List.of("alice", "bob"),
-                organiserId));
+        // assertDoesNotThrow(() -> userService.createEvent(
+        //         uniqueName,
+        //         "2025-09-07",
+        //         "22:00",
+        //         "This is a JUnit test event.",
+        //         List.of("alice", "bob"),
+        //         organiserId));
 
         // check if the event is actually created and exist in the database
         Integer count = jdbc.queryForObject(

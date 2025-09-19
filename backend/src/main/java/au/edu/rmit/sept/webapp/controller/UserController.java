@@ -25,7 +25,8 @@ public class UserController { //Web layer (handles HTTP requests)
             eventRequest.getDesc(),
             eventRequest.getOrganiserID(),
             eventRequest.getCategory(),
-            eventRequest.getKeywords()
+            eventRequest.getKeywords(),
+            eventRequest.getLocation()
         );
 
         return "Event created successfully!";

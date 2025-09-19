@@ -12,6 +12,7 @@ public class EventCreateRequest {
     private int organiserID;
     private String category;
     private List<String> keywords;
+    private String location;
 
     public String getName() {
         return this.name;
@@ -83,6 +84,14 @@ public class EventCreateRequest {
 
     public void setKeywords(List<String> keywords) {
         this.keywords = keywords;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getLocation() {
+        return this.location;
     }
 
 }

@@ -24,14 +24,18 @@ class CreateEventTest {
         String uniqueName = "JUnit Test Event " + System.currentTimeMillis();
         int organiserId = 1;
 
-        // call create event and test if the function throws error or not
-        // assertDoesNotThrow(() -> userService.createEvent(
-        //         uniqueName,
-        //         "2025-09-07",
-        //         "22:00",
-        //         "This is a JUnit test event.",
-        //         List.of("alice", "bob"),
-        //         organiserId));
+        assertDoesNotThrow(() -> userService.createEvent(
+                uniqueName,
+                "2025-09-07",     // startDate
+                "22:00",          // startTime
+                "2025-09-08",     // endDate
+                "01:00",          // endTime
+                "This is a JUnit test event.", // description
+                organiserId,
+                "Testing",        // category
+                List.of("junit", "event"), // keywords
+                "Virtual Room 1"  // location
+        ));
 
         // check if the event is actually created and exist in the database
         Integer count = jdbc.queryForObject(

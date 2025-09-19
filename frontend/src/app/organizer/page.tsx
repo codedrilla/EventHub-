@@ -7,13 +7,17 @@ export default function page() {
 
   //Event Object
   type Event = {
-    title:String, 
-    description:String, 
-    date:String,
-    time:String,
-    location:String,
-    attendees:Array<String>, 
-    organiserId:String
+    title:string, 
+    description:string, 
+    startDate:string,
+    endDate:string,
+    startTime:string,
+    endTime:string,
+    location:string,
+    capacity:number,
+    category:string,
+    attendees:Array<string>, 
+    organiserId:string
   }
   
   const [openPopUp, setOpenPopUp] = useState(false);
@@ -25,25 +29,31 @@ export default function page() {
   const [locationValid, setLocationValid] = useState(true);
   const [dateValid, setDateValid] = useState(true)
   const [timeValid, setTimeValid] = useState(true)
+  const [capValid, setCapValid] = useState(true);
 
   // Event Creation Form Data
+
+  const stringToTime = (time:string) =>{
+    time.split(':').reduce((accumulator, stringPart) => accumulator * 60 + Number(stringPart), 0)};
+
+
   const [formData, setFormData] = useState<Event>(
     {
       title : '',
       description: '',
-      date : new Date().toISOString().split("T")[0].toString(), //from the ISOstring get only date
-      time: new Date().toISOString().split("T")[1].substring(0,8).toString(), // from the ISOstring get only the time in HH:MM:SS format
+      startDate : new Date().toISOString().split("T")[0],
+      endDate : new Date().toISOString().split("T")[0], //from the ISOstring get only date
+      startTime: new Date().toISOString().split("T")[1].substring(0,8).toString(), // from the ISOstring get only the time in HH:MM:SS format
+      endTime: new Date().toISOString().split("T")[1].substring(0,8).toString(),
       location:"",
+      capacity:10,
+      category:"Technology",
       attendees: [],
       organiserId: '1'
     }
   );
 
-  const handleFormInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>)=>{
-    if (e.target.id === 'date'){
-      console.log(isDateValid(e.target.value));
-    }
-    
+  const handleFormInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>)=>{
     setFormData(prev => ({
       ...prev,
       [e.target.id]: e.target.value
@@ -60,28 +70,16 @@ export default function page() {
 
   function handleCreateEvent()  {
     // simple input validation
-    if (formData.title === ""){
-        setTitleValid(false);
-    } else {
-        setTitleValid(true);
-    }
-    if (formData.description === "") {
-        setDescValid(false);
-    } else {
-        setDescValid(true);
-    }
-    if (formData.location === "") {
-        setLocationValid(false);
-    } else {
-        setLocationValid(true);
-    }
-    if (formData.date === "" || !isDateValid(formData.date.toString())) {
 
-        setDateValid(false);
-    } else {
-        setDateValid(true);
-    }
-    if (formData.time === "") {
+    setTitleValid(formData.title !== "");
+    setDescValid(formData.description !== "");
+    setLocationValid(formData.location !== "");
+    setDateValid(formData.startDate !== "" && isDateValid(formData.endDate.toString()));
+    const val = Number(formData.capacity);
+    setCapValid(val <= 1000  && val>=10 );
+
+    
+    if (formData.startTime === "" || formData.endDate === "" || formData.startTime < formData.endTime) {
         setTimeValid(false);
     } else {
         setTimeValid(true);
@@ -105,53 +103,90 @@ export default function page() {
        
        {openPopUp === true &&
        <div className='flex w-screen h-screen justify-center items-center backdrop-blur-sm absolute'>
-        <div className= 'flex flex-col w-[50vw] h-[80vh] bg-white rounded-md border-[#133336] border-2 p-2'>
+        <div className= 'flex flex-col w-[80vw] h-[80vh] bg-white rounded-md border-[#133336] border-2 p-2'>
           
           {/* Button to close the form */}
           <button onClick = {()=>{setOpenPopUp(false)}} className='bg-black flex text-white rounded-full px-3 py-2 cursor-pointer w-fit'>Close</button>
           
           {/* Create Event Form */}
-          <form className='flex flex-col w-full h-full text-lg text-[#1C4A4D] justify-start mt-10 gap-7'>
+          <form className='flex flex-col w-full h-full text-[#1C4A4D] justify-start mt-10 gap-7'>
 
             {/* Location and Title input Fields */}
-            <div className='flex gap-20'>
-              <div title="title" className='flex flex-col w-fit gap-2'> 
-                  <div className='flex gap-3'>
+            <div className='flex gap-20 w-full items-center'>
+
+              <div title="title" className='flex flex-col w-fit gap-1'> 
+                  <div className='flex gap-3 items-center'>
                     <label className='font-bold'>Title:</label>
-                    {titleValid === false && <div className='text-red-800 text-lg font-bold'>Title Cannot Be Empty!</div>}
+                    {titleValid === false && <div className='text-red-800 text-sm font-bold'>Title Cannot Be Empty!</div>}
                 </div>
-                <input id = "title" onChange={handleFormInput} className='border-2 px-2 rounded-md'/>
+                <input id = "title" onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md'/>
               </div>
 
               <div title="location" className='flex flex-col w-fit gap-2'>
-                <div className='flex gap-3'>
+                <div className='flex gap-3 items-center'>
                    <label className='font-bold'>Location:</label>
-                    {locationValid === false && <div className='text-red-800 text-lg font-bold'>Location Cannot Be Empty!</div>}
+                    {locationValid === false && <div className='text-red-800 text-sm font-bold'>Location Cannot Be Empty!</div>}
                 </div>
-                <input id = "location" onChange={handleFormInput} className='border-2 px-2 rounded-md'/>
+                <input id = "location" onChange={handleFormInput} className='border-2 w-fit px-2 rounded-md'/>
               </div>
+
+              <div title ="Capacity"className='flex flex-col w-fit gap-2'>
+                  <div className='flex gap-3 items-center'>
+                    <label className='font-bold'>Max Capacity:</label>
+                    {capValid === false && <div className='text-red-800 text-sm font-bold'>Invalid capacity: must be between 10 and 1000.</div>}
+                  </div>
+                  <input id='capacity' max={100} onChange={handleFormInput} type="number" min="10" className='border-2 w-30 text-center rounded-md' value={formData.capacity}/>
+                  
+              </div>
+              
             </div>
 
             {/* Description input field */}
             <div title="description" className='flex flex-col w-full gap-2'>
               <div className='flex gap-3'>
-                   <label className='font-bold'>Description:</label>
-                   {descValid === false && <div className='text-red-800 text-lg font-bold'>Description Cannot Be Empty!</div>}
+                   <label className='font-bold items-center'>Description:</label>
+                   {descValid === false && <div className='text-red-800 text-md font-bold'>Description Cannot Be Empty!</div>}
               </div>
-              <textarea id = "description" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-40 resize-none'/>
+              <textarea maxLength={450} id = "description" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none'/>
             </div>
+
+            {/* Category */}
+            <div className='flex w-full gap-3'>
+                
+                <label className='font-bold'>Category:</label>
+                <select id="category" onChange ={handleFormInput} value={formData.category} className='border-2 rounded-md'>
+                    <option>Technology</option>
+                    <option>Music</option>
+                    <option>Career</option>
+                    <option>Health & Wellness</option>
+                    <option>Outdoor Activities</option>
+                    <option>Education</option>
+                    <option>Travel</option>
+                    <option>Food</option>
+                    <option>Arts</option>
+                </select>
+              
+            </div>
+
           
           {/* Date and Time input fields */}
-            <div title="dateTime" className='flex flex-col w-fit gap-2'>
+            <div title="dateTime" className='flex flex-col w-full gap-2'>
               <div className='flex gap-3'>
-                <label className='font-bold'>Date/Time:</label>
                 {dateValid === false && timeValid === true && <div className='text-red-800 text-lg font-bold'>Date is Invalid</div> }
                 {timeValid === false && dateValid === true && <div className='text-red-800 text-lg font-bold'>Time Cannot Be Empty!</div> }
                 {timeValid === false && dateValid === false && <div className='text-red-800 text-lg font-bold'>Time and Date Cannot Be Empty!</div>}
               </div>
-              <div className='flex gap-3'>
-                <input  id="time" onChange={handleFormInput} type='time' value={formData.time.toString()} className='border-2 px-2 rounded-md'/>
-                 <input id="date" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.date.toString()} className='border-2 px-2 rounded-md'/>
+              <div className='flex gap-3 justify-between w-full h-fit items-center px-10'>
+                  <div className='flex flex-col gap-2'>
+                   <label>Start Date &amp; Time</label>
+                   <input id="startDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.startDate.toString()} className='border-2 px-2 rounded-md'/>
+                   <input id="startTime" onChange={handleFormInput} type='time' value={formData.endTime.toString()} className='border-2 px-2 rounded-md'/>
+                  </div>
+                  <div className='flex flex-col gap-2'>
+                    <label>End Date &amp; Time</label>
+                    <input id="endDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.endDate.toString()} className='border-2 px-2 rounded-md'/>
+                    <input  id="endTime" onChange={handleFormInput} type='time' value={formData.startTime.toString()} className='border-2 px-2 rounded-md'/>
+                  </div>
               </div>
             </div>
           </form>

@@ -6,6 +6,8 @@ import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Repository;
 
 
@@ -62,5 +64,11 @@ public class UserRepository { //Data access layer
     }, keyHolder);
 
     return keyHolder.getKey().intValue();
+    }
+
+    public List<Map<String, Object>> getUpcomingEvents() {
+        String sql = "SELECT * FROM Events WHERE Event_StartDateTime > ? AND Event_StartDateTime < ? ORDER BY Event_StartDateTime ASC";
+        long currentUnixTime = System.currentTimeMillis() / 1000;
+        return jdbc.queryForList(sql, currentUnixTime, (currentUnixTime + (60L * 24 * 60 * 60)));
     }
 }

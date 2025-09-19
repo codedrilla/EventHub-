@@ -1,5 +1,6 @@
 package au.edu.rmit.sept.webapp.controller;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,5 +63,11 @@ public class UserController { //Web layer (handles HTTP requests)
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Failed to create event"));
         }
+    }
+
+    @PostMapping("/events/upcoming")
+    public ResponseEntity<List<Map<String, Object>>> getUpcomingEvents() {
+        List<Map<String, Object>> events = userService.getUpcomingEvents();
+        return ResponseEntity.ok(events);
     }
 }

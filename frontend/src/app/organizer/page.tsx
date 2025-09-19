@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import {events} from "../page";
 import EventCard from '../components/EventCard';
 import axios from 'axios';
-export default function page() {
+export default function OrganiserPage() {
 
   //Event Object
   type Event = {
@@ -89,7 +89,7 @@ export default function page() {
     setCapValid(val <= 1000  && val>=10 );
 
     if(!([titleValid, descValid, locationValid, timeValid, dateValid, capValid].some(x=>x===false))){
-      // axios.post("create_event", formData).then((response)=>{console.log(response);})
+      axios.post("create_event", formData).then((response)=>{console.log(response);})
     }
     
 

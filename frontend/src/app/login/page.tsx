@@ -9,7 +9,7 @@ export default function Page() {
   const [isStudent, setIsStudent] = useState(true);
 
   // Validating Email (prefixed _ to avoid unused-var lint if not used yet)
-  const _emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  // const _emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
   // Registration States
   type User = {
@@ -39,10 +39,12 @@ export default function Page() {
   const [passInput, setPassInput] = useState("") 
 
   function handleRegistration() {
+    console.log(registrationDetails);
     throw new Error('Function not implemented.');
   }
 
   function handleLogin() {
+    console.log(emailInput, passInput);
     throw new Error('Function not implemented.');
   }
 

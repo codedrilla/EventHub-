@@ -13,11 +13,19 @@ public class UserService { //Business logic layer
         this.userRepository = userRepository;
     }
 
-    public void createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
-        userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords, location);
+    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
+        int eventID = userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords, location);
+        if (!(eventID >= 0)){
+            return -1;
+        }
+        return eventID;
     }
 
-    public void addAttendee(int userID, int eventID){
-        userRepository.addAttendee(userID, eventID);
+    public int addAttendee(int userID, int eventID){
+        int rsvpID = userRepository.addAttendee(userID, eventID);
+        if (!(rsvpID >= 0)){
+            return -1;
+        }
+        return rsvpID;
     }
 }

@@ -1,10 +1,13 @@
 package au.edu.rmit.sept.webapp.repository;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.stereotype.Repository;
+
 
 @Repository
 public class UserRepository { //Data access layer
@@ -14,7 +17,7 @@ public class UserRepository { //Data access layer
         this.jdbc = jdbc;
     }
 
-    public void createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
+    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
         String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
@@ -27,12 +30,37 @@ public class UserRepository { //Data access layer
         long unixTimestampStart = Timestamp.valueOf(localDateTimeStart).getTime() / 1000;
         long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
 
-        // Execute insert
-        jdbc.update(sql, name, unixTimestampStart, desc, organiserID, unixTimestampEnd, category, String.join(",", keywords), location);
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, name);
+            ps.setLong(2, unixTimestampStart);
+            ps.setString(3, desc);
+            ps.setInt(4, organiserID);
+            ps.setLong(5, unixTimestampEnd);
+            ps.setString(6, category);
+            ps.setString(7, String.join(",", keywords));
+            ps.setString(8, location);
+            return ps;
+        }, keyHolder);
+
+        return keyHolder.getKey().intValue();
     }
 
-    public void addAttendee(int userID, int eventID){
+    public int addAttendee(int userID, int eventID){
         String sql = "INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)";
         jdbc.update(sql, eventID, userID);
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+    jdbc.update(connection -> {
+        PreparedStatement ps = connection.prepareStatement("INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS);
+        ps.setInt(1, eventID);
+        ps.setInt(2, userID);
+        return ps;
+    }, keyHolder);
+
+    return keyHolder.getKey().intValue();
     }
 }

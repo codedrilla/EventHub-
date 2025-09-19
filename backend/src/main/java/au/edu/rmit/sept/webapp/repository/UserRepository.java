@@ -28,7 +28,7 @@ public class UserRepository { //Data access layer
         long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
 
         // Execute insert
-        jdbc.update(sql, name, unixTimestampStart, desc, organiserID, unixTimestampEnd, category, String.join(",", keywords));
+        jdbc.update(sql, name, unixTimestampStart, desc, organiserID, unixTimestampEnd, category, String.join(",", keywords), location);
     }
 
     public void addAttendee(int userID, int eventID){

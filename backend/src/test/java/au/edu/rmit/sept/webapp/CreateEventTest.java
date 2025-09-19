@@ -24,7 +24,6 @@ class CreateEventTest {
         String uniqueName = "JUnit Test Event " + System.currentTimeMillis();
         int organiserId = 1;
 
-        // call create event and test if the function throws error or not
         assertDoesNotThrow(() -> userService.createEvent(
                 uniqueName,
                 "2025-09-07",     // startDate

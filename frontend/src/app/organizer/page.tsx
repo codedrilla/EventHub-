@@ -7,8 +7,8 @@ export default function OrganiserPage() {
 
   //Event Object
   type Event = {
-    title:string, 
-    description:string, 
+    name:string, 
+    desc:string, 
     startDate:string,
     endDate:string,
     startTime:string,
@@ -16,8 +16,8 @@ export default function OrganiserPage() {
     location:string,
     capacity:number,
     category:string,
-    attendees:Array<string>, 
-    organiserId:string
+    keywords:Array<string>,
+    organiserID:string
   }
   
   const [openPopUp, setOpenPopUp] = useState(false);
@@ -39,8 +39,8 @@ export default function OrganiserPage() {
 
   const [formData, setFormData] = useState<Event>(
     {
-      title : '',
-      description: '',
+      name : '',
+      desc: '',
       startDate : new Date().toISOString().split("T")[0],
       endDate : new Date().toISOString().split("T")[0], //from the ISOstring get only date
       startTime: new Date().toISOString().split("T")[1].substring(0,8).toString(), // from the ISOstring get only the time in HH:MM:SS format
@@ -48,8 +48,8 @@ export default function OrganiserPage() {
       location:"",
       capacity:10,
       category:"Technology",
-      attendees: [],
-      organiserId: '1'
+      keywords:["Conference"],
+      organiserID: '1'
     }
   );
 
@@ -79,8 +79,8 @@ export default function OrganiserPage() {
   function handleCreateEvent()  {
     // simple input validation
 
-    setTitleValid(formData.title !== "");
-    setDescValid(formData.description !== "");
+    setTitleValid(formData.name !== "");
+    setDescValid(formData.desc !== "");
     setLocationValid(formData.location !== "");
     setTimeValid(formData.startTime !== "" && formData.endTime !=="" && checkStartEndTime())
     setDateValid(formData.startDate !== "" && formData.endDate!=="" && checkStartEndDate());
@@ -95,7 +95,7 @@ export default function OrganiserPage() {
 
   }
 
-  
+
   
   return (
     <div className='relative h-full w-full bg-white flex flex-col items-center gap-10 justify-center'>
@@ -119,15 +119,15 @@ export default function OrganiserPage() {
             {/* Location and Title input Fields */}
             <div className='flex gap-20 w-full items-center'>
 
-              <div title="title" className='flex flex-col w-fit gap-1'> 
+              <div className='flex flex-col w-fit gap-1'> 
                   <div className='flex gap-3 items-center'>
                     <label className='font-bold'>Title:</label>
                     {titleValid === false && <div className='text-red-800 text-sm font-bold'>Title Cannot Be Empty!</div>}
                 </div>
-                <input id = "title" onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md'/>
+                <input id = "name" onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md'/>
               </div>
 
-              <div title="location" className='flex flex-col w-fit gap-2'>
+              <div className='flex flex-col w-fit gap-2'>
                 <div className='flex gap-3 items-center'>
                    <label className='font-bold'>Location:</label>
                     {locationValid === false && <div className='text-red-800 text-sm font-bold'>Location Cannot Be Empty!</div>}
@@ -135,7 +135,7 @@ export default function OrganiserPage() {
                 <input id = "location" onChange={handleFormInput} className='border-2 w-fit px-2 rounded-md'/>
               </div>
 
-              <div title ="Capacity"className='flex flex-col w-fit gap-2'>
+              <div className='flex flex-col w-fit gap-2'>
                   <div className='flex gap-3 items-center'>
                     <label className='font-bold'>Max Capacity:</label>
                     {capValid === false && <div className='text-red-800 text-sm font-bold'>Invalid capacity: must be between 10 and 1000.</div>}
@@ -146,17 +146,17 @@ export default function OrganiserPage() {
             </div>
 
             {/* Description input field */}
-            <div title="description" className='flex flex-col w-full gap-2'>
+            <div className='flex flex-col w-full gap-2'>
               <div className='flex gap-3'>
                    <label className='font-bold items-center'>Description:</label>
                    {descValid === false && <div className='text-red-800 text-md font-bold'>Description Cannot Be Empty!</div>}
               </div>
-              <textarea maxLength={450} id = "description" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none'/>
+              <textarea maxLength={450} id = "desc" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none'/>
             </div>
 
-            {/* Category */}
-            <div className='flex w-full gap-3'>
-                
+         
+            <div className='flex w-full gap-3'> 
+                {/* Category */}
                 <label className='font-bold'>Category:</label>
                 <select id="category" onChange ={handleFormInput} value={formData.category} className='border-2 rounded-md'>
                     <option>Technology</option>
@@ -169,12 +169,48 @@ export default function OrganiserPage() {
                     <option>Food</option>
                     <option>Arts</option>
                 </select>
-              
+
+
+                {/* Keyword */}
+                <div className = "ml-20 flex w-full gap-2">
+                    <div className='flex gap-3 items-center'>
+                        <label className='font-bold'>Event Keyword:</label>
+                    </div>
+                    <select id="keywords" onChange={handleFormInput} value={formData.keywords.at(0)} className = "border-2 rounded-md">
+                          <option>Conference</option>
+                          <option>Sports</option>
+                          <option>Workshop</option>
+                          <option>Seminar</option>
+                          <option>Meetup</option>
+                          <option>Networking</option>
+                          <option>Panel Discussion</option>
+                          <option>Fireside Chat</option>
+                          <option>Q&amp;A Session</option>
+                          <option>Exhibition</option>
+                          <option>Fair / Expo</option>
+                          <option>Launch Event</option>
+                          <option>Fundraiser</option>
+                          <option>Party</option>
+                          <option>Celebration</option>
+                          <option>Gala</option>
+                          <option>Award Ceremony</option>
+                          <option>Social Gathering</option>
+                          <option>Retreat</option>
+                          <option>Hackathon</option>
+                          <option>Open Mic</option>
+                          <option>Webinar</option>
+                          <option>Livestream</option>
+                          <option>Pop-up</option>
+                          <option>Festival</option>
+                          <option>Competition</option>
+                          <option>Tournament</option>
+                    </select>
+                </div>
             </div>
 
           
-          {/* Date and Time input fields */}
-            <div title="dateTime" className='flex flex-col w-full gap-2'>
+            {/* Date and Time input fields */}
+            <div className='flex flex-col w-full gap-2'>
               <div className='flex gap-3'>
                 {dateValid === false && timeValid === true && <div className='text-red-800 text-sm font-bold'>Date is Invalid</div> }
                 {timeValid === false && dateValid === true && <div className='text-red-800 text-sm font-bold'>Time is Invalid</div> }
@@ -194,6 +230,7 @@ export default function OrganiserPage() {
                   </div>
               </div>
             </div>
+
           </form>
         
           <button onClick = {()=>{handleCreateEvent()}} className='bg-[#133336] flex justify-center hover:bg-[#0D2224] font-bold text-white rounded-full px-3 py-2 cursor-pointer w-full'>Confirm</button>

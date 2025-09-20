@@ -22,7 +22,7 @@ public class UserController { //Web layer (handles HTTP requests)
     @Autowired
     private UserService userService;
 
-    @PostMapping("/create_event")
+    @PostMapping("/events/create")
     public ResponseEntity<Map<String, Object>> createEvent(@RequestBody EventCreateRequest eventRequest) {
         int eventID = userService.createEvent(
             eventRequest.getName(),
@@ -50,7 +50,7 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
-    @PostMapping("/add_attendee")
+    @PostMapping("/rsvp/create")
     public ResponseEntity<Map<String, Object>> addAttendee(@RequestBody AttendeeAddRequest attendeeRequest) {
         int rsvpID = userService.addAttendee(attendeeRequest.getUserID(), attendeeRequest.getEventID());
         if (rsvpID >= 0) {

@@ -159,7 +159,7 @@ public class UpcomingEventTest {
     }
 
     @Test
-    void shouldIncludeEventStartingExactlyNow_serviceLevel() {
+    void shouldExcludeEventStartingExactlyNow_serviceLevel() {
         // Arrange
         LocalDateTime now = LocalDateTime.now();
         long startNow = toUnix(now);

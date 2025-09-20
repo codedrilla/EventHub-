@@ -1,6 +1,6 @@
 "use client"
 import React, { useEffect, useState } from 'react'
-import {events} from "../page";
+import {BASE_URL, events} from "../page";
 import EventCard from '../components/EventCard';
 import axios from 'axios';
 export default function OrganiserPage() {
@@ -43,8 +43,8 @@ export default function OrganiserPage() {
       desc: '',
       startDate : new Date().toISOString().split("T")[0],
       endDate : new Date().toISOString().split("T")[0], //from the ISOstring get only date
-      startTime: new Date().toISOString().split("T")[1].substring(0,8).toString(), // from the ISOstring get only the time in HH:MM:SS format
-      endTime: new Date().toISOString().split("T")[1].substring(0,8).toString(),
+      startTime: new Date().toISOString().split("T")[1].substring(0,8), // from the ISOstring get only the time in HH:MM:SS format
+      endTime: new Date().toISOString().split("T")[1].substring(0,8),
       location:"",
       capacity:10,
       category:"Technology",
@@ -56,7 +56,7 @@ export default function OrganiserPage() {
   const handleFormInput = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>)=>{
     setFormData(prev => ({
       ...prev,
-      [e.target.id]: e.target.value
+      [e.target.id]: e.target.id ==="keywords"?[e.target.value]: e.target.value
     }))
   }
   
@@ -89,7 +89,12 @@ export default function OrganiserPage() {
     setCapValid(val <= 1000  && val>=10 );
 
     if(!([titleValid, descValid, locationValid, timeValid, dateValid, capValid].some(x=>x===false))){
-      axios.post("create_event", formData).then((response)=>{console.log(response);})
+      
+    axios.post(BASE_URL + "events/create", {...formData, startTime: formData.startTime.substring(0,5), endTime:formData.endTime.substring(0,5)
+      }).then(
+        (response)=>{
+          console.log(response);
+        })
     }
     
 
@@ -219,14 +224,14 @@ export default function OrganiserPage() {
               <div className='flex justify-start w-full h-fit items-center gap-10 '>
                   <div className='flex flex-col gap-2'>
                    <label className='font-bold'>Start Date &amp; Time</label>
-                   <input id="startDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.startDate.toString()} className='border-2 px-2 rounded-md'/>
-                   <input id="startTime" onChange={handleFormInput} type='time' value={formData.startTime.toString()} className='border-2 px-2 rounded-md'/>
+                   <input id="startDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.startDate.toString()} className='border-2 px-2 rounded-md'/> 
+                   <input id="startTime" onChange={handleFormInput} type='time' step={60} value={formData.startTime.toString().substring(0,5)} className='border-2 px-2 rounded-md'/>
                   </div>
                   <p className='flex font-bold text-4xl h-full items-center mt-4'>:</p>
                   <div className='flex flex-col gap-2'>
                     <label className='font-bold'>End Date &amp; Time</label>
                     <input id="endDate" min={new Date().toISOString().split("T")[0]} onChange={handleFormInput} type='date' value={formData.endDate.toString()} className='border-2 px-2 rounded-md'/>
-                    <input  id="endTime" onChange={handleFormInput} type='time' value={formData.endTime.toString()} className='border-2 px-2 rounded-md'/>
+                    <input  id="endTime" onChange={handleFormInput} type='time' step={60} value={formData.endTime.toString().substring(0,5)} className='border-2 px-2 rounded-md'/>
                   </div>
               </div>
             </div>

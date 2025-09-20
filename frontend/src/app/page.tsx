@@ -2,7 +2,7 @@ import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
 
 // Api calls in frontend
-export const BASE_URL = "localhost:8080/api/"
+export const BASE_URL = "http://localhost:8080/api/"
 
 export const events: Event[] = [
   {

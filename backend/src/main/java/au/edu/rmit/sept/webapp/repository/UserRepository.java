@@ -1,10 +1,15 @@
 package au.edu.rmit.sept.webapp.repository;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Repository;
+
 
 @Repository
 public class UserRepository { //Data access layer
@@ -14,19 +19,56 @@ public class UserRepository { //Data access layer
         this.jdbc = jdbc;
     }
 
-    public void createEvent(String name, String date, String time, String desc, List<String> attendees, int organiserID) {
-        String sql = "INSERT INTO Events (Event_Name, Event_DateTime, Event_Description, Event_Attendees, Event_OrganiserID) "
-                   + "VALUES (?, ?, ?, ?, ?)";
+    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
+        String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         // Combine into LocalDateTime and convert to Unix timestamp
-        String dateTimeStr = date + " " + time;
+        String dateTimeStrStart = startDate + " " + startTime;
+        String dateTimeStrEnd = endDate + " " + endTime;
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        LocalDateTime localDateTime = LocalDateTime.parse(dateTimeStr, formatter);
-        long unixTimestamp = Timestamp.valueOf(localDateTime).getTime() / 1000;
+        LocalDateTime localDateTimeStart = LocalDateTime.parse(dateTimeStrStart, formatter);
+        LocalDateTime localDateTimeEnd = LocalDateTime.parse(dateTimeStrEnd, formatter);
+        long unixTimestampStart = Timestamp.valueOf(localDateTimeStart).getTime() / 1000;
+        long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
 
-        String attendeesStr = String.join(",", attendees);
+        KeyHolder keyHolder = new GeneratedKeyHolder();
 
-        // Execute insert
-        jdbc.update(sql, name, unixTimestamp, desc, attendeesStr, organiserID);
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, name);
+            ps.setLong(2, unixTimestampStart);
+            ps.setString(3, desc);
+            ps.setInt(4, organiserID);
+            ps.setLong(5, unixTimestampEnd);
+            ps.setString(6, category);
+            ps.setString(7, String.join(",", keywords));
+            ps.setString(8, location);
+            return ps;
+        }, keyHolder);
+
+        return keyHolder.getKey().intValue();
+    }
+
+    public int addAttendee(int userID, int eventID){
+        String sql = "INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)";
+        jdbc.update(sql, eventID, userID);
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+    jdbc.update(connection -> {
+        PreparedStatement ps = connection.prepareStatement("INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS);
+        ps.setInt(1, eventID);
+        ps.setInt(2, userID);
+        return ps;
+    }, keyHolder);
+
+    return keyHolder.getKey().intValue();
+    }
+
+    public List<Map<String, Object>> getUpcomingEvents() {
+        String sql = "SELECT * FROM Events WHERE Event_StartDateTime > ? AND Event_StartDateTime < ? ORDER BY Event_StartDateTime ASC";
+        long currentUnixTime = System.currentTimeMillis() / 1000;
+        return jdbc.queryForList(sql, currentUnixTime, (currentUnixTime + (60L * 24 * 60 * 60)));
     }
 }

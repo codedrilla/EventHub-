@@ -3,6 +3,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import au.edu.rmit.sept.webapp.repository.UserRepository;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class UserService { //Business logic layer
@@ -13,7 +14,23 @@ public class UserService { //Business logic layer
         this.userRepository = userRepository;
     }
 
-    public void createEvent(String name, String date, String time, String desc, List<String> attendees, int organiserID) {
-        userRepository.createEvent(name, date, time, desc, attendees, organiserID);
+    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
+        int eventID = userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords, location);
+        if (!(eventID >= 0)){
+            return -1;
+        }
+        return eventID;
+    }
+
+    public int addAttendee(int userID, int eventID){
+        int rsvpID = userRepository.addAttendee(userID, eventID);
+        if (!(rsvpID >= 0)){
+            return -1;
+        }
+        return rsvpID;
+    }
+
+    public List<Map<String, Object>> getUpcomingEvents() {
+        return userRepository.getUpcomingEvents();
     }
 }

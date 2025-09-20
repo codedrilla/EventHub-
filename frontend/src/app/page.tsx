@@ -1,30 +1,22 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import axios from "axios";
 import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
 
-/* Backend returns DB-style column names */
+/* Backend row shape */
 type RawEvent = {
   Event_ID: number | string;
   Event_Name: string;
   Event_Description?: string | null;
   Event_Location: string | null;
-  Event_StartDateTime: number;          // UNIX seconds
-  Event_EndDateTime?: number | null;    // optional
+  Event_StartDateTime: number;
+  Event_EndDateTime?: number | null;
 };
 
-/* Helpers */
 const toDate = (s?: number | null) =>
   typeof s === "number" ? new Date(s * 1000) : null;
 
 const fmt = (d: Date) =>
-  d.toLocaleDateString("en-AU", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
 function mapRow(row: RawEvent): Event {
   const start = toDate(row.Event_StartDateTime) ?? new Date();
@@ -34,65 +26,87 @@ function mapRow(row: RawEvent): Event {
     date: fmt(start),
     location: row.Event_Location ?? "TBA",
     blurb: row.Event_Description ?? "No description provided.",
-    imageUrl: "/placeholder.jpg", // change when backend provides images
+    imageUrl: "/placeholder.jpg", // fallback image
     link: `/events/${row.Event_ID}`,
   };
 }
 
-export default function Page() {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
+/* Hardcoded fallback/demo events */
+const hardcodedEvents: Event[] = [
+  {
+    id: "badminton-2025-08-29",
+    title: "Badminton Tournament",
+    date: "29 Aug 2025",
+    location: "MSAC Stadium",
+    blurb: "WE ARE BACK! Our annual badminton tournament is happening soon!",
+    imageUrl: "/badminton.png",
+    link: "/events/badminton-2025-08-29",
+  },
+  {
+    id: "basketball-weekly-2025-09-03",
+    title: "Weekly Basketball Tournament",
+    date: "3 September 2025",
+    location: "MSAC Stadium",
+    blurb: "Our weekly basketball tournament is happening as usual!",
+    imageUrl: "/basketball.webp",
+    link: "/events/weekly-basketball-2025-09-03",
+  },
+  {
+    id: "icecream-social-2025-11-30",
+    title: "ICE-CREAM Social event",
+    date: "30 November 2025",
+    location: "Melbourne City",
+    blurb:
+      "Join us for an ice-cream Social Event where you can enjoy good food and make friends!",
+    imageUrl: "/icecream.png",
+    link: "/events/icecream-social-2025-11-30",
+  },
+];
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const res = await axios.get<RawEvent[]>(
-          "http://localhost:8080/api/events/upcoming"
-        );
-        setEvents(res.data.map(mapRow));
-      } catch (e: any) {
-        setErr(e?.message ?? "Failed to load events");
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
+async function getUpcoming(): Promise<Event[]> {
+  const res = await axios.get<RawEvent[]>(
+    "http://localhost:8080/api/events/upcoming",
+    { headers: { "Cache-Control": "no-cache" } }
+  );
+  const dbEvents = (res.data ?? []).map(mapRow);
+  return [...hardcodedEvents, ...dbEvents]; // merge hardcoded + DB
+}
 
-  if (loading) {
+export default async function Page() {
+  try {
+    const events = await getUpcoming();
+
     return (
-      <div className="sectionHeader">
-        <h2>Loading events…</h2>
-        <FilterButton />
-      </div>
-    );
-  }
+      <>
+        <div className="sectionHeader">
+  <h2>Upcoming Events</h2>
+  <div className="filterBtn">
+    <FilterButton />
+  </div>
+</div>
 
-  if (err) {
+        {events.length === 0 ? (
+          <p>No upcoming events yet.</p>
+        ) : (
+          <div className="grid">
+            {events.map((e) => (
+              <EventCard key={e.id} e={e} />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  } catch (err: any) {
     return (
       <>
         <div className="sectionHeader">
           <h2>Error loading events</h2>
           <FilterButton />
         </div>
-        <p style={{ color: "red" }}>{err}</p>
+        <p style={{ color: "red" }}>
+          {err?.message ?? "Failed to load events"}
+        </p>
       </>
     );
   }
-
-  return (
-    <>
-      <div className="sectionHeader">
-        <h2>Recommended for you</h2>
-        <FilterButton />
-      </div>
-
-      <div className="grid">
-        {events.map((e) => (
-          <EventCard key={e.id} e={e} />
-        ))}
-      </div>
-    </>
-  );
 }

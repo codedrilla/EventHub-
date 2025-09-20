@@ -19,7 +19,7 @@ public class UserRepository { //Data access layer
         this.jdbc = jdbc;
     }
 
-    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location) {
+    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
         String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 

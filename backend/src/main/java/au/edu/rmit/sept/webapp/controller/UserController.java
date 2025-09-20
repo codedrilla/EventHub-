@@ -35,6 +35,7 @@ public class UserController { //Web layer (handles HTTP requests)
             eventRequest.getCategory(),
             eventRequest.getKeywords(),
             eventRequest.getLocation()
+            eventRequest.getCapacity()
         );
 
         if (eventID >= 0) {

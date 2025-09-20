@@ -54,7 +54,7 @@ class CreateEventTest {
 				uniqueName, organiserId);
 	}
 
-	// Negative test case for createEvent function - invalid date
+	// Negative test case - invalid date
 	@Test
 	void testCreateEventInvalidDate() {
 		String uniqueName = "Invalid Date Event " + System.currentTimeMillis();
@@ -62,25 +62,102 @@ class CreateEventTest {
 
 		assertThrows(Exception.class, () -> userService.createEvent(
 				uniqueName,
-				"09-07-2025", // wrong format (should be yyyy-MM-dd)
-				"22:00",
-				"This should fail due to bad date.",
-				List.of("alice"),
-				organiserId));
+				"09-07-2025", // startDate
+				"22:00", // startTime
+				"10-07-2025", // endDate
+				"01:00", // endTime
+				"This is a JUnit test event.", // description
+				organiserId,
+				"Testing", // category
+				List.of("junit", "event"), // keywords
+				"Virtual Room 1" // location
+		));
+
+		// delete it from database
+		jdbc.update(
+				"DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+				uniqueName, organiserId);
+	}
+
+	// Negative test case - start date after end date
+	@Test
+	void testCreateWithStartDateAfterEndDate() {
+		String uniqueName = "Invalid Start End Date " + System.currentTimeMillis();
+		int organiserId = 1;
+
+		boolean exceptionThrown = false;
+		try {
+			userService.createEvent(
+					uniqueName,
+					"2025-09-08", // startDate
+					"22:00",
+					"2025-09-07", // endDate earlier
+					"01:00",
+					"This is a JUnit test event.",
+					organiserId,
+					"Testing",
+					List.of("junit", "event"),
+					"Virtual Room 1");
+		} catch (Exception e) {
+			exceptionThrown = true;
+			assertThat(e.getMessage()).contains("Start date cannot be after end date");
+		}
+
+		Integer count = jdbc.queryForObject(
+				"SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+				Integer.class,
+				uniqueName, organiserId);
+
+		if (exceptionThrown) {
+			// Expected: nothing inserted
+			assertThat(count).isEqualTo(0);
+		} else {
+			// If buggy service inserted = clean up to avoid polluting DB
+			assertThat(count).isEqualTo(0); // force test failure
+			jdbc.update("DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+					uniqueName, organiserId);
+		}
 	}
 
 	// Negative test case: empty event name
 	@Test
 	void testCreateEventWithEmptyName() {
 		int organiserId = 1;
+		String emptyName = "";
 
-		assertThrows(Exception.class, () -> userService.createEvent(
-				"",
-				"2025-09-07",
-				"22:00",
-				"Event with no name should fail",
-				List.of("bob"),
-				organiserId));
+		boolean exceptionThrown = false;
+		try {
+			userService.createEvent(
+					emptyName,
+					"2025-09-07", // startDate
+					"22:00", // startTime
+					"2025-09-08", // endDate
+					"01:00", // endTime
+					"This is a JUnit test event.",
+					organiserId,
+					"Testing",
+					List.of("junit", "event"),
+					"Virtual Room 1");
+		} catch (Exception e) {
+			exceptionThrown = true;
+			assertThat(e.getMessage()).contains("Event name cannot be empty");
+		}
+
+		// Verify database state
+		Integer count = jdbc.queryForObject(
+				"SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+				Integer.class,
+				emptyName, organiserId);
+
+		if (exceptionThrown) {
+			// Expected case → no record should exist
+			assertThat(count).isEqualTo(0);
+		} else {
+			// Buggy service inserted event → fail + cleanup
+			assertThat(count).isEqualTo(0); // force test failure
+			jdbc.update("DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+					emptyName, organiserId);
+		}
 	}
 
 	// Negative test case: null attendees list
@@ -89,13 +166,23 @@ class CreateEventTest {
 		String uniqueName = "Null Attendees Event " + System.currentTimeMillis();
 		int organiserId = 1;
 
-		assertThrows(Exception.class, () -> userService.createEvent(
+		assertDoesNotThrow(() -> userService.createEvent(
 				uniqueName,
-				"2025-09-07",
-				"22:00",
-				"Attendees list is null",
-				null, // invalid
-				organiserId));
+				"2025-09-07", // startDate
+				"22:00", // startTime
+				"2025-09-08", // endDate
+				"01:00", // endTime
+				"This is a JUnit test event.", // description
+				organiserId,
+				"Testing", // category
+				List.of(), // keywords
+				"Virtual Room 1" // location
+		));
+
+		// delete it from database
+		jdbc.update(
+				"DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+				uniqueName, organiserId);
 	}
 
 	// Boundary test case: very long event name
@@ -106,11 +193,16 @@ class CreateEventTest {
 
 		assertDoesNotThrow(() -> userService.createEvent(
 				longName,
-				"2025-09-07",
-				"22:00",
-				"This is testing maximum name length.",
-				List.of("alice", "bob"),
-				organiserId));
+				"2025-09-07", // startDate
+				"22:00", // startTime
+				"2025-09-08", // endDate
+				"01:00", // endTime
+				"This is a JUnit test event.", // description
+				organiserId,
+				"Testing", // category
+				List.of("junit", "event"), // keywords
+				"Virtual Room 1" // location
+		));
 
 		Integer count = jdbc.queryForObject(
 				"SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
@@ -122,4 +214,5 @@ class CreateEventTest {
 		jdbc.update("DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
 				longName, organiserId);
 	}
+
 }

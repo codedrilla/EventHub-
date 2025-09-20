@@ -20,8 +20,8 @@ public class UserRepository { //Data access layer
     }
 
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
-        String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         // Combine into LocalDateTime and convert to Unix timestamp
         String dateTimeStrStart = startDate + " " + startTime;
@@ -44,6 +44,7 @@ public class UserRepository { //Data access layer
             ps.setString(6, category);
             ps.setString(7, String.join(",", keywords));
             ps.setString(8, location);
+            ps.setInt(9, capacity);
             return ps;
         }, keyHolder);
 

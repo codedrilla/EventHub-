@@ -2,6 +2,7 @@ package au.edu.rmit.sept.webapp;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 
@@ -10,12 +11,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-@SpringBootApplication
+@SpringBootTest
 public class GetEventTest {
-
-    public static void main(String[] args) {
-        SpringApplication.run(GetEventTest.class, args);
-    }
 
     @Bean
     public CommandLineRunner runAfterStartup() {

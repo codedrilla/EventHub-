@@ -59,6 +59,10 @@ public class UserController { //Web layer (handles HTTP requests)
             return ResponseEntity
                     .status(HttpStatus.CREATED)
                     .body(response);
+        } else if (rsvpID == -2){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "EVENT_NOT_FOUND"));
         } else {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)

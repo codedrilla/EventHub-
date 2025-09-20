@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 import au.edu.rmit.sept.webapp.repository.UserRepository;
 import java.util.List;
 import java.util.Map;
+import java.sql.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @Service
 public class UserService { //Business logic layer
@@ -23,6 +25,15 @@ public class UserService { //Business logic layer
     }
 
     public int addAttendee(int userID, int eventID){
+        try {
+            JdbcTemplate jdbc = new JdbcTemplate();
+            String checkUser = "SELECT * FROM Users WHERE UserID = ?";
+            if (jdbc.queryForList(checkUser, userID).isEmpty()){
+                return -2;
+            }
+        } catch (Exception e) {
+            return -2;
+        }
         int rsvpID = userRepository.addAttendee(userID, eventID);
         if (!(rsvpID >= 0)){
             return -1;

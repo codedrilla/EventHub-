@@ -41,26 +41,27 @@ main.container {
 /* Section header (centered title + right filter) */
 .sectionHeader {
   display: flex;
+  justify-content: center;  /* center h2 */
   align-items: center;
-  margin: 32px auto 24px;
-  max-width: calc(3 * 360px + 2 * 32px);
+  position: relative;
+  margin: 32px 0 16px;
 }
 
 .sectionHeader h2 {
   margin: 0;
   font-size: 26px;
   font-weight: 700;
+  text-align: center;
 }
 
 .filterBtn {
-  margin-left: auto;       
-  display: inline-flex;    
-  align-items: center;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  border-radius: 0;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
+
+
 
 /* Card grid */
 .grid {

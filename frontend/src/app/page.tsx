@@ -2,6 +2,7 @@ import axios from "axios";
 import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
 
+
 /* Backend row shape */
 type RawEvent = {
   Event_ID: number | string;
@@ -62,6 +63,8 @@ const hardcodedEvents: Event[] = [
     link: "/events/icecream-social-2025-11-30",
   },
 ];
+export const events = hardcodedEvents;
+
 
 async function getUpcoming(): Promise<Event[]> {
   const res = await axios.get<RawEvent[]>(
@@ -80,9 +83,7 @@ export default async function Page() {
       <>
         <div className="sectionHeader">
   <h2>Upcoming Events</h2>
-  <div className="filterBtn">
-    <FilterButton />
-  </div>
+  <FilterButton />  
 </div>
 
         {events.length === 0 ? (
@@ -96,16 +97,15 @@ export default async function Page() {
         )}
       </>
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to load events";
     return (
       <>
         <div className="sectionHeader">
           <h2>Error loading events</h2>
           <FilterButton />
         </div>
-        <p style={{ color: "red" }}>
-          {err?.message ?? "Failed to load events"}
-        </p>
+        <p style={{ color: "red" }}>{message}</p>
       </>
     );
   }

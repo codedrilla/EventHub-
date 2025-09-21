@@ -1,16 +1,19 @@
-// src/app/events/[id]/page.tsx
-import { events } from "../../page";
-import EventDetailPage from "../../components/EventDetailPage"; // your component
+// app/events/[id]/page.tsx
+import EventDetailPage from "../../components/EventDetailPage";
 
-type Params = { id: string };
-interface Props { params: Promise<Params> }
+export default async function EventDetailRoute(
+  { params }: { params: Promise<{ id: string }> } 
+) {
+  const { id } = await params;                   
 
-export default async function EventDetail({ params }: Props) {
-  const { id } = await params;
-  const event = events.find((e) => e.id === id);
+  if (id === "badminton-2025-08-29") {
+    return <EventDetailPage />;                     
+  }
 
-  if (!event) return <p>Event not found</p>;
-
-  
-  return <EventDetailPage /* e={event} */ />;
+  return (
+    <div style={{ padding: 40, textAlign: "center" }}>
+      <h1>Event details coming soon</h1>
+      <p>We don’t have a detail page for this event yet.</p>
+    </div>
+  );
 }

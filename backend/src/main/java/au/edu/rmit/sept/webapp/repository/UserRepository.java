@@ -81,8 +81,9 @@ public class UserRepository { // Data access layer
         String query = "SELECT COUNT(*) FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
         Integer count = jdbc.queryForObject(query, new Object[]{userID, eventID}, Integer.class);
         return count != null && count > 0;
-    
-      public JdbcTemplate getJdbc() {
+    }
+
+    public JdbcTemplate getJdbc() {
         return this.jdbc;
     }
 }

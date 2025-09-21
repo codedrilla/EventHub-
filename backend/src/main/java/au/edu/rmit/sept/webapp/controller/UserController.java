@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import au.edu.rmit.sept.webapp.service.UserService;
 import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
-
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api")

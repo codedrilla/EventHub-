@@ -20,12 +20,14 @@ export default function EventDetailPage() {
       console.log(error.response)
     })
   }
+
   useEffect(() => {
-    axios.post("http://localhost:8080/api/rsvp/create", {
+    const requestBody ={
       userID : 1,
       eventID :1
-    } ).then((response)=>{
-      
+    }
+    axios.post("http://localhost:8080/api/rsvp/check", requestBody ).then((response)=>{
+      setHasRSVP(response.data)
     }).catch((error)=>{
       if (error.response.data.error === "ALREADY_RSVPED"){
         setHasRSVP(true);

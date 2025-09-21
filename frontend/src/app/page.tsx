@@ -1,9 +1,6 @@
-import axios from "axios";
+// import axios from "axios"; // ⛔️ not needed in a Server Component
 import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
-
-// Api calls in frontend
-export const BASE_URL = "http://localhost:8080/api/";
 
 /* Backend row shape */
 type RawEvent = {
@@ -19,7 +16,11 @@ const toDate = (s?: number | null) =>
   typeof s === "number" ? new Date(s * 1000) : null;
 
 const fmt = (d: Date) =>
-  d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+  d.toLocaleDateString("en-AU", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 function mapRow(row: RawEvent): Event {
   const start = toDate(row.Event_StartDateTime) ?? new Date();
@@ -67,12 +68,16 @@ const hardcodedEvents: Event[] = [
 ];
 export const events = hardcodedEvents;
 
+const API_BASE =
+  process.env.INTERNAL_API_BASE_URL?.replace(/\/$/, "") || "http://backend:8080";
+
 async function getUpcoming(): Promise<Event[]> {
-  const res = await axios.get<RawEvent[]>(
-    `${BASE_URL}events/upcoming`,
-    { headers: { "Cache-Control": "no-cache" } }
-  );
-  const dbEvents = (res.data ?? []).map(mapRow);
+  const res = await fetch(`${API_BASE}/api/events/upcoming`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`API responded with ${res.status}`);
+  const rows = (await res.json()) as RawEvent[];
+  const dbEvents = (rows ?? []).map(mapRow);
   return [...hardcodedEvents, ...dbEvents];
 }
 
@@ -99,7 +104,8 @@ export default async function Page() {
       </>
     );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to load events";
+    const message =
+      err instanceof Error ? err.message : "Failed to load events";
     return (
       <>
         <div className="sectionHeader">

@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 class CreateEventTest {
+
         @Autowired
         private UserService userService;
         @Autowired
@@ -40,6 +41,7 @@ class CreateEventTest {
                                 "Virtual Room 1",
                                 10 // location
                 ));
+
 
                 // check if the event is actually created and exist in the database
                 Integer count = jdbc.queryForObject(
@@ -166,6 +168,7 @@ class CreateEventTest {
         // }
         // }
 
+
         // Negative test case: null attendees list
         @Test
         void testCreateEventWithNullAttendees() {
@@ -185,6 +188,7 @@ class CreateEventTest {
                                 "Virtual Room 1",
                                 5 // location
                 ));
+
 
                 // delete it from database
                 jdbc.update(
@@ -211,6 +215,7 @@ class CreateEventTest {
                                 "Virtual Room 1",
                                 5 // location
                 ));
+
 
                 Integer count = jdbc.queryForObject(
                                 "SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",

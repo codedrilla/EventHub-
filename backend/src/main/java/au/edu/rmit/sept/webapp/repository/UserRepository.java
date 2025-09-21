@@ -19,6 +19,7 @@ public class UserRepository { // Data access layer
         this.jdbc = jdbc;
     }
 
+
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc,
             int organiserID, String category, List<String> keywords, String location, int capacity) {
         String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
@@ -52,6 +53,7 @@ public class UserRepository { // Data access layer
         return keyHolder.getKey().intValue();
     }
 
+
     public int addAttendee(int userID, int eventID) {
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -74,7 +76,13 @@ public class UserRepository { // Data access layer
         return jdbc.queryForList(sql, currentUnixTime, (currentUnixTime + (60L * 24 * 60 * 60)));
     }
 
-    public JdbcTemplate getJdbc() {
+
+    public boolean checkRSVP(int userID, int eventID) {
+        String query = "SELECT COUNT(*) FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
+        Integer count = jdbc.queryForObject(query, new Object[]{userID, eventID}, Integer.class);
+        return count != null && count > 0;
+    
+      public JdbcTemplate getJdbc() {
         return this.jdbc;
     }
 }

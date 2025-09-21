@@ -92,7 +92,7 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @GetMapping("/rsvp/check")
-    public boolean checkRSVP(int userID, int eventID) {
+    public ResponseEntity<Boolean> checkRSVP(@RequestParam int userID, @RequestParam int eventID) {
         boolean hasRSVP = userService.checkRSVP(userID, eventID);
         return ResponseEntity.ok(hasRSVP);
     }

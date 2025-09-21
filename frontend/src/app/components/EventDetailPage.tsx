@@ -1,8 +1,40 @@
+'use client'
+import {useState, useEffect} from 'react';
+import axios from 'axios';
 import Image from "next/image";
 import FilterButton from "./FilterButton";
 import styles from "../styles/EventDetailPage.module.css";
 
 export default function EventDetailPage() {
+  const [hasRSVP, setHasRSVP]= useState(false);
+  const handleRSVP = (e:React.MouseEvent)=>{
+    console.log('handling it');
+    const requestBody ={
+      userID : 1,
+      eventID :1
+    }
+    console.log(requestBody)
+    axios.post("http://localhost:8080/api/rsvp/create", requestBody ).then((response)=>{
+      
+    }).catch((error)=>{
+      console.log(error.response)
+    })
+  }
+  useEffect(() => {
+    axios.post("http://localhost:8080/api/rsvp/create", {
+      userID : 1,
+      eventID :1
+    } ).then((response)=>{
+      
+    }).catch((error)=>{
+      if (error.response.data.error === "ALREADY_RSVPED"){
+        setHasRSVP(true);
+      }
+    })
+  
+  }, [])
+  
+
   return (
     <>
       
@@ -19,7 +51,8 @@ export default function EventDetailPage() {
           <div className={styles.overlay}>
             <div className={styles.row}><span className={styles.icon}>📅</span><span>29 Aug 2025</span></div>
             <div className={styles.row}><span className={styles.icon}>📍</span><span>MSAC Stadium</span></div>
-            <button className={styles.rsvpBtn}>RSVP</button>
+            {!hasRSVP && <button onClick={handleRSVP} className={styles.rsvpBtn}>RSVP</button>}
+            {hasRSVP && <button className={styles.rsvpBtn}>Remove Response</button>}
           </div>
         </div>
       </section>

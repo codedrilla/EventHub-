@@ -34,7 +34,8 @@ public class UserController { //Web layer (handles HTTP requests)
             eventRequest.getOrganiserID(),
             eventRequest.getCategory(),
             eventRequest.getKeywords(),
-            eventRequest.getLocation()
+            eventRequest.getLocation(),
+            eventRequest.getCapacity()
         );
 
         if (eventID >= 0) {
@@ -53,20 +54,33 @@ public class UserController { //Web layer (handles HTTP requests)
     @PostMapping("/rsvp/create")
     public ResponseEntity<Map<String, Object>> addAttendee(@RequestBody AttendeeAddRequest attendeeRequest) {
         int rsvpID = userService.addAttendee(attendeeRequest.getUserID(), attendeeRequest.getEventID());
-        if (rsvpID >= 0) {
-            Map<String, Object> response = new HashMap<>();
-            response.put("id", rsvpID);
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(response);
-        } else if (rsvpID == -2){
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "EVENT_NOT_FOUND"));
-        } else {
-            return ResponseEntity
+        switch (rsvpID) {
+            case -1:
+                return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Failed to create event"));
+                    .body(Map.of("error", "FAILED_TO_ADD_RSVP"));
+            case -2:
+                return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "USER_NOT_FOUND"));
+            case -3:
+                return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "ALREADY_RSVPED"));
+            case -4:
+                return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "DATABASE_ERROR_WHEN_CHECKING_USER"));
+            case -5:
+                return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "DATABASE_ERROR_WHEN_CHECKING_RSVP"));
+            default:
+                Map<String, Object> response = new HashMap<>();
+                response.put("id", rsvpID);
+                return ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body(response);
         }
     }
 

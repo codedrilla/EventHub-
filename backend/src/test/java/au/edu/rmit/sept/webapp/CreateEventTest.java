@@ -34,7 +34,8 @@ class CreateEventTest {
                 organiserId,
                 "Testing",        // category
                 List.of("junit", "event"), // keywords
-                "Virtual Room 1"  // location
+                "Virtual Room 1",  // location
+                100
         ));
 
         // check if the event is actually created and exist in the database

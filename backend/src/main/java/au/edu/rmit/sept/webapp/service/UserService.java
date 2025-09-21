@@ -1,4 +1,5 @@
 package au.edu.rmit.sept.webapp.service;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import au.edu.rmit.sept.webapp.repository.UserRepository;
@@ -8,7 +9,7 @@ import java.sql.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @Service
-public class UserService { //Business logic layer
+public class UserService { // Business logic layer
     private final UserRepository userRepository;
     private final JdbcTemplate jdbc;
     @Autowired
@@ -17,15 +18,17 @@ public class UserService { //Business logic layer
         this.jdbc = jdbcTemplate;
     }
 
+
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
         int eventID = userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords, location, capacity);
-        if (!(eventID >= 0)){
+        if (!(eventID >= 0)) {
             return -1;
         }
         return eventID;
     }
 
-    public int addAttendee(int userID, int eventID){
+    public int addAttendee(int userID, int eventID) {
+        JdbcTemplate jdbc = userRepository.getJdbc();
         try {
             String checkUser = "SELECT * FROM Users WHERE User_ID = ?";
             if (jdbc.queryForList(checkUser, userID).isEmpty()){
@@ -44,7 +47,9 @@ public class UserService { //Business logic layer
         }
         try {
             int rsvpID = userRepository.addAttendee(userID, eventID);
+
             if (!(rsvpID >= 0)){
+
                 return -1;
             }
             return rsvpID;
@@ -54,9 +59,9 @@ public class UserService { //Business logic layer
 
     }
 
-
     public boolean checkRSVP(int userID, int eventID) {
         return userRepository.checkRSVP(userID, eventID);
+
     }
 
     public List<Map<String, Object>> getUpcomingEvents() {

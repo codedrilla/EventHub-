@@ -2,6 +2,8 @@ import axios from "axios";
 import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
 
+// Api calls in frontend
+export const BASE_URL = "http://localhost:8080/api/";
 
 /* Backend row shape */
 type RawEvent = {
@@ -27,7 +29,7 @@ function mapRow(row: RawEvent): Event {
     date: fmt(start),
     location: row.Event_Location ?? "TBA",
     blurb: row.Event_Description ?? "No description provided.",
-    imageUrl: "/placeholder.jpg", // fallback image
+    imageUrl: "/placeholder.jpg",
     link: `/events/${row.Event_ID}`,
   };
 }
@@ -65,14 +67,13 @@ const hardcodedEvents: Event[] = [
 ];
 export const events = hardcodedEvents;
 
-
 async function getUpcoming(): Promise<Event[]> {
   const res = await axios.get<RawEvent[]>(
-    "http://localhost:8080/api/events/upcoming",
+    `${BASE_URL}events/upcoming`,
     { headers: { "Cache-Control": "no-cache" } }
   );
   const dbEvents = (res.data ?? []).map(mapRow);
-  return [...hardcodedEvents, ...dbEvents]; // merge hardcoded + DB
+  return [...hardcodedEvents, ...dbEvents];
 }
 
 export default async function Page() {
@@ -82,9 +83,9 @@ export default async function Page() {
     return (
       <>
         <div className="sectionHeader">
-  <h2>Upcoming Events</h2>
-  <FilterButton />  
-</div>
+          <h2>Upcoming Events</h2>
+          <FilterButton />
+        </div>
 
         {events.length === 0 ? (
           <p>No upcoming events yet.</p>

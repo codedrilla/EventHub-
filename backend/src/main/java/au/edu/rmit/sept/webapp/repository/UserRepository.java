@@ -1,4 +1,5 @@
 package au.edu.rmit.sept.webapp.repository;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -10,18 +11,19 @@ import java.util.Map;
 
 import org.springframework.stereotype.Repository;
 
-
 @Repository
-public class UserRepository { //Data access layer
+public class UserRepository { // Data access layer
     private final JdbcTemplate jdbc;
 
     public UserRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
+
+    public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc,
+            int organiserID, String category, List<String> keywords, String location, int capacity) {
         String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         // Combine into LocalDateTime and convert to Unix timestamp
         String dateTimeStrStart = startDate + " " + startTime;
@@ -51,20 +53,21 @@ public class UserRepository { //Data access layer
         return keyHolder.getKey().intValue();
     }
 
-    public int addAttendee(int userID, int eventID){
-        String sql = "INSERT INTO RSVPs (RSVP_Event, RSVP_Attendee) VALUES (?, ?)";
-        jdbc.update(sql, eventID, userID);
+
+    public int addAttendee(int userID, int eventID) {
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
-    jdbc.update(connection -> {
-        PreparedStatement ps = connection.prepareStatement("INSERT INTO RSVPs (RSVP_Event, RSVP_Attendee) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS);
-        ps.setInt(1, eventID);
-        ps.setInt(2, userID);
-        return ps;
-    }, keyHolder);
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO RSVPs (RSVP_Attendee, RSVP_Event) VALUES (?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setInt(1, userID);
+            ps.setInt(2, eventID);
+            return ps;
+        }, keyHolder);
 
-    return keyHolder.getKey().intValue();
+        return keyHolder.getKey().intValue();
     }
 
     public List<Map<String, Object>> getUpcomingEvents() {
@@ -78,5 +81,8 @@ public class UserRepository { //Data access layer
         String query = "SELECT COUNT(*) FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
         Integer count = jdbc.queryForObject(query, new Object[]{userID, eventID}, Integer.class);
         return count != null && count > 0;
+    
+      public JdbcTemplate getJdbc() {
+        return this.jdbc;
     }
 }

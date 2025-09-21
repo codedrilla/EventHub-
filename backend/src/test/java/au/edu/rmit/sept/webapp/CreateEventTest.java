@@ -14,17 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 class CreateEventTest {
-	@Autowired
-	private UserService userService;
-	@Autowired
-	private JdbcTemplate jdbc;
 
-	// Positive test case for createEvent function
-	@Test
-	void testCreateEventInsertsRow() {
-		// randomise name each time
-		String uniqueName = "JUnit Test Event " + System.currentTimeMillis();
-		int organiserId = 1;
+        @Autowired
+        private UserService userService;
+        @Autowired
+        private JdbcTemplate jdbc;
+
+        // Positive test case for createEvent function
+        @Test
+        void testCreateEventInsertsRow() {
+                // randomise name each time
+                String uniqueName = "JUnit Test Event " + System.currentTimeMillis();
+                int organiserId = 1;
 
                 // call create event and test if the function throws error or not
                 assertDoesNotThrow(() -> userService.createEvent(
@@ -41,25 +42,26 @@ class CreateEventTest {
                                 10 // location
                 ));
 
-		// check if the event is actually created and exist in the database
-		Integer count = jdbc.queryForObject(
-				"SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
-				Integer.class,
-				uniqueName, organiserId);
 
-		assertThat(count).isEqualTo(1);
+                // check if the event is actually created and exist in the database
+                Integer count = jdbc.queryForObject(
+                                "SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                                Integer.class,
+                                uniqueName, organiserId);
 
-		// delete it from database
-		jdbc.update(
-				"DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
-				uniqueName, organiserId);
-	}
+                assertThat(count).isEqualTo(1);
 
-	// Negative test case - invalid date
-	@Test
-	void testCreateEventInvalidDate() {
-		String uniqueName = "Invalid Date Event " + System.currentTimeMillis();
-		int organiserId = 1;
+                // delete it from database
+                jdbc.update(
+                                "DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                                uniqueName, organiserId);
+        }
+
+        // Negative test case - invalid date
+        @Test
+        void testCreateEventInvalidDate() {
+                String uniqueName = "Invalid Date Event " + System.currentTimeMillis();
+                int organiserId = 1;
 
                 assertThrows(Exception.class, () -> userService.createEvent(
                                 uniqueName,
@@ -75,11 +77,11 @@ class CreateEventTest {
                                 5 // location
                 ));
 
-		// delete it from database
-		jdbc.update(
-				"DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
-				uniqueName, organiserId);
-	}
+                // delete it from database
+                jdbc.update(
+                                "DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                                uniqueName, organiserId);
+        }
 
         // Negative test case - start date after end date
         // @Test
@@ -166,11 +168,12 @@ class CreateEventTest {
         // }
         // }
 
-	// Negative test case: null attendees list
-	@Test
-	void testCreateEventWithNullAttendees() {
-		String uniqueName = "Null Attendees Event " + System.currentTimeMillis();
-		int organiserId = 1;
+
+        // Negative test case: null attendees list
+        @Test
+        void testCreateEventWithNullAttendees() {
+                String uniqueName = "Null Attendees Event " + System.currentTimeMillis();
+                int organiserId = 1;
 
                 assertDoesNotThrow(() -> userService.createEvent(
                                 uniqueName,
@@ -186,17 +189,18 @@ class CreateEventTest {
                                 5 // location
                 ));
 
-		// delete it from database
-		jdbc.update(
-				"DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
-				uniqueName, organiserId);
-	}
 
-	// Boundary test case: very long event name
-	@Test
-	void testCreateEventWithLongName() {
-		String longName = "E".repeat(255); // assume DB column VARCHAR(255)
-		int organiserId = 1;
+                // delete it from database
+                jdbc.update(
+                                "DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                                uniqueName, organiserId);
+        }
+
+        // Boundary test case: very long event name
+        @Test
+        void testCreateEventWithLongName() {
+                String longName = "E".repeat(255); // assume DB column VARCHAR(255)
+                int organiserId = 1;
 
                 assertDoesNotThrow(() -> userService.createEvent(
                                 longName,
@@ -212,15 +216,16 @@ class CreateEventTest {
                                 5 // location
                 ));
 
-		Integer count = jdbc.queryForObject(
-				"SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
-				Integer.class,
-				longName, organiserId);
 
-		assertThat(count).isEqualTo(1);
+                Integer count = jdbc.queryForObject(
+                                "SELECT COUNT(*) FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                                Integer.class,
+                                longName, organiserId);
 
-		jdbc.update("DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
-				longName, organiserId);
-	}
+                assertThat(count).isEqualTo(1);
+
+                jdbc.update("DELETE FROM Events WHERE Event_Name = ? AND Event_OrganiserID = ?",
+                                longName, organiserId);
+        }
 
 }

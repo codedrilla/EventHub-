@@ -15,6 +15,7 @@ import au.edu.rmit.sept.webapp.service.UserService;
 import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
 import org.springframework.web.bind.annotation.RequestParam;
+import au.edu.rmit.sept.webapp.resources.RSVPCheckRequest;
 
 @RestController
 @RequestMapping("/api")
@@ -92,8 +93,8 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @PostMapping("/rsvp/check")
-    public ResponseEntity<Boolean> checkRSVP(@RequestParam int userID, @RequestParam int eventID) {
-        boolean hasRSVP = userService.checkRSVP(userID, eventID);
+    public ResponseEntity<Boolean> checkRSVP(@RequestParam RSVPCheckRequest rsvpCheckRequest) {
+        boolean hasRSVP = userService.checkRSVP(rsvpCheckRequest.getUserID(), rsvpCheckRequest.getEventID());
         return ResponseEntity.ok(hasRSVP);
     }
 }

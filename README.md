@@ -35,4 +35,10 @@ The following criteria must be met for a feature or task to be considered "done"
 - **Acceptance Criteria Met**: All acceptance criteria outlined in the ticket or user story have been fulfilled.
 - **Client Review**: Client or product owner has reviewed and accepted the feature.
 
-See [Instructions](INSTRUCTIONS.md)
+## INSTRUCTIONS
+To run the website run from the project root:
+
+Linux/Mac: ./run.sh
+Windows: ./run.bat
+
+To access the implemented organiser page go to the URL: http://localhost:3000/organizer

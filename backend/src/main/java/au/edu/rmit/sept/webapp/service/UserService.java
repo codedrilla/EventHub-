@@ -10,10 +10,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Service
 public class UserService { //Business logic layer
     private final UserRepository userRepository;
-
+    private final JdbcTemplate jdbc;
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
+        this.jdbc = jdbcTemplate;
     }
 
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
@@ -25,9 +26,8 @@ public class UserService { //Business logic layer
     }
 
     public int addAttendee(int userID, int eventID){
-        JdbcTemplate jdbc = new JdbcTemplate();
         try {
-            String checkUser = "SELECT * FROM Users WHERE UserID = ?";
+            String checkUser = "SELECT * FROM Users WHERE User_ID = ?";
             if (jdbc.queryForList(checkUser, userID).isEmpty()){
                 return -2;
             }
@@ -35,7 +35,7 @@ public class UserService { //Business logic layer
             return -4;
         }
         try {
-            String checkUser = "SELECT * FROM RSVPs WHERE UserID = ? AND EventID = ?";
+            String checkUser = "SELECT * FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
             if (!(jdbc.queryForList(checkUser, userID, eventID).isEmpty())){
                 return -3;
             }

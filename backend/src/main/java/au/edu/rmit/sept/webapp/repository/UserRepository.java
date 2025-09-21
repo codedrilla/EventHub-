@@ -52,13 +52,13 @@ public class UserRepository { //Data access layer
     }
 
     public int addAttendee(int userID, int eventID){
-        String sql = "INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)";
+        String sql = "INSERT INTO RSVPs (RSVP_Event, RSVP_Attendee) VALUES (?, ?)";
         jdbc.update(sql, eventID, userID);
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
     jdbc.update(connection -> {
-        PreparedStatement ps = connection.prepareStatement("INSERT INTO RSVPs (EventID, UserID) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS);
+        PreparedStatement ps = connection.prepareStatement("INSERT INTO RSVPs (RSVP_Event, RSVP_Attendee) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS);
         ps.setInt(1, eventID);
         ps.setInt(2, userID);
         return ps;

@@ -1,6 +1,6 @@
 "use client"
 import React, { useEffect, useState } from 'react'
-import { BASE_URL, events } from "../page";
+import {events } from "../page";
 import EventCard from '../components/EventCard';
 import axios from 'axios';
 
@@ -97,7 +97,7 @@ export default function OrganiserPage() {
     // proceed only if all valid
     if (titleOk && descOk && locOk && timeOk && dateOk && capOk) {
       axios.post(
-        BASE_URL + "events/create",
+        "http://localhost:8080/api/events/create",
         {
           ...formData,
           startTime: formData.startTime.substring(0, 5),

@@ -15,7 +15,7 @@ export default function EventDetailPage() {
     }
     console.log(requestBody)
     axios.post("http://localhost:8080/api/rsvp/create", requestBody ).then((response)=>{
-      
+        setHasRSVP(true);
     }).catch((error)=>{
       console.log(error.response)
     })
@@ -52,7 +52,7 @@ export default function EventDetailPage() {
             <div className={styles.row}><span className={styles.icon}>📅</span><span>29 Aug 2025</span></div>
             <div className={styles.row}><span className={styles.icon}>📍</span><span>MSAC Stadium</span></div>
             {!hasRSVP && <button onClick={handleRSVP} className={styles.rsvpBtn}>RSVP</button>}
-            {hasRSVP && <button className={styles.rsvpBtn}>Remove Response</button>}
+            {hasRSVP && <button className={styles.rsvpBtn}>Already Responded</button>}
           </div>
         </div>
       </section>

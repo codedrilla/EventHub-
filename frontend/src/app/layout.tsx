@@ -6,10 +6,13 @@ import Navbar from "./components/Navbar";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex flex-col w-screen h-screen overflow-hidden">
+      {/* allow scroll + let the page grow */}
+      <body className="flex flex-col min-h-screen">
         <Navbar />
-        <main className="flex flex-col w-full h-full">{children}</main>
+        {/* make the main area grow and enable scroll if content overflows */}
+        <main className="container flex-1">{children}</main>
       </body>
     </html>
   );
 }
+

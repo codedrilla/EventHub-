@@ -54,6 +54,11 @@ public class UserService { //Business logic layer
 
     }
 
+
+    public boolean checkRSVP(int userID, int eventID) {
+        return userRepository.checkRSVP(userID, eventID);
+    }
+
     public List<Map<String, Object>> getUpcomingEvents() {
         return userRepository.getUpcomingEvents();
     }

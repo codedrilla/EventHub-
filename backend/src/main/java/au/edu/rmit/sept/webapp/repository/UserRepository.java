@@ -72,4 +72,11 @@ public class UserRepository { //Data access layer
         long currentUnixTime = System.currentTimeMillis() / 1000;
         return jdbc.queryForList(sql, currentUnixTime, (currentUnixTime + (60L * 24 * 60 * 60)));
     }
+
+
+    public boolean checkRSVP(int userID, int eventID) {
+        String query = "SELECT COUNT(*) FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
+        Integer count = jdbc.queryForObject(query, new Object[]{userID, eventID}, Integer.class);
+        return count != null && count > 0;
+    }
 }

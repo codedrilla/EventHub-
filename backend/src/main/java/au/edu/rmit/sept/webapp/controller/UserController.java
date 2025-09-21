@@ -90,4 +90,10 @@ public class UserController { //Web layer (handles HTTP requests)
         System.out.println(events);
         return ResponseEntity.ok(events);
     }
+
+    @GetMapping("/rsvp/check")
+    public boolean checkRSVP(int userID, int eventID) {
+        boolean hasRSVP = userService.checkRSVP(userID, eventID);
+        return ResponseEntity.ok(hasRSVP);
+    }
 }

@@ -13,6 +13,15 @@ public class EventCreateRequest {
     private String category;
     private List<String> keywords;
     private String location;
+    private int capacity;
+
+    public int getCapacity() {
+        return this.capacity;
+    }
+
+    public void setCapacity(int capacity) {
+        this.capacity = capacity;
+    }
 
     public String getName() {
         return this.name;

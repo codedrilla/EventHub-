@@ -1,6 +1,5 @@
 package au.edu.rmit.sept.webapp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,49 +21,7 @@ class RSVPEventTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
-
-    @Autowired
     private JdbcTemplate jdbc;
-
-    // @Test
-    // void successfulRsvp() throws Exception {
-    // // Insert test user
-    // String uniqueEmail = "test" + System.currentTimeMillis() + "@example.com";
-    // String uniqueUsername = "testuser" + System.currentTimeMillis();
-    // jdbc.update(
-    // "INSERT INTO Users (User_Username, User_FirstName, User_Surname,
-    // User_Password, User_Email, User_Type) "
-    // +
-    // "VALUES (?, ?, ?, ?, ?, ?)",
-    // uniqueUsername, "Test", "User", "password123", uniqueEmail, "regular");
-
-    // Integer userId = jdbc.queryForObject(
-    // "SELECT User_ID FROM Users WHERE User_Email = ?",
-    // Integer.class, uniqueEmail);
-
-    // // Insert test event
-    // jdbc.update(
-    // "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime,
-    // Event_Description, Event_OrganiserID, Event_Category, Event_Keywords,
-    // Event_Location, Event_Capacity) "
-    // +
-    // "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    // "Test Event", System.currentTimeMillis() / 1000,
-    // System.currentTimeMillis() / 1000 + 3600,
-    // "Desc", 1, "Category", "Keyword", "Location", 10);
-
-    // Integer eventId = jdbc.queryForObject(
-    // "SELECT Event_ID FROM Events WHERE Event_Name = ?",
-    // Integer.class, "Test Event");
-
-    // // Perform RSVP
-    // mockMvc.perform(post("/api/rsvp/create")
-    // .contentType(MediaType.APPLICATION_JSON)
-    // .content("{\"eventID\":" + eventId + ",\"userID\":" + userId + "}"))
-    // .andExpect(status().isCreated())
-    // .andExpect(jsonPath("$.id").exists());
-    // }
 
     @Test
     void successfulRsvp() throws Exception {

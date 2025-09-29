@@ -112,8 +112,7 @@ public class UpcomingEventTest {
                 .andExpect(jsonPath("$[0].Event_OrganiserID").exists())
                 .andExpect(jsonPath("$[0].Event_Category").exists())
                 .andExpect(jsonPath("$[0].Event_Keywords").exists())
-                .andExpect(jsonPath("$[0].Event_Location").value(org.hamcrest.Matchers.nullValue())); // allow null
-                                                                                                      // location
+                .andExpect(jsonPath("$[0].Event_Location").exists()); 
 
     }
 

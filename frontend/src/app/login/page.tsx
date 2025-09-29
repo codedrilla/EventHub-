@@ -129,7 +129,7 @@ export default function Page() {
             : 
             
             // Register Form
-            <form onSubmit={handleRegistration} className='w-[80%] h-full flex flex-col items-center gap-4'>
+            <form onSubmit={handleRegistration} className='w-[80%] h-full flex flex-col items-start gap-4 relative'>
               
               <p className='text-center text-xs text-[#808C8A] mt-5 mb-2'>New to EventHub? Create an account! <br/> <br/>By signing up, you agree to the terms and acknowledge the privacy notice.</p>
 
@@ -151,7 +151,7 @@ export default function Page() {
                 {/* Last name input */}
                 <div className='flex flex-col h-full justify-center'>
                   {lastNameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
-                  <input type="text" id="lastName"  maxLength={20} onChange ={handleInputs}  value={registrationDetails.lastName} className = "border-1 shadow-l px-2 py-1 h-10 outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
+                  <input type="text" id="lastName"  maxLength={20} onChange ={handleInputs}  value={registrationDetails.lastName} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
                 </div>
               </div>
               
@@ -163,19 +163,24 @@ export default function Page() {
 
               <div className='w-full flex flex-col gap-1 h-20 items-center relative'>
                 {passValid === false && <h1 className='font-bold text-red-800 rounded-full text-sm top-0 flex items-center w-full'>Incorrect Password!</h1>}
-                  <img src ="/info.png" className = "cursor-pointer flex h-[2vh] peer absolute -left-7 top-3" />
-                  <div className='flex w-full border-1 border-[#133336] rounded-xl items-center px-2 py-1 shadow-lg focus-within:border-[#285F6B]'>
-                      {/* Password Input */}
-                      <input id="password" minLength={10} maxLength={40} onChange ={handleInputs} type={RegPassOn ? "" : "password"} className = "flex w-full outline-none shadow-2xl text-black " placeholder='Set Password'/>
-                      {/* Password visibillity */}
-                      <img onClick={()=>{setRegPassOn(!RegPassOn)}} src ={RegPassOn ? "/passOff.svg" : "/passOn.svg"} className = "cursor-pointer flex h-[3.5vh]" ></img>
+                  
+                  <div className='flex flex-row w-[105%] gap-1 items-center -left-2 relative'>
+                    <img src ="/info.png" className = "cursor-pointer flex h-[2vh] peer" />
+                    <div className='text-center absolute top-12 flex invisible font-semibold text-[#285F6B] bg-white p-1 border-2 border-[#285F6B] rounded-lg peer-hover:visible'> The password must contain at least 10 characters, 1 capital letter, 1 number and 1 special character.</div>
+                    <div className='flex w-full border-1 border-[#133336] rounded-xl items-center px-2 py-1 h-10 shadow-lg focus-within:border-[#285F6B]'>
+                        {/* Password Input */}
+                        <input id="password" minLength={10} maxLength={40} onChange ={handleInputs} type={RegPassOn ? "" : "password"} className = "flex w-full outline-none shadow-2xl text-black " placeholder='Set Password'/>
+                        {/* Password visibillity */}
+                        <img onClick={()=>{setRegPassOn(!RegPassOn)}} src ={RegPassOn ? "/passOff.svg" : "/passOn.svg"} className = "cursor-pointer flex h-[3.5vh]" ></img>
+                    </div>
                   </div>
-                <div className='text-center flex invisible font-semibold text-[#285F6B] bg-white p-1 border-2 border-[#285F6B] rounded-lg peer-hover:visible'> The password must contain at least 10 characters, 1 capital letter, 1 number and 1 special character.</div>
+                
               </div>
 
               {/* Create Account Button */}
-              <button type='submit' className='bg-black text-white w-1/2 font-bold text-lg py-2 mt-10 rounded-xl cursor-pointer'>Create Account</button>
-
+              <div className='flex w-full justify-center'>
+                <button type='submit' className='bg-black text-white w-1/2 font-bold text-lg py-2 mt-10 rounded-xl cursor-pointer'>Create Account</button>
+              </div>
             </form>
 
           }

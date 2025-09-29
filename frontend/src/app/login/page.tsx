@@ -75,7 +75,7 @@ export default function Page() {
   }
 
   return (
-    <div className = "w-screen h-screen bg-white flex">
+    <div className = "absolute top-0 left-0 z-50 w-screen h-screen bg-white flex">
 
       {/* BG Image and Introduction Message (LEFT PAGE)*/}
       <div className = "w-[65%] flex flex-col bg-[url(/bgImage.png)] bg-cover bg-no-repeat items-center justify-center gap-5">
@@ -90,12 +90,12 @@ export default function Page() {
           <Image alt='norLogo' src ="/logo.png" width={190} height={400} className = "flex h-auto"/>
 
           {/* Navbar */}
-          <div className = "flex rounded-xl w-[15vw] h-[4vh] mt-5 border-2 border-[#133336] justify-center">
+          <div className = "flex rounded-xl w-[15vw] h-[4vh] mt-5 border-2 border-[#133336] justify-center shadow-lg">
 
             {/* Login Bar*/}
             <button onClick ={()=>(setIsLoginOn(true))}  className = {`cursor-pointer text-xl font-bold w-full h-full rounded-l-[10px] ${isLoginOn ? "bg-[#133336] text-white" : "text-[#133336]"}`} >Login</button>
             {/* Sign-Up Bar*/}               
-            <button onClick ={()=>(setIsLoginOn(false))} className = {`cursor-pointer text-xl font-bold color w-full h-full rounded-r-[10px] ${!isLoginOn ? "bg-[#133336] text-white" : "text-[#133336]"}`} >Sign up</button>
+            <button onClick ={()=>(setIsLoginOn(false))} className = {`cursor-pointer text-xl font-bold color w-full h-full rounded-r-[10px]  ${!isLoginOn ? "bg-[#133336] text-white" : "text-[#133336]"}`} >Sign up</button>
 
           </div>
 
@@ -111,10 +111,10 @@ export default function Page() {
               {/* User Filling Section */}
               <div className='flex flex-col items-center gap-10 mt-12 w-full'>
                   {/* Email */}
-                  <input onChange={(e)=>{setEmailInput(e.target.value)}} className = "w-3/4 border-1 outline-none px-2 py-1 rounded-xl text-black border-[#133336] h-10" placeholder='Enter Email' />
+                  <input onChange={(e)=>{setEmailInput(e.target.value)}} className = "w-3/4 border-1 outline-none px-2 py-1 rounded-xl text-black border-[#133336] shadow-lg h-10" placeholder='Enter Email' />
                   
                   {/* Password */}
-                  <div className = "flex w-3/4 items-center gap-2 h-10 border-1 border-[#133336] px-2 rounded-xl">
+                  <div className = "flex w-3/4 items-center gap-2 h-10 border-1 border-[#133336] px-2 rounded-xl shadow-lg">
                     <input maxLength={20} onChange={(e)=>{setPassInput(e.target.value)}} type={loginPassOn ? "" : "password"} className = "flex h-full w-full rounded-xl text-black outline-none" placeholder='Enter Password' />
                     <Image onClick={()=>{setLoginPassOn(!loginPassOn)}} alt='norLogo' src ={loginPassOn ? "/passOff.svg" : "/passOn.svg"} width={25} height={20} className = "flex h-[3.5vh] cursor-pointer"/>
                   </div>
@@ -129,7 +129,7 @@ export default function Page() {
             : 
             
             // Register Form
-            <form onSubmit={handleRegistration} className='w-[80%] h-full flex flex-col items-center gap-4'>
+            <form onSubmit={handleRegistration} className='w-[80%] h-full flex flex-col items-start gap-4 relative'>
               
               <p className='text-center text-xs text-[#808C8A] mt-5 mb-2'>New to EventHub? Create an account! <br/> <br/>By signing up, you agree to the terms and acknowledge the privacy notice.</p>
 
@@ -146,36 +146,41 @@ export default function Page() {
                 {/* First name input */}
                 <div className='flex flex-col h-full justify-center'>
                   {firstNameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
-                  <input type="text" id="firstName" maxLength={20} onChange ={handleInputs}  value={registrationDetails.firstName} className = "border-1 shadow-xl px-2 py-1 h-10 outline-none  rounded-xl text-black border-[#133336]" placeholder='First Name'/>
+                  <input type="text" id="firstName" maxLength={20} onChange ={handleInputs}  value={registrationDetails.firstName} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none  rounded-xl text-black border-[#133336]" placeholder='First Name'/>
                 </div>
                 {/* Last name input */}
                 <div className='flex flex-col h-full justify-center'>
                   {lastNameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
-                  <input type="text" id="lastName"  maxLength={20} onChange ={handleInputs}  value={registrationDetails.lastName} className = "border-1 shadow-xl px-2 py-1 h-10 outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
+                  <input type="text" id="lastName"  maxLength={20} onChange ={handleInputs}  value={registrationDetails.lastName} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
                 </div>
               </div>
               
-              {/* Emauk Input */}
+              {/* Email Input */}
               <div className='flex flex-col w-full h-20 relative gap-1 justify-center'>
                 {emailValid === false &&<h1 className='font-bold text-red-800 rounded-full text-sm top-0'>Incorrect Email!</h1>}
-                <input id='email' onChange={handleInputs} className = "w-full outline-none border-1 px-2 py-1 rounded-xl text-black border-[#133336] h-10 shadow-xl" placeholder='Set Email'/>
+                <input id='email' onChange={handleInputs} className = "w-full outline-none border-1 px-2 py-1 rounded-xl text-black border-[#133336] h-10 shadow-lg" placeholder='Set Email'/>
               </div>
 
               <div className='w-full flex flex-col gap-1 h-20 items-center relative'>
                 {passValid === false && <h1 className='font-bold text-red-800 rounded-full text-sm top-0 flex items-center w-full'>Incorrect Password!</h1>}
-                <div className='flex w-full border-1 border-[#133336] rounded-xl items-center px-2 py-1 shadow-lg focus-within:border-[#285F6B]'>
-                    {/* Password Input */}
-                    <input id="password" minLength={10} maxLength={40} onChange ={handleInputs} type={RegPassOn ? "" : "password"} className = "flex w-full outline-none shadow-2xl text-black " placeholder='Set Password'/>
-                    {/* Password visibillity */}
-                    <img onClick={()=>{setRegPassOn(!RegPassOn)}} src ={RegPassOn ? "/passOff.svg" : "/passOn.svg"} className = "cursor-pointer flex h-[3.5vh]" ></img>
-                </div>
-                <img src ="/info.png" className = "cursor-pointer flex h-[2vh] peer" />
-                <div className='text-center flex invisible font-semibold text-[#285F6B] bg-white p-1 border-2 border-[#285F6B] rounded-lg peer-hover:visible'> The password must contain at least 10 characters, 1 capital letter, 1 number and 1 special character.</div>
+                  
+                  <div className='flex flex-row w-[105%] gap-1 items-center -left-2 relative'>
+                    <img src ="/info.png" className = "cursor-pointer flex h-[2vh] peer" />
+                    <div className='text-center absolute top-12 flex invisible font-semibold text-[#285F6B] bg-white p-1 border-2 border-[#285F6B] rounded-lg peer-hover:visible'> The password must contain at least 10 characters, 1 capital letter, 1 number and 1 special character.</div>
+                    <div className='flex w-full border-1 border-[#133336] rounded-xl items-center px-2 py-1 h-10 shadow-lg focus-within:border-[#285F6B]'>
+                        {/* Password Input */}
+                        <input id="password" minLength={10} maxLength={40} onChange ={handleInputs} type={RegPassOn ? "" : "password"} className = "flex w-full outline-none shadow-2xl text-black " placeholder='Set Password'/>
+                        {/* Password visibillity */}
+                        <img onClick={()=>{setRegPassOn(!RegPassOn)}} src ={RegPassOn ? "/passOff.svg" : "/passOn.svg"} className = "cursor-pointer flex h-[3.5vh]" ></img>
+                    </div>
+                  </div>
+                
               </div>
 
               {/* Create Account Button */}
-              <button type='submit' className='bg-black text-white w-1/2 font-bold text-lg py-2 mt-10 rounded-xl cursor-pointer'>Create Account</button>
-
+              <div className='flex w-full justify-center'>
+                <button type='submit' className='bg-black text-white w-1/2 font-bold text-lg py-2 mt-10 rounded-xl cursor-pointer'>Create Account</button>
+              </div>
             </form>
 
           }

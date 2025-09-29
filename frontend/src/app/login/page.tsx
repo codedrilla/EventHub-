@@ -1,10 +1,12 @@
 'use client'
 import React, { useState } from 'react'
 import Image from 'next/image'
+import axios from 'axios';
+import { BASE_URL } from './../page';
 export default function page() {
 
   // highlighters
-  const [isLoginOn, setIsLoginOn] = useState(false);
+  const [isLoginOn, setIsLoginOn] = useState(true);
   const [isStudent, setIsStudent] = useState(true);
 
   // Regex for input validation
@@ -48,7 +50,8 @@ export default function page() {
   // Password Info
   const [loginPassOn, setLoginPassOn] = useState(false)
   const [RegPassOn, setRegPassOn] = useState(false)
-
+  const [isLoginValid, setLoginValid] = useState(true);
+  
   // Login States
   const [emailInput, setEmailInput] = useState("")
   const [passInput, setPassInput] = useState("") 
@@ -61,7 +64,9 @@ export default function page() {
     setEmailValid(email_regex.test(registrationDetails.email));
     setPassValid(password_regex.test(registrationDetails.password));
     
-      
+    if (!([emailValid, firstNameValid, lastNameValid, passValid].some((x)=>(x === false)))) {
+        axios.post(BASE_URL + "auth/register", registrationDetails).then((response)=>(console.log(response)));
+    }
 
   }
 
@@ -116,6 +121,7 @@ export default function page() {
 
                   {/* Login Button */}
                   <button onClick={()=>{handleLogin()}} className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
+                  {isLoginValid === false && <div className='mt-5 bg-red-800 text-white px-10 py-1 text-lg font-bold flex justify-center'>Login Has Failed!</div>}
               </div>
 
             </form> 

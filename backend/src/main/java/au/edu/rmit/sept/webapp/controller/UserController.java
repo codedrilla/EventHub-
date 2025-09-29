@@ -1,4 +1,5 @@
 package au.edu.rmit.sept.webapp.controller;
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
 import org.springframework.web.bind.annotation.RequestParam;
 import au.edu.rmit.sept.webapp.resources.RSVPCheckRequest;
+import au.edu.rmit.sept.webapp.resources.RegisterRequest;
 
 @RestController
 @RequestMapping("/api")
@@ -96,5 +98,26 @@ public class UserController { //Web layer (handles HTTP requests)
     public ResponseEntity<Boolean> checkRSVP(@RequestBody RSVPCheckRequest rsvpCheckRequest) {
         boolean hasRSVP = userService.checkRSVP(rsvpCheckRequest.getUserID(), rsvpCheckRequest.getEventID());
         return ResponseEntity.ok(hasRSVP);
+    }
+
+    @PostMapping("/auth/register")
+    public ResponseEntity<Map<String, Object>> registerUser(@RequestBody RegisterRequest registerRequest) {
+        int userID = userService.registerUser(
+            registerRequest.getFirstname(),
+            registerRequest.getLastname(),
+            registerRequest.getEmail(),
+            registerRequest.getPassword()
+        );
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", userID);
+        response.put("email", registerRequest.getEmail());
+        response.put("firstName", registerRequest.getFirstname());
+        response.put("lastName", registerRequest.getLastname());
+        response.put("created_at", java.time.Instant.now().toString());
+
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(response);
     }
 }

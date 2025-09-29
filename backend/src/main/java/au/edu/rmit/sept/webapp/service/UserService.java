@@ -72,7 +72,7 @@ public class UserService { // Business logic layer
     public Map<String, Object> getEventById(int eventId) {
         return userRepository.getEventById(eventId);
     }
-}
+
     public int registerUser(String firstname, String lastname, String email, String password) {
         int userID = userRepository.registerUser(firstname, lastname, email, password);
         if (!(userID >= 0)) {

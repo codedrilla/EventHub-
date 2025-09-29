@@ -113,6 +113,8 @@ public class UserController { //Web layer (handles HTTP requests)
                     .status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Event not found"));
         }
+    }
+    
     @PostMapping("/auth/register")
     public ResponseEntity<Map<String, Object>> registerUser(@RequestBody RegisterRequest registerRequest) {
         int userID = userService.registerUser(

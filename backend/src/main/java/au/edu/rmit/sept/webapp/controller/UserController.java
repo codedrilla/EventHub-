@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import au.edu.rmit.sept.webapp.service.UserService;
 import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
+import au.edu.rmit.sept.webapp.resources.LoginRequest;
+
 import org.springframework.web.bind.annotation.RequestParam;
 import au.edu.rmit.sept.webapp.resources.RSVPCheckRequest;
 import au.edu.rmit.sept.webapp.resources.RegisterRequest;
@@ -115,7 +117,7 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
-    @PostMapping("/auth/register")
+    @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> registerUser(@RequestBody RegisterRequest registerRequest) {
         int userID = userService.registerUser(
             registerRequest.getFirstname(),
@@ -149,5 +151,24 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(response);
         }
         
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
+        Map<String, Object> user = userService.login(
+            loginRequest.getEmail(),
+            loginRequest.getPassword()
+        );
+        
+        if (user != null && !user.isEmpty()) {
+            Map<String, Object> response = new HashMap<>();
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(response);
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "INVALID_CREDENTIALS"));
+        }
     }
 }

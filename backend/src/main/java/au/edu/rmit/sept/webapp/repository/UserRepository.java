@@ -131,4 +131,16 @@ public class UserRepository { // Data access layer
 
         return keyHolder.getKey().intValue();
     }
+
+    public Map<String, Object> login(String email, String password) {
+        try {
+            String checkUser = "SELECT * FROM Users WHERE User_Email = ? AND User_Password = ?";
+            Map<String, Object> user = jdbc.queryForMap(checkUser, email, password);
+            return user;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
 }

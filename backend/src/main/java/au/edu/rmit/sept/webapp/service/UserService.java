@@ -87,4 +87,8 @@ public class UserService { // Business logic layer
         }
         return userID;
     }
+
+    public Map<String, Object> login(String email, String password) {
+        return userRepository.login(email, password);
+    }
 }

@@ -67,4 +67,9 @@ public class UserService { // Business logic layer
     public List<Map<String, Object>> getUpcomingEvents() {
         return userRepository.getUpcomingEvents();
     }
+
+
+    public Map<String, Object> getEventById(int eventId) {
+        return userRepository.getEventById(eventId);
+    }
 }

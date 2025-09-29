@@ -97,4 +97,19 @@ public class UserController { //Web layer (handles HTTP requests)
         boolean hasRSVP = userService.checkRSVP(rsvpCheckRequest.getUserID(), rsvpCheckRequest.getEventID());
         return ResponseEntity.ok(hasRSVP);
     }
+
+    @GetMapping("/event")
+    public ResponseEntity<?> getEventById(@RequestParam("id") int eventId) {
+        Map<String, Object> event = userService.getEventById(eventId);
+
+        if (event != null && !event.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(event);
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Event not found"));
+        }
+    }
 }

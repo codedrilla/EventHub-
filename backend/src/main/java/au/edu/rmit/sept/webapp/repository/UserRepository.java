@@ -86,4 +86,49 @@ public class UserRepository { // Data access layer
     public JdbcTemplate getJdbc() {
         return this.jdbc;
     }
+
+
+
+    public Map<String, Object> getEventById(int eventId) {
+        String sql = "SELECT * FROM Events WHERE Event_ID = ?";
+        try {
+            return jdbc.queryForMap(sql, eventId); // returns a single row as Map
+        } catch (Exception e) {
+            return null; // no event found
+        }
+    }
+
+    public int registerUser(String firstname, String lastname, String email, String password) {
+        String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, firstname);
+            ps.setString(2, lastname);
+            ps.setString(3, password);
+            ps.setString(4, email);
+            ps.setInt(5, 0);
+            return ps;
+        }, keyHolder);
+
+        return keyHolder.getKey().intValue();
+    }
+
+    public int registerOrganiser(String firstname, String lastname, String email, String password) {
+        String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, firstname);
+            ps.setString(2, lastname);
+            ps.setString(3, password);
+            ps.setString(4, email);
+            ps.setInt(5, 1);
+            return ps;
+        }, keyHolder);
+
+        return keyHolder.getKey().intValue();
+    }
 }

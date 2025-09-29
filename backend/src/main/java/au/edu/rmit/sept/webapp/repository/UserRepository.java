@@ -86,4 +86,16 @@ public class UserRepository { // Data access layer
     public JdbcTemplate getJdbc() {
         return this.jdbc;
     }
+
+
+
+    public Map<String, Object> getEventById(int eventId) {
+        String sql = "SELECT * FROM Events WHERE Event_ID = ?";
+        try {
+            return jdbc.queryForMap(sql, eventId); // returns a single row as Map
+        } catch (Exception e) {
+            return null; // no event found
+        }
+    }
+
 }

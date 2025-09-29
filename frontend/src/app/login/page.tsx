@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import axios from 'axios';
 import { BASE_URL } from './../page';
-export default function page() {
+export default function Page() {
 
   // highlighters
   const [isLoginOn, setIsLoginOn] = useState(true);

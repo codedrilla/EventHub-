@@ -108,7 +108,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
         if (event != null && !event.isEmpty()) {
             return ResponseEntity
-                    .status(HttpStatus.CREATED)
+                    .status(HttpStatus.OK)
                     .body(event);
         } else {
             return ResponseEntity
@@ -159,11 +159,11 @@ public class UserController { //Web layer (handles HTTP requests)
             loginRequest.getEmail(),
             loginRequest.getPassword()
         );
-        
+
         if (user != null && !user.isEmpty()) {
             Map<String, Object> response = new HashMap<>();
             return ResponseEntity
-                    .status(HttpStatus.CREATED)
+                    .status(HttpStatus.OK)
                     .body(response);
         } else {
             return ResponseEntity

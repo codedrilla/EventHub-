@@ -15,24 +15,26 @@ export default function Page() {
   // Boolean states
   const [emailValid, setEmailValid] = useState(true);
   const [passValid, setPassValid] = useState(true);
-  const [firstNameValid, setFNvalid] = useState(true);
-  const [lastNameValid, setLNvalid] = useState(true);
+  const [firstnameValid, setFNvalid] = useState(true);
+  const [lastnameValid, setLNvalid] = useState(true);
+
+  // AccountTye , false = student and true = organiser
+  const [accountType, setAccountType] = useState(false);
 
   
   // Registration States
   type User = {
-    acctType:string,
-    firstName:string,
-    lastName:string,
+    firstname:string,
+    lastname:string,
     email:string, 
     password:string
   }
   
-  const [registrationDetails, setRegistrationDetails] = useState<User>({acctType:"", firstName:"",lastName:"", email:"", password:""});
+  const [registrationDetails, setRegistrationDetails] = useState<User>({firstname:"",lastname:"", email:"", password:""});
   
   const handleInputs = (e:React.ChangeEvent<HTMLInputElement>)=>{
     console.log(e.target.value)
-    if (e.target.id === "firstName" || e.target.id === "lastName") {
+    if (e.target.id === "firstname" || e.target.id === "lastname") {
         // All non-alphabetical characters should be replaced with '' (doesnt add it at all).
         e.target.value = e.target.value.replace(/[^A-Za-z]/g, '');
     }
@@ -59,13 +61,17 @@ export default function Page() {
   function handleRegistration(e:React.FormEvent) {
     e.preventDefault();
 
-    setFNvalid(registrationDetails.firstName!=="")
-    setLNvalid(registrationDetails.lastName !=="")
+    setFNvalid(registrationDetails.firstname!=="")
+    setLNvalid(registrationDetails.lastname !=="")
     setEmailValid(email_regex.test(registrationDetails.email));
     setPassValid(password_regex.test(registrationDetails.password));
     
-    if (!([emailValid, firstNameValid, lastNameValid, passValid].some((x)=>(x === false)))) {
+    if (!([emailValid, firstnameValid, lastnameValid, passValid].some((x)=>(x === false)))) {
+      if (accountType === true) {
         axios.post(BASE_URL + "auth/register", registrationDetails).then((response)=>(console.log(response)));
+      } else {
+        axios.post(BASE_URL + "auth/user/register", registrationDetails).then((response)=>(console.log(response)));
+      }
     }
 
   }
@@ -137,21 +143,21 @@ export default function Page() {
                 <h1 className='font-bold text-[#367D8A]'>Select Account Type:</h1>
                 {/* Account Type */}
                 <div className='flex justify-between gap-2 w-1/2 border-2 border-[#C8E0E5] rounded-md mb-4'>
-                  <button onClick={()=>{setIsStudent(true); setRegistrationDetails(prev=>({...prev, acctType:"student"}))}} className= {`w-full rounded-md font-semibold text-center cursor-pointer ${isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Student</button>
-                  <button onClick={()=>{setIsStudent(false); setRegistrationDetails(prev=>({...prev, acctType:"organiser"}))}} className= {`w-full rounded-md font-semibold text-center cursor-pointer ${!isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Organizer</button>
+                  <button type="button" onClick={()=>{setIsStudent(true); setAccountType(false)}} className= {`w-full rounded-md font-semibold text-center cursor-pointer ${isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Student</button>
+                  <button type="button" onClick={()=>{setIsStudent(false); setAccountType(true)}}  className= {`w-full rounded-md font-semibold text-center cursor-pointer ${!isStudent ? " text-white bg-[#367D8A]": "text-[#367D8A]"}`}>Organizer</button>
                 </div>
               </div>
 
               <div className='flex gap-2 w-full justify-between items-center'>
                 {/* First name input */}
                 <div className='flex flex-col h-full justify-center'>
-                  {firstNameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
-                  <input type="text" id="firstName" maxLength={20} onChange ={handleInputs}  value={registrationDetails.firstName} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none  rounded-xl text-black border-[#133336]" placeholder='First Name'/>
+                  {firstnameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
+                  <input type="text" id="firstname" maxLength={20} onChange ={handleInputs}  value={registrationDetails.firstname} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none  rounded-xl text-black border-[#133336]" placeholder='First Name'/>
                 </div>
                 {/* Last name input */}
                 <div className='flex flex-col h-full justify-center'>
-                  {lastNameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
-                  <input type="text" id="lastName"  maxLength={20} onChange ={handleInputs}  value={registrationDetails.lastName} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
+                  {lastnameValid === false && <div className='text-sm text-red-800 font-semibold'>Cannot be Empty!</div>}
+                  <input type="text" id="lastname"  maxLength={20} onChange ={handleInputs}  value={registrationDetails.lastname} className = "border-1 shadow-lg px-2 py-1 h-10 outline-none rounded-xl text-black border-[#133336]" placeholder='Last Name'/>
                 </div>
               </div>
               

@@ -73,3 +73,11 @@ public class UserService { // Business logic layer
         return userRepository.getEventById(eventId);
     }
 }
+    public int registerUser(String firstname, String lastname, String email, String password) {
+        int userID = userRepository.registerUser(firstname, lastname, email, password);
+        if (!(userID >= 0)) {
+            return -1;
+        }
+        return userID;
+    }
+}

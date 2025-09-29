@@ -28,7 +28,6 @@ public class UserService { // Business logic layer
     }
 
     public int addAttendee(int userID, int eventID) {
-        JdbcTemplate jdbc = userRepository.getJdbc();
         try {
             String checkUser = "SELECT * FROM Users WHERE User_ID = ?";
             if (jdbc.queryForList(checkUser, userID).isEmpty()){
@@ -74,9 +73,17 @@ public class UserService { // Business logic layer
     }
 
     public int registerUser(String firstname, String lastname, String email, String password) {
+        try {
+            String checkUser = "SELECT * FROM Users WHERE User_Email = ?";
+            if (!(jdbc.queryForList(checkUser, email).isEmpty())){
+                return -1;
+            }
+        } catch (Exception e) {
+            return -2;
+        }
         int userID = userRepository.registerUser(firstname, lastname, email, password);
         if (!(userID >= 0)) {
-            return -1;
+            return -3;
         }
         return userID;
     }

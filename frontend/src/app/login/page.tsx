@@ -206,8 +206,8 @@ export default function Page() {
                 {passValid === false && <h1 className='font-bold text-red-800 rounded-full text-sm top-0 flex items-center w-full'>Incorrect Password!</h1>}
                   
                   <div className='flex flex-row w-[105%] gap-1 items-center -left-2 relative'>
-                    <img src ="/info.png" className = "cursor-pointer flex h-[2vh] peer" />
-                    <div className='text-center absolute top-12 flex invisible font-semibold text-[#285F6B] bg-white p-1 border-2 border-[#285F6B] rounded-lg peer-hover:visible'> The password must contain at least 10 characters, 1 capital letter, 1 number and 1 special character.</div>
+                    <img src ={passValid?"/info.png":"/redInfo.png"} className = "cursor-pointer flex h-[2vh] peer" />
+                    <div className='text-center absolute top-12 flex invisible font-semibold text-[#285F6B] bg-white p-1 border-2 border-[#285F6B] rounded-lg peer-hover:visible'> The password must contain at least 10 characters, one capital letter, one number and one special character.</div>
                     <div className='flex w-full border-1 border-[#133336] rounded-xl items-center px-2 py-1 h-10 shadow-lg focus-within:border-[#285F6B]'>
                         {/* Password Input */}
                         <input id="password" minLength={10} maxLength={40} onChange ={handleInputs} type={RegPassOn ? "" : "password"} className = "flex w-full outline-none shadow-2xl text-black " placeholder='Set Password'/>

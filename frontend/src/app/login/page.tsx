@@ -17,10 +17,10 @@ export default function Page() {
   const password_regex = /^(?=.{10,}$)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 
   // Boolean states
-  const [emailValid, setEmailValid] = useState(false);
-  const [passValid, setPassValid] = useState(false);
-  const [firstnameValid, setFNvalid] = useState(false);
-  const [lastnameValid, setLNvalid] = useState(false);
+  const [emailValid, setEmailValid] = useState(true);
+  const [passValid, setPassValid] = useState(true);
+  const [firstnameValid, setFNvalid] = useState(true);
+  const [lastnameValid, setLNvalid] = useState(true);
 
   // AccountTye , false = student and true = organiser
   const [accountType, setAccountType] = useState(false);
@@ -57,8 +57,8 @@ export default function Page() {
   const [RegPassOn, setRegPassOn] = useState(false)
   
   // Login and Registration Success
-  const [isLoginSuccess, setIsLoginSuccess] = useState(false);
-  const [isRegSucess, setIsRegSuccess] = useState(false);
+  const [isLoginSuccess, setIsLoginSuccess] = useState(true);
+  const [isRegSucess, setIsRegSuccess] = useState(true);
 
   // Login / Registration Sucess Messages
   const [RegSuccessPopUp, setRSPU] = useState(false);
@@ -71,12 +71,17 @@ export default function Page() {
   function handleRegistration(e:React.FormEvent) {
     e.preventDefault();
 
+    const isFNValid = registrationDetails.firstname!=="";
+    const isLNValid = registrationDetails.lastname!=="";
+    const isPassValid = password_regex.test(registrationDetails.password);
+    const isEmailValid = email_regex.test(registrationDetails.email);
+
     setFNvalid(registrationDetails.firstname!=="")
     setLNvalid(registrationDetails.lastname !=="")
     setEmailValid(email_regex.test(registrationDetails.email));
     setPassValid(password_regex.test(registrationDetails.password));
-    
-    if (!([emailValid, firstnameValid, lastnameValid, passValid].some((x)=>(x === false)))) {
+
+    if (!([isFNValid, isLNValid, isPassValid, isEmailValid].some((x)=>(x === false)))) {
       // Decide whether an organiser or user account is being made
       const registerUrl = accountType?"register/organiser":"register/user";
       axios.post(BASE_URL + registerUrl, registrationDetails)

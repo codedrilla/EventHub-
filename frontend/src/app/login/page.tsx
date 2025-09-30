@@ -33,7 +33,6 @@ export default function Page() {
   const [registrationDetails, setRegistrationDetails] = useState<User>({firstname:"",lastname:"", email:"", password:""});
   
   const handleInputs = (e:React.ChangeEvent<HTMLInputElement>)=>{
-    console.log(e.target.value)
     if (e.target.id === "firstname" || e.target.id === "lastname") {
         // All non-alphabetical characters should be replaced with '' (doesnt add it at all).
         e.target.value = e.target.value.replace(/[^A-Za-z]/g, '');
@@ -68,9 +67,9 @@ export default function Page() {
     
     if (!([emailValid, firstnameValid, lastnameValid, passValid].some((x)=>(x === false)))) {
       if (accountType === true) {
-        axios.post(BASE_URL + "auth/register", registrationDetails).then((response)=>(console.log(response)));
+        axios.post(BASE_URL + "register/user", registrationDetails).then((response)=>(console.log(response)));
       } else {
-        axios.post(BASE_URL + "auth/user/register", registrationDetails).then((response)=>(console.log(response)));
+        axios.post(BASE_URL + "register/organiser", registrationDetails).then((response)=>(console.log(response)));
       }
     }
 

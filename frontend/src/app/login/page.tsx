@@ -92,7 +92,7 @@ export default function Page() {
         setTimeout(() => {
           setRSPU(false);
           accountType ? router.push("/organiser") : router.push("/");
-        }, 3000)
+        }, 2000)
       })
       .catch((error)=>{
         // if 409 display account already exists
@@ -111,8 +111,11 @@ export default function Page() {
     <div className = "absolute top-0 left-0 z-50 w-screen h-screen bg-white flex">
 
       {/* Registration is Successful Message Display */}
-      {RegSuccessPopUp === true && <div className='w-screen h-screen flex items-center justify-center absolute'>
-        <div className='bg-green-700 px-2 py-1 rounded-lg text-2xl text-white font-semibold text-center'>Registration Is Successful!</div>
+      {RegSuccessPopUp === true && 
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50">
+              <div className="bg-green-600/90 px-6 py-4 rounded-xl text-white text-2xl font-semibold text-center shadow-md">
+                  Registration Successful!
+              </div>
       </div>}
 
       {/* BG Image and Introduction Message (LEFT PAGE)*/}

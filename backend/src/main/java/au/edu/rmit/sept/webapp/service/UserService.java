@@ -88,6 +88,22 @@ public class UserService { // Business logic layer
         return userID;
     }
 
+    public int registerOrganiser(String firstname, String lastname, String email, String password) {
+        try {
+            String checkUser = "SELECT * FROM Users WHERE User_Email = ?";
+            if (!(jdbc.queryForList(checkUser, email).isEmpty())){
+                return -1;
+            }
+        } catch (Exception e) {
+            return -2;
+        }
+        int userID = userRepository.registerOrganiser(firstname, lastname, email, password);
+        if (!(userID >= 0)) {
+            return -3;
+        }
+        return userID;
+    }
+
     public Map<String, Object> login(String email, String password) {
         return userRepository.login(email, password);
     }

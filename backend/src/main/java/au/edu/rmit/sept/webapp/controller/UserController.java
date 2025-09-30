@@ -144,7 +144,7 @@ public class UserController { //Web layer (handles HTTP requests)
                 response.put("email", registerRequest.getEmail());
                 response.put("firstName", registerRequest.getFirstname());
                 response.put("lastName", registerRequest.getLastname());
-                response.put("created_at", java.time.Instant.now().toString());
+                response.put("type", 0);
                 
                 return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -162,6 +162,11 @@ public class UserController { //Web layer (handles HTTP requests)
 
         if (user != null && !user.isEmpty()) {
             Map<String, Object> response = new HashMap<>();
+            response.put("id", user.get("User_ID"));
+            response.put("email", user.get("User_Email"));
+            response.put("firstName", user.get("User_FirstName"));
+            response.put("lastName", user.get("User_Surname"));
+            response.put("type", user.get("User_Type"));
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(response);
@@ -199,7 +204,7 @@ public class UserController { //Web layer (handles HTTP requests)
                 response.put("email", registerRequest.getEmail());
                 response.put("firstName", registerRequest.getFirstname());
                 response.put("lastName", registerRequest.getLastname());
-                response.put("created_at", java.time.Instant.now().toString());
+                response.put("type", 1);
                 
                 return ResponseEntity
                     .status(HttpStatus.CREATED)

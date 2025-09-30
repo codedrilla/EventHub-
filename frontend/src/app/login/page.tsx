@@ -1,9 +1,12 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { BASE_URL } from './../page';
+import { useRouter } from 'next/navigation';
 export default function Page() {
+
+  const router = useRouter();
 
   // highlighters
   const [isLoginOn, setIsLoginOn] = useState(true);
@@ -12,11 +15,12 @@ export default function Page() {
   // Regex for input validation
   const email_regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   const password_regex = /^(?=.{10,}$)(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
+
   // Boolean states
-  const [emailValid, setEmailValid] = useState(true);
-  const [passValid, setPassValid] = useState(true);
-  const [firstnameValid, setFNvalid] = useState(true);
-  const [lastnameValid, setLNvalid] = useState(true);
+  const [emailValid, setEmailValid] = useState(false);
+  const [passValid, setPassValid] = useState(false);
+  const [firstnameValid, setFNvalid] = useState(false);
+  const [lastnameValid, setLNvalid] = useState(false);
 
   // AccountTye , false = student and true = organiser
   const [accountType, setAccountType] = useState(false);
@@ -51,7 +55,14 @@ export default function Page() {
   // Password Info
   const [loginPassOn, setLoginPassOn] = useState(false)
   const [RegPassOn, setRegPassOn] = useState(false)
-  const [isLoginValid, setLoginValid] = useState(true);
+  
+  // Login and Registration Success
+  const [isLoginSuccess, setIsLoginSuccess] = useState(false);
+  const [isRegSucess, setIsRegSuccess] = useState(false);
+
+  // Login / Registration Sucess Messages
+  const [RegSuccessPopUp, setRSPU] = useState(false);
+  const [loginSuccessPopUp, setLSPU] = useState(false);
   
   // Login States
   const [emailInput, setEmailInput] = useState("")
@@ -66,13 +77,25 @@ export default function Page() {
     setPassValid(password_regex.test(registrationDetails.password));
     
     if (!([emailValid, firstnameValid, lastnameValid, passValid].some((x)=>(x === false)))) {
-      if (accountType === true) {
-        axios.post(BASE_URL + "register/user", registrationDetails).then((response)=>(console.log(response)));
-      } else {
-        axios.post(BASE_URL + "register/organiser", registrationDetails).then((response)=>(console.log(response)));
-      }
+      // Decide whether an organiser or user account is being made
+      const registerUrl = accountType?"register/organiser":"register/user";
+      axios.post(BASE_URL + registerUrl, registrationDetails)
+      .then((response)=>{
+        console.log(response)
+        // If all good show success message
+        setRSPU(true);
+        setTimeout(() => {
+          setRSPU(false);
+          accountType ? router.push("/organiser") : router.push("/");
+        }, 3000)
+      })
+      .catch((error)=>{
+        // if 409 display account already exists
+        if (axios.isAxiosError(error) && error.response && error.response.status === 409) {
+            setIsRegSuccess(false);
+        } 
+      });
     }
-
   }
 
   function handleLogin() {
@@ -81,6 +104,11 @@ export default function Page() {
 
   return (
     <div className = "absolute top-0 left-0 z-50 w-screen h-screen bg-white flex">
+
+      {/* Registration is Successful Message Display */}
+      {RegSuccessPopUp === true && <div className='w-screen h-screen flex items-center justify-center absolute'>
+        <div className='bg-green-700 px-2 py-1 rounded-lg text-2xl text-white font-semibold text-center'>Registration Is Successful!</div>
+      </div>}
 
       {/* BG Image and Introduction Message (LEFT PAGE)*/}
       <div className = "w-[65%] flex flex-col bg-[url(/bgImage.png)] bg-cover bg-no-repeat items-center justify-center gap-5">
@@ -126,7 +154,7 @@ export default function Page() {
 
                   {/* Login Button */}
                   <button onClick={()=>{handleLogin()}} className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
-                  {isLoginValid === false && <div className='mt-5 bg-red-800 text-white px-10 py-1 text-lg font-bold flex justify-center'>Login Has Failed!</div>}
+                  {isLoginSuccess === false && <div className='mt-5 bg-red-800 text-white px-10 py-1 text-lg font-bold flex justify-center'>Login Has Failed!</div>}
               </div>
 
             </form> 
@@ -183,9 +211,11 @@ export default function Page() {
               </div>
 
               {/* Create Account Button */}
-              <div className='flex w-full justify-center'>
+              <div className='flex flex-col w-full items-center'>
                 <button type='submit' className='bg-black text-white w-1/2 font-bold text-lg py-2 mt-10 rounded-xl cursor-pointer'>Create Account</button>
+                {isRegSucess === false && <div className='text-red-800 mt-5 font-semibold'>Account Already Exists! Please Login.</div>}
               </div>
+              
             </form>
 
           }

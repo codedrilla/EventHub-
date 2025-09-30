@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import au.edu.rmit.sept.webapp.service.UserService;
 import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
+import au.edu.rmit.sept.webapp.resources.LoginRequest;
+
 import org.springframework.web.bind.annotation.RequestParam;
 import au.edu.rmit.sept.webapp.resources.RSVPCheckRequest;
 import au.edu.rmit.sept.webapp.resources.RegisterRequest;
@@ -106,7 +108,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
         if (event != null && !event.isEmpty()) {
             return ResponseEntity
-                    .status(HttpStatus.CREATED)
+                    .status(HttpStatus.OK)
                     .body(event);
         } else {
             return ResponseEntity
@@ -142,13 +144,37 @@ public class UserController { //Web layer (handles HTTP requests)
                 response.put("email", registerRequest.getEmail());
                 response.put("firstName", registerRequest.getFirstname());
                 response.put("lastName", registerRequest.getLastname());
-                response.put("created_at", java.time.Instant.now().toString());
+                response.put("type", 0);
                 
                 return ResponseEntity
                     .status(HttpStatus.CREATED)
                     .body(response);
         }
         
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
+        Map<String, Object> user = userService.login(
+            loginRequest.getEmail(),
+            loginRequest.getPassword()
+        );
+
+        if (user != null && !user.isEmpty()) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", user.get("User_ID"));
+            response.put("email", user.get("User_Email"));
+            response.put("firstName", user.get("User_FirstName"));
+            response.put("lastName", user.get("User_Surname"));
+            response.put("type", user.get("User_Type"));
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(response);
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "INVALID_CREDENTIALS"));
+        }
     }
 
     @PostMapping("/register/organiser")
@@ -178,7 +204,7 @@ public class UserController { //Web layer (handles HTTP requests)
                 response.put("email", registerRequest.getEmail());
                 response.put("firstName", registerRequest.getFirstname());
                 response.put("lastName", registerRequest.getLastname());
-                response.put("created_at", java.time.Instant.now().toString());
+                response.put("type", 1);
                 
                 return ResponseEntity
                     .status(HttpStatus.CREATED)

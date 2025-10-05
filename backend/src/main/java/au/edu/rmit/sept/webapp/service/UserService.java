@@ -67,9 +67,18 @@ public class UserService { // Business logic layer
         return userRepository.getUpcomingEvents();
     }
 
+    public Map<String, Object> getEventRSVPs(int eventID) {
+        return userRepository.getEventRSVPs(eventID);
+    }
+
 
     public Map<String, Object> getEventById(int eventId) {
         return userRepository.getEventById(eventId);
+    }
+
+    public Map<String, Object> getUserByID(int userID){
+        return userRepository.getUserByID(userID);
+
     }
 
     public int registerUser(String firstname, String lastname, String email, String password) {
@@ -110,5 +119,8 @@ public class UserService { // Business logic layer
 
     public boolean updateEvent(int eventId, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, List<String> keywords, String location, int capacity) {
         return userRepository.updateEvent(eventId, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
+
+    public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
+        return userRepository.getEventsByOrganiser(organiserID);
     }
 }

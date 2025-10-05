@@ -119,6 +119,17 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
+    @GetMapping("/rsvp/event/{id}") 
+        public ResponseEntity<Map<String, Object>> getEventRSVPs(@PathVariable("id") int eventID) {
+            Map<String, Object> result = userService.getEventRSVPs(eventID);
+            if (result == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Event not found or no RSVPs"));
+            }
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(result);
+        }
+
     @PostMapping("/register/user")
     public ResponseEntity<Map<String, Object>> registerUser(@RequestBody RegisterRequest registerRequest) {
         int userID = userService.registerUser(
@@ -155,6 +166,27 @@ public class UserController { //Web layer (handles HTTP requests)
         
     }
 
+    @GetMapping("/user/{id}")
+    public ResponseEntity<Map<String, Object>> getUserByID(@PathVariable("id") int userID) {
+        Map<String, Object> user = userService.getUserByID(userID);
+        if (user == null){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "USER NOT FOUND"));
+        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", userID);
+        response.put("email", user.get("User_Email"));
+        response.put("firstName", user.get("User_FirstName"));
+        response.put("lastName", user.get("User_Surname"));
+        response.put("type", user.get("User_Type"));
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+
+
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
         Map<String, Object> user = userService.login(
@@ -178,6 +210,8 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(Map.of("error", "INVALID_CREDENTIALS"));
         }
     }
+
+
 
     @PostMapping("/register/organiser")
     public ResponseEntity<Map<String, Object>> registerOrganiser(@RequestBody RegisterRequest registerRequest) {
@@ -246,5 +280,11 @@ public class UserController { //Web layer (handles HTTP requests)
                     .status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Event not found or failed to update"));
         }
+    @GetMapping("/events")
+    public ResponseEntity<List<Map<String,Object>>> getEventsByOrganiser(@RequestParam("organiserID") int organiserID) {
+        List<Map<String, Object>> events = userService.getEventsByOrganiser(organiserID);
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(events);
     }
 }

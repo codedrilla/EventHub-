@@ -67,6 +67,10 @@ public class UserService { // Business logic layer
         return userRepository.getUpcomingEvents();
     }
 
+    public Map<String, Object> getEventRSVPs(int eventID) {
+        return userRepository.getEventRSVPs(eventID);
+    }
+
 
     public Map<String, Object> getEventById(int eventId) {
         return userRepository.getEventById(eventId);
@@ -76,6 +80,10 @@ public class UserService { // Business logic layer
         return userRepository.getEmailById(userId);
     }
 
+    public Map<String, Object> getUserByID(int userID){
+        return userRepository.getUserByID(userID);
+
+    }
 
     public int registerUser(String firstname, String lastname, String email, String password) {
         try {
@@ -111,5 +119,10 @@ public class UserService { // Business logic layer
 
     public Map<String, Object> login(String email, String password) {
         return userRepository.login(email, password);
+    }
+
+
+    public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
+        return userRepository.getEventsByOrganiser(organiserID);
     }
 }

@@ -75,6 +75,7 @@ public class RegisterUserTest {
                 .andExpect(status().is4xxClientError());
     }
 
+    // boundary test case
     @Test
     void shouldHandleMissingFields() throws Exception {
         // Missing password field

@@ -21,6 +21,7 @@ public class EditEventTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    // positive test case
     @Test
     void shouldUpdateEventSuccessfully() throws Exception {
         // create a test event
@@ -53,6 +54,7 @@ public class EditEventTest {
         jdbc.update("DELETE FROM Events WHERE Event_ID = ?", eventId);
     }
 
+    // negative test case
     @Test
     void shouldReturnNotFound_whenEventDoesNotExist() throws Exception {
         int fakeEventId = 999999;
@@ -66,6 +68,7 @@ public class EditEventTest {
                 .andExpect(jsonPath("$.error").value("Event not found or failed to update"));
     }
 
+    // boundary test case
     @Test
     void shouldHandleInvalidRequestBody() throws Exception {
         // Invalid data (empty body)

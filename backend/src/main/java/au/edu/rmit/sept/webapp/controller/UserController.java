@@ -87,7 +87,17 @@ public class UserController { //Web layer (handles HTTP requests)
             default:
                 Map<String, Object> response = new HashMap<>();
                 response.put("id", rsvpID);
-                emailService.sendRSVPConfirmation("yuoroghun@gmail.com", "RSVP Confirmation", "Thanks for Confirming");
+
+                Map<String, Object> emailMap = userService.getEmailById(attendeeRequest.getUserID());
+                String userEmail = null;
+                if (emailMap != null) {
+                    userEmail = (String) emailMap.get("User_Email");
+                }                
+                emailService.sendRSVPConfirmation(
+                    userEmail,
+                    "RSVP Confirmation",
+                    "Thanks for confirming your RSVP!"
+                );
                 return ResponseEntity
                         .status(HttpStatus.CREATED)
                         .body(response);

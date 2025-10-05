@@ -98,6 +98,16 @@ public class UserRepository { // Data access layer
         }
     }
 
+    public Map<String, Object> getEmailById(int userId) {
+        String sql = "SELECT User_Email FROM Users WHERE User_ID = ?";
+        try {
+            return jdbc.queryForMap(sql, userId); // returns one row as a Map
+        } catch (Exception e) {
+            return null; // no user found or query failed
+        }
+    }
+
+
     public int registerUser(String firstname, String lastname, String email, String password) {
         String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();

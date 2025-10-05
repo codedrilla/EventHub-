@@ -295,6 +295,8 @@ public class UserController { //Web layer (handles HTTP requests)
                     .status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Event not found or failed to update"));
         }
+    }
+    
     @GetMapping("/events")
     public ResponseEntity<List<Map<String,Object>>> getEventsByOrganiser(@RequestParam("organiserID") int organiserID) {
         List<Map<String, Object>> events = userService.getEventsByOrganiser(organiserID);

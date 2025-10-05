@@ -107,4 +107,9 @@ public class UserService { // Business logic layer
     public Map<String, Object> login(String email, String password) {
         return userRepository.login(email, password);
     }
+
+
+    public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
+        return userRepository.getEventsByOrganiser(organiserID);
+    }
 }

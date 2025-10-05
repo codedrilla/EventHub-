@@ -212,4 +212,37 @@ public class UserController { //Web layer (handles HTTP requests)
         }
         
     }
+
+
+
+
+
+    @PutMapping("/event/edit/{id}")
+    public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventId, @RequestBody EventCreateRequest eventRequest) {
+        boolean updated = userService.updateEvent(
+            eventId,
+            eventRequest.getName(),
+            eventRequest.getStartDate(),
+            eventRequest.getStartTime(),
+            eventRequest.getEndDate(),
+            eventRequest.getEndTime(),
+            eventRequest.getDesc(),
+            eventRequest.getCategory(),
+            eventRequest.getKeywords(),
+            eventRequest.getLocation(),
+            eventRequest.getCapacity()
+        );
+        if (updated) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(Map.of(
+                        "id", eventId,
+                        "message", "Event updated successfully"
+                    ));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Event not found or failed to update"));
+        }
+    }
 }

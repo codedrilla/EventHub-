@@ -107,4 +107,8 @@ public class UserService { // Business logic layer
     public Map<String, Object> login(String email, String password) {
         return userRepository.login(email, password);
     }
+
+    public boolean updateEvent(int eventId, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, String keywords, String location, int capacity) {
+        return userRepository.updateEvent(eventId, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
+    }
 }

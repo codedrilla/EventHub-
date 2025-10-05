@@ -142,7 +142,15 @@ public class UserRepository { // Data access layer
         }
     }
 
-
+    public boolean updateEvent(int eventId, String name, String startDate, String startTime,
+                               String endDate, String endTime, String desc,
+                               String category, String keywords, String location, int capacity) {
+        String sql = "UPDATE Events SET Event_Name=?, Start_Date=?, Start_Time=?, End_Date=?, End_Time=?, " +
+                     "Event_Desc=?, Category=?, Keywords=?, Location=?, Capacity=? WHERE Event_ID=?";
+        int rows = jdbc.update(sql, name, startDate, startTime, endDate, endTime,
+                               desc, category, keywords, location, capacity, eventId);
+        return rows > 0;
+    }
 
     
 }

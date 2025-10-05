@@ -181,6 +181,44 @@ public class UserRepository { // Data access layer
         }
     }
 
+    public boolean updateEvent(int eventId, String name, String startDate, String startTime,
+                               String endDate, String endTime, String desc,
+                               String category, List<String> keywords, String location, int capacity) {
+       String sql = "UPDATE Events SET "
+               + "Event_Name = ?, "
+               + "Event_StartDateTime = ?, "
+               + "Event_Description = ?, "
+               + "Event_EndDateTime = ?, "
+               + "Event_Category = ?, "
+               + "Event_Keywords = ?, "
+               + "Event_Location = ?, "
+               + "Event_Capacity = ? "
+               + "WHERE Event_ID = ?";
+
+        // Combine into LocalDateTime and convert to Unix timestamp
+        String dateTimeStrStart = startDate + " " + startTime;
+        String dateTimeStrEnd = endDate + " " + endTime;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        LocalDateTime localDateTimeStart = LocalDateTime.parse(dateTimeStrStart, formatter);
+        LocalDateTime localDateTimeEnd = LocalDateTime.parse(dateTimeStrEnd, formatter);
+        long unixTimestampStart = Timestamp.valueOf(localDateTimeStart).getTime() / 1000;
+        long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
+
+
+        int rowsUpdated = jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, name);
+            ps.setLong(2, unixTimestampStart);
+            ps.setString(3, desc);
+            ps.setLong(4, unixTimestampEnd);
+            ps.setString(5, category);
+            ps.setString(6, String.join(",", keywords));
+            ps.setString(7, location);
+            ps.setInt(8, capacity);
+            ps.setInt(9, eventId);
+            return ps;
+        });
+        return rowsUpdated > 0;
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
         String sql = "SELECT * FROM Events WHERE Event_OrganiserID = ? ORDER BY Event_StartDateTime ASC";
         return jdbc.queryForList(sql, organiserID);

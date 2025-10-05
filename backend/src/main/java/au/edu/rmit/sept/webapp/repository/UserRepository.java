@@ -142,14 +142,45 @@ public class UserRepository { // Data access layer
         }
     }
 
-    public boolean updateEvent(int eventId, String name, String startDate, String startTime,
+    public int updateEvent(int eventId, String name, String startDate, String startTime,
                                String endDate, String endTime, String desc,
-                               String category, String keywords, String location, int capacity) {
-        String sql = "UPDATE Events SET Event_Name=?, Start_Date=?, Start_Time=?, End_Date=?, End_Time=?, " +
-                     "Event_Desc=?, Category=?, Keywords=?, Location=?, Capacity=? WHERE Event_ID=?";
-        int rows = jdbc.update(sql, name, startDate, startTime, endDate, endTime,
-                               desc, category, keywords, location, capacity, eventId);
-        return rows > 0;
+                               String category, List<String> keywords, String location, int capacity) {
+       String sql = "UPDATE Events SET "
+               + "Event_Name = ?, "
+               + "Event_StartDateTime = ?, "
+               + "Event_Description = ?, "
+               + "Event_EndDateTime = ?, "
+               + "Event_Category = ?, "
+               + "Event_Keywords = ?, "
+               + "Event_Location = ?, "
+               + "Event_Capacity = ? "
+               + "WHERE Event_ID = ?";
+
+        // Combine into LocalDateTime and convert to Unix timestamp
+        String dateTimeStrStart = startDate + " " + startTime;
+        String dateTimeStrEnd = endDate + " " + endTime;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        LocalDateTime localDateTimeStart = LocalDateTime.parse(dateTimeStrStart, formatter);
+        LocalDateTime localDateTimeEnd = LocalDateTime.parse(dateTimeStrEnd, formatter);
+        long unixTimestampStart = Timestamp.valueOf(localDateTimeStart).getTime() / 1000;
+        long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbc.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, name);
+            ps.setLong(2, unixTimestampStart);
+            ps.setString(3, desc);
+            ps.setLong(5, unixTimestampEnd);
+            ps.setString(6, category);
+            ps.setString(7, String.join(",", keywords));
+            ps.setString(8, location);
+            ps.setInt(9, capacity);
+            return ps;
+        }, keyHolder);
+
+        return keyHolder.getKey().intValue();
     }
 
     

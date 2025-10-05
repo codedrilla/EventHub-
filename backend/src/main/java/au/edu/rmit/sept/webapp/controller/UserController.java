@@ -165,6 +165,27 @@ public class UserController { //Web layer (handles HTTP requests)
         
     }
 
+    @GetMapping("/user/{id}")
+    public ResponseEntity<Map<String, Object>> getUserByID(@PathVariable("id") int userID) {
+        Map<String, Object> user = userService.getUserByID(userID);
+        if (user == null){
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "USER NOT FOUND"));
+        }
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", userID);
+        response.put("email", user.get("User_Email"));
+        response.put("firstName", user.get("User_FirstName"));
+        response.put("lastName", user.get("User_Surname"));
+        response.put("type", user.get("User_Type"));
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+
+
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
         Map<String, Object> user = userService.login(

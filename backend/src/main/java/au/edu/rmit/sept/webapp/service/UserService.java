@@ -76,6 +76,11 @@ public class UserService { // Business logic layer
         return userRepository.getEventById(eventId);
     }
 
+    public Map<String, Object> getUserByID(int userID){
+        return userRepository.getUserByID(userID);
+
+    }
+
     public int registerUser(String firstname, String lastname, String email, String password) {
         try {
             String checkUser = "SELECT * FROM Users WHERE User_Email = ?";

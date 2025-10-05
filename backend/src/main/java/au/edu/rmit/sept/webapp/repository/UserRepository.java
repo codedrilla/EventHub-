@@ -100,6 +100,15 @@ public class UserRepository { // Data access layer
         }
     }
 
+    public Map<String, Object> getUserByID(int userID){
+        String sql = "SELECT * FROM Users WHERE User_ID = ?";
+        try {
+            return jdbc.queryForMap(sql, userID);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
 
 
     public Map<String, Object> getEventRSVPs(int eventId) {

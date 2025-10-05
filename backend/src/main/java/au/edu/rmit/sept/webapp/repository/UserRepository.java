@@ -6,6 +6,8 @@ import org.springframework.jdbc.support.KeyHolder;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -97,6 +99,34 @@ public class UserRepository { // Data access layer
             return null; // no event found
         }
     }
+
+
+
+    public Map<String, Object> getEventRSVPs(int eventId) {
+        try {
+            String rsvpSql = "SELECT RSVP_Attendee FROM RSVPs WHERE RSVP_Event = ?";
+            List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, eventId);
+            List<Integer> attendees = new ArrayList<>();
+            for (Map<String, Object> row : rows) {
+                Object val = row.get("RSVP_Attendee");
+                if (val instanceof Number) {
+                    attendees.add(((Number) val).intValue());
+                } else if (val != null) {
+                    attendees.add(Integer.parseInt(val.toString()));
+                }
+            }
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("Event_ID", eventId);
+            result.put("RSVP_Attendee", attendees);
+            return result;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+
 
     public int registerUser(String firstname, String lastname, String email, String password) {
         String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";

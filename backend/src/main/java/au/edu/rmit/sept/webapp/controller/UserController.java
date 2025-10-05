@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -117,6 +118,17 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
+    @GetMapping("/rsvp/event/{id}") 
+        public ResponseEntity<Map<String, Object>> getEventRSVPs(@PathVariable("id") int eventID) {
+            Map<String, Object> result = userService.getEventRSVPs(eventID);
+            if (result == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Event not found or no RSVPs"));
+            }
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(result);
+        }
+
     @PostMapping("/register/user")
     public ResponseEntity<Map<String, Object>> registerUser(@RequestBody RegisterRequest registerRequest) {
         int userID = userService.registerUser(
@@ -176,6 +188,8 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(Map.of("error", "INVALID_CREDENTIALS"));
         }
     }
+
+
 
     @PostMapping("/register/organiser")
     public ResponseEntity<Map<String, Object>> registerOrganiser(@RequestBody RegisterRequest registerRequest) {

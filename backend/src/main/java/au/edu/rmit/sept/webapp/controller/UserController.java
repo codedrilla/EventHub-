@@ -212,4 +212,13 @@ public class UserController { //Web layer (handles HTTP requests)
         }
         
     }
+
+
+    @GetMapping("/events")
+    public ResponseEntity<List<Map<String,Object>>> getEventsByOrganiser(@RequestParam("organiserID") int organiserID) {
+        List<Map<String, Object>> events = userService.getEventsByOrganiser(organiserID);
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(events);
+    }
 }

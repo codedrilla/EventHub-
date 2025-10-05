@@ -142,7 +142,10 @@ public class UserRepository { // Data access layer
         }
     }
 
-
+    public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
+        String sql = "SELECT * FROM Events WHERE Event_OrganiserID = ? ORDER BY Event_StartDateTime ASC";
+        return jdbc.queryForList(sql, organiserID);
+    }
 
     
 }

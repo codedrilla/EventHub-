@@ -142,7 +142,7 @@ public class UserRepository { // Data access layer
         }
     }
 
-    public int updateEvent(int eventId, String name, String startDate, String startTime,
+    public boolean updateEvent(int eventId, String name, String startDate, String startTime,
                                String endDate, String endTime, String desc,
                                String category, List<String> keywords, String location, int capacity) {
        String sql = "UPDATE Events SET "
@@ -165,22 +165,21 @@ public class UserRepository { // Data access layer
         long unixTimestampStart = Timestamp.valueOf(localDateTimeStart).getTime() / 1000;
         long unixTimestampEnd = Timestamp.valueOf(localDateTimeEnd).getTime() / 1000;
 
-        KeyHolder keyHolder = new GeneratedKeyHolder();
 
-        jdbc.update(connection -> {
+        int rowsUpdated = jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, name);
             ps.setLong(2, unixTimestampStart);
             ps.setString(3, desc);
-            ps.setLong(5, unixTimestampEnd);
-            ps.setString(6, category);
-            ps.setString(7, String.join(",", keywords));
-            ps.setString(8, location);
-            ps.setInt(9, capacity);
+            ps.setLong(4, unixTimestampEnd);
+            ps.setString(5, category);
+            ps.setString(6, String.join(",", keywords));
+            ps.setString(7, location);
+            ps.setInt(8, capacity);
+            ps.setInt(9, eventId);
             return ps;
-        }, keyHolder);
-
-        return keyHolder.getKey().intValue();
+        });
+        return rowsUpdated > 0;
     }
 
     

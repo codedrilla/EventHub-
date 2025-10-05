@@ -221,7 +221,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
     @PutMapping("/event/edit/{id}")
     public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventId, @RequestBody EventCreateRequest eventRequest) {
-        int updated = userService.updateEvent(
+        boolean updated = userService.updateEvent(
             eventId,
             eventRequest.getName(),
             eventRequest.getStartDate(),
@@ -234,7 +234,7 @@ public class UserController { //Web layer (handles HTTP requests)
             eventRequest.getLocation(),
             eventRequest.getCapacity()
         );
-        if (updated >= 0) {
+        if (updated) {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(Map.of(

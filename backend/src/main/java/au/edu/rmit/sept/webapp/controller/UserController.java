@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import au.edu.rmit.sept.webapp.service.UserService;
+import au.edu.rmit.sept.webapp.service.EmailService;
 import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
 import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
 import au.edu.rmit.sept.webapp.resources.LoginRequest;
@@ -28,6 +29,9 @@ import au.edu.rmit.sept.webapp.resources.RegisterRequest;
 public class UserController { //Web layer (handles HTTP requests)
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private EmailService emailService;
 
     @PostMapping("/events/create")
     public ResponseEntity<Map<String, Object>> createEvent(@RequestBody EventCreateRequest eventRequest) {
@@ -85,6 +89,17 @@ public class UserController { //Web layer (handles HTTP requests)
             default:
                 Map<String, Object> response = new HashMap<>();
                 response.put("id", rsvpID);
+
+                Map<String, Object> emailMap = userService.getEmailById(attendeeRequest.getUserID());
+                String userEmail = null;
+                if (emailMap != null) {
+                    userEmail = (String) emailMap.get("User_Email");
+                }                
+                emailService.sendRSVPConfirmation(
+                    userEmail,
+                    "RSVP Confirmation",
+                    "Thanks for confirming your RSVP!"
+                );
                 return ResponseEntity
                         .status(HttpStatus.CREATED)
                         .body(response);

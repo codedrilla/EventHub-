@@ -100,6 +100,16 @@ public class UserRepository { // Data access layer
         }
     }
 
+    public Map<String, Object> getEmailById(int userId) {
+        String sql = "SELECT User_Email FROM Users WHERE User_ID = ?";
+        try {
+            return jdbc.queryForMap(sql, userId); // returns one row as a Map
+        } catch (Exception e) {
+            return null; // no user found or query failed
+        }
+    }
+
+
     public Map<String, Object> getUserByID(int userID){
         String sql = "SELECT * FROM Users WHERE User_ID = ?";
         try {

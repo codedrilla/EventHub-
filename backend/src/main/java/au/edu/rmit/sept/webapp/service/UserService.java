@@ -67,9 +67,18 @@ public class UserService { // Business logic layer
         return userRepository.getUpcomingEvents();
     }
 
+    public Map<String, Object> getEventRSVPs(int eventID) {
+        return userRepository.getEventRSVPs(eventID);
+    }
+
 
     public Map<String, Object> getEventById(int eventId) {
         return userRepository.getEventById(eventId);
+    }
+
+    public Map<String, Object> getUserByID(int userID){
+        return userRepository.getUserByID(userID);
+
     }
 
     public int registerUser(String firstname, String lastname, String email, String password) {

@@ -103,8 +103,19 @@ export default function Page() {
     }
   }
 
-  function handleLogin() {
-    throw new Error('Function not implemented.');
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault()
+    try {
+      const response = await axios.post(BASE_URL + 'login', {
+        email: emailInput,
+        password: passInput
+      })
+      console.log('✅ Login success:', response.data)
+      setIsLoginSuccess(true)
+    } catch (error) {
+      console.error('❌ Login failed:', error)
+      setIsLoginSuccess(false)
+    }
   }
 
   return (
@@ -144,7 +155,7 @@ export default function Page() {
           {isLoginOn ? 
 
             // Login Form
-            <form className = "w-full h-full flex flex-col items-center">
+            <form onSubmit={handleLogin} className = "w-full h-full flex flex-col items-center">
 
               <p className='text-[#808C8A] text-sm text-center mt-5'>Welcome back! <br/> Sign-in to Eventhub</p>
               <Image alt='norLogo' src ="/loginImage.png" width={80} height={200} className = "flex h-auto mt-7"/>
@@ -161,7 +172,7 @@ export default function Page() {
                   </div>
 
                   {/* Login Button */}
-                  <button onClick={()=>{handleLogin()}} className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
+                  <button type='submit' className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
                   {isLoginSuccess === false && <div className='mt-5 bg-red-800 text-white px-10 py-1 text-lg font-bold flex justify-center'>Login Has Failed!</div>}
               </div>
 

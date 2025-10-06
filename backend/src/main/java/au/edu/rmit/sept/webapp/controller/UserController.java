@@ -92,14 +92,15 @@ public class UserController { //Web layer (handles HTTP requests)
 
                 Map<String, Object> emailMap = userService.getEmailById(attendeeRequest.getUserID());
                 String userEmail = null;
+                
                 if (emailMap != null) {
                     userEmail = (String) emailMap.get("User_Email");
-                }                
-                emailService.sendRSVPConfirmation(
+                    emailService.sendRSVPConfirmation(
                     userEmail,
                     "RSVP Confirmation",
                     "Thanks for confirming your RSVP!"
-                );
+                );}                
+                
                 return ResponseEntity
                         .status(HttpStatus.CREATED)
                         .body(response);

@@ -77,6 +77,10 @@ public class UserService { // Business logic layer
         return userRepository.getEventRSVPs(eventID);
     }
 
+    public Map<String, Object> getUserRSVPs(int userID) {
+        return userRepository.getUserRSVPs(userID);
+    }
+
 
     public Map<String, Object> getEventById(int eventId) {
         return userRepository.getEventById(eventId);

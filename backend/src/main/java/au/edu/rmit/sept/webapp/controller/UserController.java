@@ -153,6 +153,17 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @GetMapping("/rsvp/event/{id}") 
+        public ResponseEntity<Map<String, Object>> getUserRSVPs(@PathVariable("id") int userID) {
+            Map<String, Object> result = userService.getUserRSVPs(userID);
+            if (result == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found or no RSVPs"));
+            }
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(result);
+        }
+    
+    @GetMapping("/rsvp/user/{id}") 
         public ResponseEntity<Map<String, Object>> getEventRSVPs(@PathVariable("id") int eventID) {
             Map<String, Object> result = userService.getEventRSVPs(eventID);
             if (result == null) {

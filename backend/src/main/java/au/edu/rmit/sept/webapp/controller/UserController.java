@@ -65,7 +65,7 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
 
-    @DeleteMapping("/event/edit/{id}")
+    @DeleteMapping("/event/delete/{id}")
     public ResponseEntity<Map<String, Object>> deleteEvent(@PathVariable("id") int id) {
         if (userService.deleteEvent(id)) {
             return ResponseEntity

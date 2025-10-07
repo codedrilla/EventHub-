@@ -15,73 +15,73 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 public class RegisterOrganiserTest {
 
-        @Autowired
-        private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-        @Autowired
-        private JdbcTemplate jdbc;
+    @Autowired
+    private JdbcTemplate jdbc;
 
-        @Test
-        void shouldRegisterOrganiserSuccessfully() throws Exception {
-                // Arrange
-                String email = "organiser" + System.currentTimeMillis() + "@example.com";
+    @Test
+    void shouldRegisterOrganiserSuccessfully() throws Exception {
+        // Arrange
+        String email = "organiser" + System.currentTimeMillis() + "@example.com";
 
-                // Act & Assert
-                mockMvc.perform(post("/api/register/organiser")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"firstname\":\"Oliver\",\"lastname\":\"Brown\",\"email\":\"" + email
-                                                + "\",\"password\":\"strongpass\"}"))
-                                .andExpect(status().isCreated())
-                                .andExpect(jsonPath("$.email").value(email))
-                                .andExpect(jsonPath("$.firstName").value("Oliver"))
-                                .andExpect(jsonPath("$.lastName").value("Brown"))
-                                .andExpect(jsonPath("$.type").value(1));
+        // Act & Assert
+        mockMvc.perform(post("/api/register/organiser")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"firstname\":\"Oliver\",\"lastname\":\"Brown\",\"email\":\"" + email
+                        + "\",\"password\":\"strongpass\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.firstName").value("Oliver"))
+                .andExpect(jsonPath("$.lastName").value("Brown"))
+                .andExpect(jsonPath("$.type").value(1));
 
-                // Cleanup
-                jdbc.update("DELETE FROM Users WHERE User_Email = ?", email);
-        }
+        // Cleanup
+        jdbc.update("DELETE FROM Users WHERE User_Email = ?", email);
+    }
 
-        @Test
-        void shouldFailWhenEmailAlreadyExists() throws Exception {
-                // Arrange
-                String email = "existingorg" + System.currentTimeMillis() + "@example.com";
-                jdbc.update(
-                                "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)",
-                                "Existing", "Org", "password123", email, "organiser");
+    @Test
+    void shouldFailWhenEmailAlreadyExists() throws Exception {
+        // Arrange
+        String email = "existingorg" + System.currentTimeMillis() + "@example.com";
+        jdbc.update(
+                "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)",
+                "Existing", "Org", "password123", email, "organiser");
 
-                // Act & Assert
-                mockMvc.perform(post("/api/register/organiser")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"firstname\":\"Existing\",\"lastname\":\"Org\",\"email\":\"" + email
-                                                + "\",\"password\":\"password123\"}"))
-                                .andExpect(status().isConflict())
-                                .andExpect(jsonPath("$.error").value("EMAIL_ALREADY_EXISTS"));
+        // Act & Assert
+        mockMvc.perform(post("/api/register/organiser")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"firstname\":\"Existing\",\"lastname\":\"Org\",\"email\":\"" + email
+                        + "\",\"password\":\"password123\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("EMAIL_ALREADY_EXISTS"));
 
-                // Cleanup
-                jdbc.update("DELETE FROM Users WHERE User_Email = ?", email);
-        }
+        // Cleanup
+        jdbc.update("DELETE FROM Users WHERE User_Email = ?", email);
+    }
 
-        // @Test
-        // void shouldHandleMissingFields() throws Exception {
-        // // Missing password
-        // mockMvc.perform(post("/api/register/organiser")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content("{\"firstname\":\"Anna\",\"lastname\":\"Smith\",\"email\":\"anna@example.com\"}"))
-        // .andExpect(status().is4xxClientError());
+    // @Test
+    // void shouldHandleMissingFields() throws Exception {
+    // // Missing password
+    // mockMvc.perform(post("/api/register/organiser")
+    // .contentType(MediaType.APPLICATION_JSON)
+    // .content("{\"firstname\":\"Anna\",\"lastname\":\"Smith\",\"email\":\"anna@example.com\"}"))
+    // .andExpect(status().is4xxClientError());
 
-        // // Empty JSON
-        // mockMvc.perform(post("/api/register/organiser")
-        // .contentType(MediaType.APPLICATION_JSON)
-        // .content("{}"))
-        // .andExpect(status().is4xxClientError());
-        // }
+    // // Empty JSON
+    // mockMvc.perform(post("/api/register/organiser")
+    // .contentType(MediaType.APPLICATION_JSON)
+    // .content("{}"))
+    // .andExpect(status().is4xxClientError());
+    // }
 
-        @Test
-        void shouldRejectInvalidEmailFormat() throws Exception {
-                mockMvc.perform(post("/api/register/organiser")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                                "{\"firstname\":\"Lucy\",\"lastname\":\"King\",\"email\":\"not-an-email\",\"password\":\"pass\"}"))
-                                .andExpect(status().is4xxClientError());
-        }
+    @Test
+    void shouldRejectInvalidEmailFormat() throws Exception {
+        mockMvc.perform(post("/api/register/organiser")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        "{\"firstname\":\"Lucy\",\"lastname\":\"King\",\"email\":\"not-an-email\",\"password\":\"pass\"}"))
+                .andExpect(status().is4xxClientError());
+    }
 }

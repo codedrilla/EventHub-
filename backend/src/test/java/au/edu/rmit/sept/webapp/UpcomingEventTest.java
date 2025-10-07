@@ -64,10 +64,10 @@ public class UpcomingEventTest {
                 "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location) VALUES (?,?,?,?,?,?,?,?)",
                 "Past Event", startYesterday, endYesterday, "desc", 1, "category", "test", "Brisbane");
 
-        // Act → call service
+        // call service
         List<Map<String, Object>> results = userService.getUpcomingEvents();
 
-        // Assert → only the 30-day event is returned
+        // only the 30-day event is returned
         assertThat(results)
                 .extracting(e -> e.get("Event_Name"))
                 .contains("Valid Event")

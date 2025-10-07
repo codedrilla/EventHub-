@@ -82,9 +82,9 @@ public class UpcomingEventTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        // Print the raw JSON response
-        String jsonResponse = result.getResponse().getContentAsString();
-        System.out.println("JSON Response:\n" + jsonResponse);
+        // Print the raw JSON response debugging purpose
+        // String jsonResponse = result.getResponse().getContentAsString();
+        // System.out.println("JSON Response:\n" + jsonResponse);
 
         mockMvc.perform(get("/api/events/upcoming"))
                 // check HTTP status

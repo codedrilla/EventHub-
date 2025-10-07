@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Image from 'next/image';
 import styles from '../styles/EventDetailPage.module.css';
+import { useRouter } from 'next/navigation';
 
 export type EventDetailProps = {
   id: string;
@@ -22,12 +23,23 @@ export default function EventDetailPage({
   description,
   imageUrl,
 }: EventDetailProps) {
+  const router = useRouter();
   const [hasRSVP, setHasRSVP] = useState(false);
 
   // --- RSVP logic ---
   const handleRSVP = () => {
+    // Get user data from sessionStorage
+    const storedUser = sessionStorage.getItem('userData');
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+
+    if (!userData) {
+      console.log('No userData found in sessionStorage.');
+      router.push('/login');
+      return; // stop if user isn’t logged in
+    }
+
     const requestBody = {
-      userID: 1,   
+      userID: userData.id,
       eventID: id,
     };
 
@@ -38,7 +50,15 @@ export default function EventDetailPage({
   };
 
   useEffect(() => {
-    const requestBody = { userID: 1, eventID: id };
+    const storedUser = sessionStorage.getItem('userData');
+    const userData = storedUser ? JSON.parse(storedUser) : null;
+
+    if (!userData) {
+      console.log('No userData found in sessionStorage.');
+      return;
+    }
+
+    const requestBody = { userID: userData.id, eventID: id };
 
     axios
       .post('http://localhost:8080/api/rsvp/check', requestBody)

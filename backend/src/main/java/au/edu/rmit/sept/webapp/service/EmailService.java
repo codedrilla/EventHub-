@@ -17,7 +17,8 @@ public class EmailService {
   }
 
   public void sendRSVPConfirmation(String to, String subject, String text) {
-    if (to == null || to.endsWith("@example.com") || to.endsWith("@gmail.com")) {
+    System.err.println(to);
+    if (to == null || to.endsWith("@example.com")) {
       System.out.println("🧪 Skipping email send during test: " + to);
       return;
     }

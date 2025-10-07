@@ -58,6 +58,12 @@ public class UserService { // Business logic layer
 
     }
 
+
+    public boolean deleteEvent(int id) {
+        return userRepository.deleteEvent(id);
+    }
+
+
     public boolean checkRSVP(int userID, int eventID) {
         return userRepository.checkRSVP(userID, eventID);
 

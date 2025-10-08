@@ -59,6 +59,11 @@ public class UserService { // Business logic layer
     }
 
 
+    public List<Map<String, Object>> getAllUsers() {
+        return userRepository.getAllUsers();
+    }
+
+
     public boolean deleteEvent(int id) {
         return userRepository.deleteEvent(id);
     }

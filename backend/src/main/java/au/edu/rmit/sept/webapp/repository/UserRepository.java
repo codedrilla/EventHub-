@@ -62,6 +62,16 @@ public class UserRepository { // Data access layer
     }
 
 
+    public List<Map<String, Object>> getAllUsers() {
+        String sql = "SELECT * FROM Users";
+        try {
+            return jdbc.queryForList(sql);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
     public int addAttendee(int userID, int eventID) {
 
         KeyHolder keyHolder = new GeneratedKeyHolder();

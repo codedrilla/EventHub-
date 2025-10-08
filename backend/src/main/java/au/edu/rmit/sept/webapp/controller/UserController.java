@@ -77,6 +77,18 @@ public class UserController { //Web layer (handles HTTP requests)
                 .body(Map.of("error", "FAILED TO DELETE EVENT"));
     }
 
+    @DeleteMapping("/user/delete/{id}")
+    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable("id") int id) {
+        if (userService.deleteUser(id)) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(Map.of("success", "SUCCESSFULLY DELETED User"));
+        }
+        return ResponseEntity
+                .status(HttpStatus.NOT_MODIFIED)
+                .body(Map.of("error", "FAILED TO DELETE User"));
+    }
+
 
 
     @PostMapping("/rsvp/create")

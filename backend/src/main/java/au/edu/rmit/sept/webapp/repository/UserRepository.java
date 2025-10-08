@@ -62,6 +62,12 @@ public class UserRepository { // Data access layer
     }
 
 
+    public boolean deleteUser(int id) {
+        String sql = "DELETE FROM Users WHERE User_ID = ?";
+        int rowsDeleted = jdbc.update(sql, id);
+        return rowsDeleted > 0;
+    }
+
     public int addAttendee(int userID, int eventID) {
 
         KeyHolder keyHolder = new GeneratedKeyHolder();

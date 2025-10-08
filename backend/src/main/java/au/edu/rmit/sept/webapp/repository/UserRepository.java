@@ -153,21 +153,21 @@ public class UserRepository { // Data access layer
 
     public Map<String, Object> getUserRSVPs(int userId) {
         try {
-            String rsvpSql = "SELECT RSVP_Attendee FROM RSVPs WHERE RSVP_Attendee = ?";
+            String rsvpSql = "SELECT RSVP_Event FROM RSVPs WHERE RSVP_Attendee = ?";
             List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, userId);
-            List<Integer> attendees = new ArrayList<>();
+            List<Integer> events = new ArrayList<>();
             for (Map<String, Object> row : rows) {
-                Object val = row.get("RSVP_Attendee");
+                Object val = row.get("RSVP_Event");
                 if (val instanceof Number) {
-                    attendees.add(((Number) val).intValue());
+                    events.add(((Number) val).intValue());
                 } else if (val != null) {
-                    attendees.add(Integer.parseInt(val.toString()));
+                    events.add(Integer.parseInt(val.toString()));
                 }
             }
 
             Map<String, Object> result = new HashMap<>();
             result.put("User_ID", userId);
-            result.put("RSVP_Event", attendees);
+            result.put("RSVP_Event", events);
             return result;
         } catch (Exception e) {
             return null;

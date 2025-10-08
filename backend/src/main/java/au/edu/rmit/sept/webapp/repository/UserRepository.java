@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Collections;
 
 import org.springframework.stereotype.Repository;
 
@@ -190,7 +192,80 @@ public class UserRepository { // Data access layer
         }
     }
 
+    /*
+    requirements:
+    1. USER_EMAIL
+    2. USER_FirstName
+    3. Event_Name
+    4. Event_StartDateTime - Event_EndDateTime
+    5. Event_Location
+    */
+    public List<Map<String, Object>> getUpcomingEventAttendeeDetails() {
+        String sql = """
+            SELECT 
+                u.User_Email AS USER_EMAIL,
+                u.User_FirstName AS USER_FirstName,
+                e.Event_Name AS Event_Name,
+                e.Event_StartDateTime AS Event_StartDateTime,
+                e.Event_EndDateTime AS Event_EndDateTime,
+                e.Event_Location AS Event_Location,
+                r.RSVP_ID AS RSVP_ID
+            FROM RSVPs r
+            JOIN Users u ON r.RSVP_Attendee = u.User_ID
+            JOIN Events e ON r.RSVP_Event = e.Event_ID
+            """;
+        try {
+            List<Map<String, Object>> results = jdbc.queryForList(sql);
+            System.err.println(results);
+            Map<String, Map<String, Object>> grouped = new LinkedHashMap<>();
 
+            long now = System.currentTimeMillis() / 1000; // current time in seconds
+            long nextDay = now + 24 * 60 * 60;            // 24 hours later
+
+            for (Map<String, Object> row : results) {
+                Object startObj = row.get("Event_StartDateTime");
+                if (startObj == null) continue;
+
+                long startTime;
+                try {
+                    startTime = Long.parseLong(startObj.toString());
+                } catch (NumberFormatException e) {
+                    continue; // skip invalid timestamps
+                }
+
+                // ✅ Filter: only include events starting within the next 24 hours
+                if (startTime < now || startTime > nextDay) continue;
+
+                String email = (String) row.get("USER_EMAIL");
+
+                // Create user entry if not exists
+                grouped.computeIfAbsent(email, k -> {
+                    Map<String, Object> userData = new HashMap<>();
+                    userData.put("USER_EMAIL", email);
+                    userData.put("USER_FirstName", row.get("USER_FirstName"));
+                    userData.put("Events", new ArrayList<Map<String, Object>>());
+                    return userData;
+                });
+
+                // Add event to user's event list
+                List<Map<String, Object>> events = (List<Map<String, Object>>) grouped.get(email).get("Events");
+                events.add(Map.of(
+                    "Event_Name", row.get("Event_Name"),
+                    "Event_StartDateTime", row.get("Event_StartDateTime"),
+                    "Event_EndDateTime", row.get("Event_EndDateTime"),
+                    "Event_Location", row.get("Event_Location"),
+                    "RSVP_ID", row.get("RSVP_ID")
+                ));
+            }
+
+            // Return as a list (one entry per user)
+            return new ArrayList<>(grouped.values());
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
 
 
     public int registerUser(String firstname, String lastname, String email, String password) {
@@ -282,5 +357,4 @@ public class UserRepository { // Data access layer
         return jdbc.queryForList(sql, organiserID);
     }
 
-    
 }

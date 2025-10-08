@@ -7,17 +7,24 @@ import java.util.List;
 import java.util.Map;
 import java.sql.*;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Service
 public class UserService { // Business logic layer
     private final UserRepository userRepository;
     private final JdbcTemplate jdbc;
+
+    @Autowired
+    private EmailService emailService;
+
     @Autowired
     public UserService(UserRepository userRepository,JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.jdbc = jdbcTemplate;
     }
-
 
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
         int eventID = userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords, location, capacity);
@@ -144,5 +151,58 @@ public class UserService { // Business logic layer
     }
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
         return userRepository.getEventsByOrganiser(organiserID);
+    }
+
+    @Scheduled(cron = "0 */2 * * * *", zone = "Australia/Melbourne")
+    public void sendEventReminders() {
+        List<Map<String, Object>> attendees = userRepository.getUpcomingEventAttendeeDetails();
+
+        System.err.println(attendees);
+        if (attendees == null || attendees.isEmpty()) {
+            return; // nothing to send
+        }
+
+        // ✅ Formatter for full date and time (e.g., "2025-10-09 14:35")
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                .withZone(ZoneId.of("Australia/Melbourne"));
+
+        for (Map<String, Object> user : attendees) {
+            String email = (String) user.get("USER_EMAIL");
+            String firstName = (String) user.get("USER_FirstName");
+            List<Map<String, Object>> events = (List<Map<String, Object>>) user.get("Events");
+
+            StringBuilder message = new StringBuilder();
+            message.append("Hi ").append(firstName).append(",\n\n")
+                .append("Here are your upcoming events:\n");
+
+            for (Map<String, Object> e : events) {
+                Object startObj = e.get("Event_StartDateTime");
+                String formattedStart = "(unknown time)";
+
+                // ✅ Convert from Unix seconds → formatted date/time
+                if (startObj != null) {
+                    try {
+                        long unixSeconds = Long.parseLong(startObj.toString());
+                        formattedStart = formatter.format(Instant.ofEpochSecond(unixSeconds));
+                    } catch (NumberFormatException ignored) {}
+                }
+
+                message.append("- ")
+                    .append(e.get("Event_Name"))
+                    .append(" at ")
+                    .append(e.get("Event_Location"))
+                    .append(" (")
+                    .append(formattedStart)
+                    .append(")\n");
+            }
+
+            message.append("\nSee you soon!\n");
+
+            emailService.sendRSVPConfirmation(
+                email,
+                "Your upcoming events",
+                message.toString()
+            );
+        }
     }
 }

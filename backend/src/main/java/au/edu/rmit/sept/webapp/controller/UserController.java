@@ -243,6 +243,31 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
 
+    @GetMapping("/users")
+    public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
+        List<Map<String, Object>> users = userService.getAllUsers();
+        if (users == null || users.isEmpty()) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(List.of(Map.of("error", "NO USERS FOUND")));
+        }
+        
+        List<Map<String, Object>> formattedUsers = users.stream().map(user -> {
+            Map<String, Object> userMap = new HashMap<>();
+                userMap.put("id", user.get("User_ID"));
+                userMap.put("email", user.get("User_Email"));
+                userMap.put("firstName", user.get("User_FirstName"));
+                userMap.put("lastName", user.get("User_Surname"));
+                userMap.put("password", user.get("User_Password"));
+                userMap.put("type", user.get("User_Type"));
+                return userMap;
+            }).toList();
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(formattedUsers);
+    }
+
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
         Map<String, Object> user = userService.login(

@@ -145,4 +145,8 @@ public class UserService { // Business logic layer
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
         return userRepository.getEventsByOrganiser(organiserID);
     }
+
+    public List<Map<String, Object>> getEventRecommendationList(int userId) {
+        return userRepository.getEventRecommendationList(userId);
+    }
 }

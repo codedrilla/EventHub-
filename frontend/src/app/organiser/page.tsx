@@ -111,7 +111,7 @@ export default function OrganiserPage() {
   function handleDeleteEvent() {
 
     if (deleteID) {
-      axios.post(BASE_URL + "/event/edit/"+deleteID).then((response)=>{
+      axios.post(BASE_URL + "event/delete/"+deleteID).then((response)=>{
         console.log(response);
         getOrganiserEvents(formData.organiserID);
       })

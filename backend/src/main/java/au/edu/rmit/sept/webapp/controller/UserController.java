@@ -18,13 +18,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import au.edu.rmit.sept.webapp.service.UserService;
 import au.edu.rmit.sept.webapp.service.EmailService;
-import au.edu.rmit.sept.webapp.resources.AttendeeAddRequest;
-import au.edu.rmit.sept.webapp.resources.EventCreateRequest;
-import au.edu.rmit.sept.webapp.resources.LoginRequest;
+import au.edu.rmit.sept.webapp.model.RSVPDTO;
+import au.edu.rmit.sept.webapp.model.UserDTO;
+import au.edu.rmit.sept.webapp.model.UserResponseDTO;
+import au.edu.rmit.sept.webapp.repository.UserRepository;
+import au.edu.rmit.sept.webapp.model.EventDTO;
+import au.edu.rmit.sept.webapp.model.LoginDTO;
 
 import org.springframework.web.bind.annotation.RequestParam;
-import au.edu.rmit.sept.webapp.resources.RSVPCheckRequest;
-import au.edu.rmit.sept.webapp.resources.RegisterRequest;
 
 @RestController
 @RequestMapping("/api")
@@ -36,7 +37,7 @@ public class UserController { //Web layer (handles HTTP requests)
     private EmailService emailService;
 
     @PostMapping("/events/create")
-    public ResponseEntity<Map<String, Object>> createEvent(@RequestBody EventCreateRequest eventRequest) {
+    public ResponseEntity<Map<String, Object>> createEvent(@RequestBody EventDTO eventRequest) {
         int eventID = userService.createEvent(
             eventRequest.getName(),
             eventRequest.getStartDate(),
@@ -92,7 +93,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
 
     @PostMapping("/rsvp/create")
-    public ResponseEntity<Map<String, Object>> addAttendee(@RequestBody AttendeeAddRequest attendeeRequest) {
+    public ResponseEntity<Map<String, Object>> addAttendee(@RequestBody RSVPDTO attendeeRequest) {
         int rsvpID = userService.addAttendee(attendeeRequest.getUserID(), attendeeRequest.getEventID());
         switch (rsvpID) {
             case -1:
@@ -144,7 +145,7 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @PostMapping("/rsvp/check")
-    public ResponseEntity<Boolean> checkRSVP(@RequestBody RSVPCheckRequest rsvpCheckRequest) {
+    public ResponseEntity<Boolean> checkRSVP(@RequestBody RSVPDTO rsvpCheckRequest) {
         boolean hasRSVP = userService.checkRSVP(rsvpCheckRequest.getUserID(), rsvpCheckRequest.getEventID());
         return ResponseEntity.ok(hasRSVP);
     }
@@ -187,7 +188,7 @@ public class UserController { //Web layer (handles HTTP requests)
         }
 
     @PostMapping("/register/user")
-    public ResponseEntity<Map<String, Object>> registerUser(@RequestBody RegisterRequest registerRequest) {
+    public ResponseEntity<?> registerUser(@RequestBody UserDTO registerRequest) {
         int userID = userService.registerUser(
             registerRequest.getFirstname(),
             registerRequest.getLastname(),
@@ -208,12 +209,7 @@ public class UserController { //Web layer (handles HTTP requests)
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "FAILED_TO_REGISTER_USER"));
             default:
-                Map<String, Object> response = new HashMap<>();
-                response.put("id", userID);
-                response.put("email", registerRequest.getEmail());
-                response.put("firstName", registerRequest.getFirstname());
-                response.put("lastName", registerRequest.getLastname());
-                response.put("type", 0);
+                UserResponseDTO response = new UserResponseDTO(userID, registerRequest.getEmail(), registerRequest.getFirstname(), registerRequest.getLastname(), 0);
                 
                 return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -223,19 +219,14 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @GetMapping("/user/{id}")
-    public ResponseEntity<Map<String, Object>> getUserByID(@PathVariable("id") int userID) {
+    public ResponseEntity<?> getUserByID(@PathVariable("id") int userID) {
         Map<String, Object> user = userService.getUserByID(userID);
         if (user == null){
             return ResponseEntity
                     .status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "USER NOT FOUND"));
         }
-        Map<String, Object> response = new HashMap<>();
-        response.put("id", userID);
-        response.put("email", user.get("User_Email"));
-        response.put("firstName", user.get("User_FirstName"));
-        response.put("lastName", user.get("User_Surname"));
-        response.put("type", user.get("User_Type"));
+        UserResponseDTO response = new UserResponseDTO(userID, (String)user.get("User_Email"), (String)user.get("User_FirstName"), (String)user.get("User_Surname"), (int)user.get("User_Type"));
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -244,7 +235,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
 
     @GetMapping("/users")
-    public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
+    public ResponseEntity<?> getAllUsers() { //admin only function, need to return sensitive fields
         List<Map<String, Object>> users = userService.getAllUsers();
         if (users == null || users.isEmpty()) {
         return ResponseEntity
@@ -252,36 +243,31 @@ public class UserController { //Web layer (handles HTTP requests)
                 .body(List.of(Map.of("error", "NO USERS FOUND")));
         }
         
-        List<Map<String, Object>> formattedUsers = users.stream().map(user -> {
-            Map<String, Object> userMap = new HashMap<>();
-                userMap.put("id", user.get("User_ID"));
-                userMap.put("email", user.get("User_Email"));
-                userMap.put("firstName", user.get("User_FirstName"));
-                userMap.put("lastName", user.get("User_Surname"));
-                userMap.put("password", user.get("User_Password"));
-                userMap.put("type", user.get("User_Type"));
-                return userMap;
-            }).toList();
+        List<UserDTO> userDTOs = users.stream().map(user ->
+            new UserDTO(
+                (int) user.get("User_ID"),
+                (String) user.get("User_FirstName"),
+                (String) user.get("User_Surname"),
+                (String) user.get("User_Email"),
+                (String) user.get("User_Password"),
+                (int) user.get("User_Type")
+            )
+        ).toList();
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(formattedUsers);
+                .body(userDTOs);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<?> login(@RequestBody LoginDTO loginRequest) {
         Map<String, Object> user = userService.login(
             loginRequest.getEmail(),
             loginRequest.getPassword()
         );
 
         if (user != null && !user.isEmpty()) {
-            Map<String, Object> response = new HashMap<>();
-            response.put("id", user.get("User_ID"));
-            response.put("email", user.get("User_Email"));
-            response.put("firstName", user.get("User_FirstName"));
-            response.put("lastName", user.get("User_Surname"));
-            response.put("type", user.get("User_Type"));
+            UserResponseDTO response = new UserResponseDTO((int)user.get("User_ID"), (String)user.get("User_Email"), (String)user.get("User_FirstName"), (String)user.get("User_Surname"), (int)user.get("User_Type"));
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(response);
@@ -295,7 +281,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
 
     @PostMapping("/register/organiser")
-    public ResponseEntity<Map<String, Object>> registerOrganiser(@RequestBody RegisterRequest registerRequest) {
+    public ResponseEntity<?> registerOrganiser(@RequestBody UserDTO registerRequest) {
         int userID = userService.registerOrganiser(
             registerRequest.getFirstname(),
             registerRequest.getLastname(),
@@ -313,15 +299,10 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(Map.of("error", "DATABASE_ERROR_WHEN_CHECKING_EMAIL"));
             case -3:
                 return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR) 
                     .body(Map.of("error", "FAILED_TO_REGISTER_USER"));
             default:
-                Map<String, Object> response = new HashMap<>();
-                response.put("id", userID);
-                response.put("email", registerRequest.getEmail());
-                response.put("firstName", registerRequest.getFirstname());
-                response.put("lastName", registerRequest.getLastname());
-                response.put("type", 1);
+                UserResponseDTO response = new UserResponseDTO(userID, registerRequest.getEmail(), registerRequest.getFirstname(), registerRequest.getLastname(), 1);
                 
                 return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -335,7 +316,7 @@ public class UserController { //Web layer (handles HTTP requests)
 
 
     @PutMapping("/event/edit/{id}")
-    public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventId, @RequestBody EventCreateRequest eventRequest) {
+    public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventId, @RequestBody EventDTO eventRequest) {
         boolean updated = userService.updateEvent(
             eventId,
             eventRequest.getName(),

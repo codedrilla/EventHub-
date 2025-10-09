@@ -14,6 +14,9 @@ export default function OrganiserPage() {
   const [openPopUp, setOpenPopUp] = useState(false);
   const [deletePopUp, setDeletePopUp] = useState(false);
 
+  //Event to be deleted 
+  const [deleteID, setDeleteID] = useState<number>();
+
   // Input Validation Usestates
   const [titleValid, setTitleValid] = useState(true);
   const [descValid, setDescValid] = useState(true);
@@ -103,6 +106,17 @@ export default function OrganiserPage() {
         console.error(err);
       });
     }
+  }
+
+  function handleDeleteEvent() {
+
+    if (deleteID) {
+      axios.post(BASE_URL + "/event/edit/"+deleteID).then((response)=>{
+        console.log(response);
+        getOrganiserEvents(formData.organiserID);
+      })
+    }
+
   }
 
   function getOrganiserEvents(organiserID:number) {
@@ -348,7 +362,7 @@ export default function OrganiserPage() {
               <div className="flex flex-col w-full h-fit gap-1 items-center">
                 <button className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
                 <button
-                  onClick={() => (setDeletePopUp(true))}
+                  onClick={() => {setDeletePopUp(true); setDeleteID(e.id)}}
                   className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>
                   Delete
                 </button>
@@ -370,7 +384,7 @@ export default function OrganiserPage() {
             </p>
 
             <div className='flex gap-10 text-white'>
-              <button className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
+              <button onClick = {handleDeleteEvent}className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
               <button onClick={() => { setDeletePopUp(false) }} className='bg-[#133336] px-5 py-2 rounded-full cursor-pointer'>No</button>
             </div>
           </div>

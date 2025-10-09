@@ -114,7 +114,7 @@ export default function Page() {
       console.log('Login success:', response.data)
       setIsLoginSuccess(true)
       sessionStorage.setItem('userData', JSON.stringify(response.data));
-      accountType ? router.push("/organiser") : router.push("/");
+      (response.data.type===1) ? router.push("/organiser") : router.push("/");
     } catch (error) {
       console.error('Login failed:', error)
       setIsLoginSuccess(false)

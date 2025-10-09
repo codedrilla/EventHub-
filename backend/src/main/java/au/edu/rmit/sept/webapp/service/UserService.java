@@ -9,6 +9,7 @@ import jakarta.mail.Multipart;
 
 import java.util.List;
 import java.util.Map;
+import java.io.IOException;
 import java.sql.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -154,7 +155,7 @@ public class UserService { // Business logic layer
         return userRepository.getEventRecommendationList(userId);
     }
 
-    public void uploadEventImage(int eventId, MultipartFile file) {
-        return userRepository.uploadEventImage(eventId, file);
+    public void uploadEventImage(int eventId, MultipartFile file) throws IOException {
+        userRepository.uploadEventImage(eventId, file);
     }
 }

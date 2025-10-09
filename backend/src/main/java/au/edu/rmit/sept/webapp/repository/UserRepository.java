@@ -10,8 +10,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
+
 
 @Repository
 public class UserRepository { // Data access layer
@@ -190,8 +194,81 @@ public class UserRepository { // Data access layer
         }
     }
 
+    public List<String> getEventKeywords(int eventId) {
+        String sql = "SELECT Event_Keywords FROM Events WHERE Event_id = ?";
+        try {
+            String keywords = jdbc.queryForObject(sql, String.class, eventId);
+            if (keywords != null && !keywords.isEmpty()) {
+                // Split by commas and trim whitespace around each keyword
+                return Arrays.stream(keywords.split(","))
+                            .map(String::trim)
+                            .filter(k -> !k.isEmpty())
+                            .collect(Collectors.toList());
+            } else {
+                return Collections.emptyList();
+            }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    public List<Map<String, Object>> getEventRecommendationList(int userId) {
+        Map<String, Object> userRSVPs = this.getUserRSVPs(userId);
+        List<Integer> rsvpEventIds = (List<Integer>) userRSVPs.get("RSVP_Event");
+
+        // No RSVPS
+        if (rsvpEventIds == null || rsvpEventIds.isEmpty()) {
+            return null;
+        }
+        
+        Map<String, Integer> keywordCount = new HashMap<>();
+        for (int eventId : rsvpEventIds) {
+            List<String> keywords = this.getEventKeywords(eventId);
+            for (String keyword : keywords) {
+                keywordCount.put(keyword, keywordCount.getOrDefault(keyword, 0) + 1);
+            }
+        }
+        
+        if (keywordCount.isEmpty()) {
+            return null;
+        }
+
+        // Find the max occurrence value
+        int maxCount = Collections.max(keywordCount.values());
+        List<String> mostCommonKeywords = keywordCount.entrySet().stream()
+                .filter(e -> e.getValue() == maxCount)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
 
 
+        // Now go through all the events they have not RSVP to
+        String keywordCondition = mostCommonKeywords.stream()
+                .map(k -> "Event_Keywords LIKE ?")
+                .collect(Collectors.joining(" OR "));
+
+        StringBuilder sql = new StringBuilder(
+            "SELECT * FROM Events WHERE (" + keywordCondition + ")"
+        );
+
+        // Exclude already RSVP’d events
+        String notInClause = rsvpEventIds.stream()
+                .map(id -> "?")
+                .collect(Collectors.joining(","));
+        sql.append(" AND Event_ID NOT IN (" + notInClause + ")");
+
+        // Optionally, recommend only *upcoming* events
+        sql.append(" AND Event_StartDateTime > ? ORDER BY Event_StartDateTime ASC");
+
+        List<Object> params = new ArrayList<>();
+        for (String keyword : mostCommonKeywords) {
+            params.add("%" + keyword + "%");
+        }
+        params.addAll(rsvpEventIds);
+        params.add(System.currentTimeMillis() / 1000);
+
+        return jdbc.queryForList(sql.toString(), params.toArray());
+    }
 
     public int registerUser(String firstname, String lastname, String email, String password) {
         String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";

@@ -370,4 +370,16 @@ public class UserController { //Web layer (handles HTTP requests)
             .status(HttpStatus.OK)
             .body(events);
     }
+    
+    @GetMapping("/event/recommendations")
+    public ResponseEntity<List<Map<String, Object>>> getEventRecommendations(
+        @RequestParam("id") int userId) {
+        
+        List<Map<String, Object>> events = userService.getEventRecommendationList(userId);
+        if (events == null || events.isEmpty()) {
+            System.err.println("No recommedations");
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(events);
+    }
 }

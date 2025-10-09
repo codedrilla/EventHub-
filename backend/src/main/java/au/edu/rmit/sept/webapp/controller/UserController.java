@@ -182,7 +182,7 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
-    @GetMapping("/rsvp/event/{id}") 
+    @GetMapping("/rsvp/user/{id}") 
         public ResponseEntity<Map<String, Object>> getUserRSVPs(@PathVariable("id") int userID) {
             Map<String, Object> result = userService.getUserRSVPs(userID);
             if (result == null) {
@@ -193,7 +193,7 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(result);
         }
     
-    @GetMapping("/rsvp/user/{id}") 
+    @GetMapping("/rsvp/event/{id}") 
         public ResponseEntity<Map<String, Object>> getEventRSVPs(@PathVariable("id") int eventID) {
             Map<String, Object> result = userService.getEventRSVPs(eventID);
             if (result == null) {
@@ -367,5 +367,17 @@ public class UserController { //Web layer (handles HTTP requests)
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(events);
+    }
+    
+    @GetMapping("/event/recommendations")
+    public ResponseEntity<List<Map<String, Object>>> getEventRecommendations(
+        @RequestParam("id") int userId) {
+        
+        List<Map<String, Object>> events = userService.getEventRecommendationList(userId);
+        if (events == null || events.isEmpty()) {
+            System.err.println("No recommedations");
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(events);
     }
 }

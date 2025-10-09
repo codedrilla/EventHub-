@@ -150,6 +150,10 @@ public class UserService { // Business logic layer
         return userRepository.getEventsByOrganiser(organiserID);
     }
 
+    public List<Map<String, Object>> getEventRecommendationList(int userId) {
+        return userRepository.getEventRecommendationList(userId);
+    }
+
     public void uploadEventImage(int eventId, MultipartFile file) {
         return userRepository.uploadEventImage(eventId, file);
     }

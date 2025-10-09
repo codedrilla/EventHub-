@@ -6,13 +6,17 @@ import FilterButton from "./components/FilterButton";
 export const BASE_URL = "http://localhost:8080/api/";
 
 /* Backend row shape */
-type RawEvent = {
-  Event_ID: number | string;
-  Event_Name: string;
-  Event_Description?: string | null;
-  Event_Location: string | null;
-  Event_StartDateTime: number;
-  Event_EndDateTime?: number | null;
+export type RawEvent = {
+      Event_ID: number,
+      Event_Name: string,
+      Event_StartDateTime:number,
+      Event_Description:string,
+      Event_OrganiserID:number,
+      Event_EndDateTime:number,
+      Event_Category:string,
+      Event_Keywords:string,
+      Event_Location:string,
+      Event_Capacity:number
 };
 
 const toDate = (s?: number | null) =>
@@ -23,20 +27,25 @@ const fmt = (d: Date) =>
 
 function mapRow(row: RawEvent): Event {
   const start = toDate(row.Event_StartDateTime) ?? new Date();
+  const end = toDate(row.Event_EndDateTime) ?? new Date();
   return {
-    id: String(row.Event_ID),
-    title: row.Event_Name,
-    date: fmt(start),
+    id: row.Event_ID,
+    name: row.Event_Name,
+    startDate: fmt(start),
+    startTime: start.toISOString().split("T")[1].substring(0,5),
+    endDate: fmt(end),
+    endTime: end.toISOString().split("T")[1].substring(0,5),
     location: row.Event_Location ?? "TBA",
-    blurb: row.Event_Description ?? "No description provided.",
-    imageUrl: "/placeholder.jpg",
-    link: `/events/${row.Event_ID}`,
+    category: row.Event_Category,
+    capacity: row.Event_Capacity,
+    organiserID: row.Event_OrganiserID,
+    keywords: [row.Event_Keywords],
+    desc: row.Event_Description ?? "No description provided.",
   };
 }
 
-/* Hardcoded fallback/demo events */
-const hardcodedEvents: Event[] = [
-  {
+/**
+ *   {
     id: "badminton-2025-08-29",
     title: "Badminton Tournament",
     date: "29 Aug 2025",
@@ -44,36 +53,18 @@ const hardcodedEvents: Event[] = [
     blurb: "WE ARE BACK! Our annual badminton tournament is happening soon!",
     imageUrl: "/badminton.png",
     link: "/events/badminton-2025-08-29",
-  },
-  {
-    id: "basketball-weekly-2025-09-03",
-    title: "Weekly Basketball Tournament",
-    date: "3 September 2025",
-    location: "MSAC Stadium",
-    blurb: "Our weekly basketball tournament is happening as usual!",
-    imageUrl: "/basketball.webp",
-    link: "/events/weekly-basketball-2025-09-03",
-  },
-  {
-    id: "icecream-social-2025-11-30",
-    title: "ICE-CREAM Social event",
-    date: "30 November 2025",
-    location: "Melbourne City",
-    blurb:
-      "Join us for an ice-cream Social Event where you can enjoy good food and make friends!",
-    imageUrl: "/icecream.png",
-    link: "/events/icecream-social-2025-11-30",
-  },
-];
-export const events = hardcodedEvents;
+  }
+ */
+
 
 async function getUpcoming(): Promise<Event[]> {
   const res = await axios.get<RawEvent[]>(
     `${BASE_URL}events/upcoming`,
     { headers: { "Cache-Control": "no-cache" } }
   );
+  console.log(res.data);
   const dbEvents = (res.data ?? []).map(mapRow);
-  return [...hardcodedEvents, ...dbEvents];
+  return dbEvents;
 }
 
 export default async function Page() {

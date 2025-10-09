@@ -57,11 +57,11 @@ export default function OrganiserPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { id, value } = e.target;
+    // console.log(id, value);
     setFormData(prev => ({
       ...prev,
       [id]:
-        id === "keywords" ? [value] :
-        value
+        id === "keywords" ? [value] : value
     }));
   };
 
@@ -107,7 +107,7 @@ export default function OrganiserPage() {
           endTime: formData.endTime.substring(0, 5),
         }
       ).then((response) => {
-        console.log(response);
+        // console.log(response);
         getOrganiserEvents(formData.organiserID);
         setFormPopUp(false);
       }).catch((err) => {
@@ -135,10 +135,10 @@ export default function OrganiserPage() {
 
   function handleEditEvent() {
 
-    console.log(formData);
+    // console.log(formData);
 
     axios.put(BASE_URL + "event/edit/" + editID, {...formData, keywords:[formData.keywords]}).then((response)=>{
-      console.log(response);
+      // console.log(response);
       getOrganiserEvents(formData.organiserID);
       setFormPopUp(false);
     }).catch((err) => {
@@ -150,7 +150,7 @@ export default function OrganiserPage() {
   function getOrganiserEvents(organiserID:number) {
     axios.get(BASE_URL + "events?organiserID=" + organiserID)
     .then((response)=>{
-        console.log(response.data);
+        // console.log(response.data);
         const dbEvents:Event[] = response.data.map((raw_event:any):Event=>(
           {
             id:raw_event.Event_ID,
@@ -407,7 +407,7 @@ export default function OrganiserPage() {
 
               {/* buttons container */}
               <div className="flex flex-col w-full h-fit gap-1 items-center">
-                <button onClick ={()=>{setEditOn(true); setEditID(e.id); console.log(e); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
+                <button onClick ={()=>{setEditOn(true); setEditID(e.id); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
                 <button
                   onClick={() => {setDeletePopUp(true); setDeleteID(e.id)}}
                   className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>

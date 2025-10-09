@@ -108,6 +108,7 @@ export default function OrganiserPage() {
     }
   }
 
+  
   function handleDeleteEvent() {
 
     if (deleteID) {

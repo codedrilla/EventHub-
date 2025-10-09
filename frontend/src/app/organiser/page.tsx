@@ -11,11 +11,19 @@ export default function OrganiserPage() {
   // Holds the organiser events
   const [organiserEvents, setOrganiserEvents] = useState<Event[]>();
   const router = useRouter();
-  const [openPopUp, setOpenPopUp] = useState(false);
-  const [deletePopUp, setDeletePopUp] = useState(false);
+  const [formPopUp, setFormPopUp] = useState(false);
 
-  //Event to be deleted 
+  // organiser ID
+  const [organiserID, setOrganiserID] = useState<number>(-1);
+
+  // Editing and deleting Popups
+  const [deletePopUp, setDeletePopUp] = useState(false);
+  const [editPopUp, setEditPopUp] = useState(false);
+
+  //ID for deleting and editing
   const [deleteID, setDeleteID] = useState<number>();
+  const [editID, setEditID] = useState<number>();
+  const [editOn, setEditOn] = useState(false); 
 
   // Input Validation Usestates
   const [titleValid, setTitleValid] = useState(true);
@@ -53,7 +61,6 @@ export default function OrganiserPage() {
       ...prev,
       [id]:
         id === "keywords" ? [value] :
-        id === "capacity" ? Number(value) :
         value
     }));
   };
@@ -89,6 +96,7 @@ export default function OrganiserPage() {
     setDateValid(dateOk);
     setCapValid(capOk);
 
+
     // proceed only if all valid
     if (titleOk && descOk && locOk && timeOk && dateOk && capOk && formData.organiserID !== -1) {
       axios.post(
@@ -101,7 +109,7 @@ export default function OrganiserPage() {
       ).then((response) => {
         console.log(response);
         getOrganiserEvents(formData.organiserID);
-        setOpenPopUp(false);
+        setFormPopUp(false);
       }).catch((err) => {
         console.error(err);
       });
@@ -114,10 +122,28 @@ export default function OrganiserPage() {
     if (deleteID) {
       axios.delete(BASE_URL + "event/delete/"+deleteID).then((response)=>{
         // console.log(response);
-        getOrganiserEvents(formData.organiserID);
+        // getOrganiserEvents(formData.organiserID);
+        // optimised solution
+        setOrganiserEvents(prev=>prev ? prev.filter(event=>event.id !== deleteID) : []);
         setDeletePopUp(false);
-      })
+      }).catch((err) => {
+        console.error(err);
+      });
     }
+
+  }
+
+  function handleEditEvent() {
+
+    console.log(formData);
+
+    axios.put(BASE_URL + "event/edit/" + editID, {...formData, keywords:[formData.keywords]}).then((response)=>{
+      console.log(response);
+      getOrganiserEvents(formData.organiserID);
+      setFormPopUp(false);
+    }).catch((err) => {
+        console.error(err);
+    });
 
   }
 
@@ -125,37 +151,39 @@ export default function OrganiserPage() {
     axios.get(BASE_URL + "events?organiserID=" + organiserID)
     .then((response)=>{
         console.log(response.data);
-        const x:Event[] = response.data.map((raw_event:any):Event=>({
-          id:raw_event.Event_ID,
-          name:raw_event.Event_Name,
-          startDate:new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[0],
-          startTime: new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[1].substring(0, 5),
-          desc:raw_event.Event_Description,
-          organiserID:raw_event.Event_OrganiserID,
-          endDate:new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[0],
-          endTime: new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[1].substring(0, 5),
-          category:raw_event.Event_Category,
-          keywords:raw_event.Event_Keywords,
-          location:raw_event.Event_Location,
-          capacity:raw_event.Event_Capacity0 
-        }));
+        const dbEvents:Event[] = response.data.map((raw_event:any):Event=>(
+          {
+            id:raw_event.Event_ID,
+            name:raw_event.Event_Name,
+            startDate:new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[0],
+            startTime: new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[1].substring(0, 5),
+            desc:raw_event.Event_Description,
+            organiserID:raw_event.Event_OrganiserID,
+            endDate:new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[0],
+            endTime: new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[1].substring(0, 5),
+            category:raw_event.Event_Category,
+            keywords:raw_event.Event_Keywords,
+            location:raw_event.Event_Location,
+            capacity:raw_event.Event_Capacity
+          }));
 
-        setOrganiserEvents(x);
+        setOrganiserEvents(dbEvents);
     })
   }
 
   // Lock body scroll while any modal is open
   useEffect(() => {
-    const anyOpen = openPopUp || deletePopUp;
+    const anyOpen = formPopUp || deletePopUp;
     document.body.style.overflow = anyOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
-  }, [openPopUp, deletePopUp]);
+  }, [formPopUp, deletePopUp]);
 
 
   useEffect(()=>{
     const organiserStr = sessionStorage.getItem('userData');
     if (organiserStr != null) {
         const organiser = JSON.parse(organiserStr);
+        setOrganiserID(organiser.id)
         setFormData(prev=>({...prev, organiserID: organiser.id}));    
         getOrganiserEvents(organiser.id);
     }else{
@@ -171,14 +199,31 @@ export default function OrganiserPage() {
       {/* Create a new event Button */}
       <div className='absolute w-full justify-start pl-10 top-20'>
         <button
-          onClick={() => { setOpenPopUp(true) }}
+          onClick={() => { 
+            setFormPopUp(true);
+            setFormData({
+              id: 0,
+              name: '',
+              desc: '',
+              startDate: nowISO.split("T")[0],
+              endDate: nowISO.split("T")[0],
+              startTime: nowISO.split("T")[1].substring(0, 8),
+              endTime: nowISO.split("T")[1].substring(0, 8),
+              location: "",
+              capacity: 10,
+              category: "Technology",
+              keywords: ["Conference"],
+              organiserID: organiserID
+            });
+            setEditOn(false);
+          }}
           className="flex justify-center bg-[#4C7C7E] rounded-lg text-white cursor-pointer py-3 text-xl w-1/7">
           Create New Event
         </button>
       </div>
 
       {/* Create Event Modal */} 
-      {openPopUp === true && (
+      {formPopUp === true && (
         <div
           role="dialog"
           aria-modal="true"
@@ -186,7 +231,7 @@ export default function OrganiserPage() {
           <div className='relative flex flex-col w-[80vw] h-[80vh] bg-white rounded-md border-[#133336] border-2 p-2 shadow-xl'>
             {/* Button to close the form */}
             <button
-              onClick={() => { setOpenPopUp(false) }}
+              onClick={() => { setFormPopUp(false) }}
               className='absolute right-3 top-3 bg-black flex text-white rounded-full px-3 py-2 cursor-pointer w-fit'>
               Close
             </button>
@@ -200,7 +245,7 @@ export default function OrganiserPage() {
                     <label className='font-bold'>Title:</label>
                     {titleValid === false && <div className='text-red-800 text-sm font-bold'>Title Cannot Be Empty!</div>}
                   </div>
-                  <input id="name" onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md' />
+                  <input id="name" value={formData.name} onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md' />
                 </div>
 
                 <div className='flex flex-col w-fit gap-2'>
@@ -208,7 +253,7 @@ export default function OrganiserPage() {
                     <label className='font-bold'>Location:</label>
                     {locationValid === false && <div className='text-red-800 text-sm font-bold'>Location Cannot Be Empty!</div>}
                   </div>
-                  <input id="location" onChange={handleFormInput} className='border-2 w-fit px-2 rounded-md' />
+                  <input id="location" value={formData.location} onChange={handleFormInput} className='border-2 w-fit px-2 rounded-md' />
                 </div>
 
                 <div className='flex flex-col w-fit gap-2'>
@@ -233,7 +278,7 @@ export default function OrganiserPage() {
                   <label className='font-bold items-center'>Description:</label>
                   {descValid === false && <div className='text-red-800 text-md font-bold'>Description Cannot Be Empty!</div>}
                 </div>
-                <textarea maxLength={450} id="desc" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none' />
+                <textarea value={formData.desc} maxLength={450} id="desc" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none' />
               </div>
 
               <div className='flex w-full gap-3'>
@@ -340,7 +385,7 @@ export default function OrganiserPage() {
             </form>
 
             <button
-              onClick={handleCreateEvent}
+              onClick={editOn ? handleEditEvent : handleCreateEvent}
               className='bg-[#133336] flex justify-center hover:bg-[#0D2224] font-bold text-white rounded-full px-3 py-2 cursor-pointer w-full'>
               Confirm
             </button>
@@ -362,7 +407,7 @@ export default function OrganiserPage() {
 
               {/* buttons container */}
               <div className="flex flex-col w-full h-fit gap-1 items-center">
-                <button className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
+                <button onClick ={()=>{setEditOn(true); setEditID(e.id); console.log(e); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
                 <button
                   onClick={() => {setDeletePopUp(true); setDeleteID(e.id)}}
                   className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>

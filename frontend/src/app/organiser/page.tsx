@@ -108,13 +108,14 @@ export default function OrganiserPage() {
     }
   }
 
-  
+
   function handleDeleteEvent() {
 
     if (deleteID) {
-      axios.post(BASE_URL + "event/delete/"+deleteID).then((response)=>{
-        console.log(response);
+      axios.delete(BASE_URL + "event/delete/"+deleteID).then((response)=>{
+        // console.log(response);
         getOrganiserEvents(formData.organiserID);
+        setDeletePopUp(false);
       })
     }
 

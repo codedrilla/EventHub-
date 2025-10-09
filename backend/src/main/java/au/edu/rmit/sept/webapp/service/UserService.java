@@ -69,12 +69,12 @@ public class UserService { // Business logic layer
     }
 
 
-    public boolean deleteEvent(int id) {
-        return userRepository.deleteEvent(id);
+    public boolean deleteEvent(int ID) {
+        return userRepository.deleteEvent(ID);
     }
 
-    public boolean deleteUser(int id) {
-        return userRepository.deleteUser(id);
+    public boolean deleteUser(int ID) {
+        return userRepository.deleteUser(ID);
     }
 
     public boolean checkRSVP(int userID, int eventID) {
@@ -95,12 +95,12 @@ public class UserService { // Business logic layer
     }
 
 
-    public Map<String, Object> getEventById(int eventId) {
-        return userRepository.getEventById(eventId);
+    public Map<String, Object> getEventByID(int eventID) {
+        return userRepository.getEventByID(eventID);
     }
 
-    public Map<String, Object> getEmailById(int userId) {
-        return userRepository.getEmailById(userId);
+    public Map<String, Object> getEmailByID(int userID) {
+        return userRepository.getEmailByID(userID);
     }
 
     public Map<String, Object> getUserByID(int userID){
@@ -144,18 +144,26 @@ public class UserService { // Business logic layer
         return userRepository.login(email, password);
     }
 
-    public boolean updateEvent(int eventId, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, List<String> keywords, String location, int capacity) {
-        return userRepository.updateEvent(eventId, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
+    public boolean updateEvent(int eventID, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, List<String> keywords, String location, int capacity) {
+        return userRepository.updateEvent(eventID, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
     }
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
         return userRepository.getEventsByOrganiser(organiserID);
     }
 
-    public List<Map<String, Object>> getEventRecommendationList(int userId) {
-        return userRepository.getEventRecommendationList(userId);
+    public List<Map<String, Object>> getEventRecommendationList(int userID) {
+        return userRepository.getEventRecommendationList(userID);
     }
 
-    public void uploadEventImage(int eventId, MultipartFile file) throws IOException {
-        userRepository.uploadEventImage(eventId, file);
+    public boolean uploadEventImage(int eventID, MultipartFile file) throws IOException {
+        return userRepository.uploadEventImage(eventID, file);
+    }
+
+    public List<Integer> getEventImageIDs(int eventID) {
+        return userRepository.getEventImageIDs(eventID);
+    }
+
+    public byte[] getImageData(int imageID) {
+        return userRepository.getImageData(imageID);
     }
 }

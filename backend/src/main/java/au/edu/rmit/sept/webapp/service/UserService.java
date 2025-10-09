@@ -2,7 +2,11 @@ package au.edu.rmit.sept.webapp.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import au.edu.rmit.sept.webapp.repository.UserRepository;
+import jakarta.mail.Multipart;
+
 import java.util.List;
 import java.util.Map;
 import java.sql.*;
@@ -144,5 +148,9 @@ public class UserService { // Business logic layer
     }
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
         return userRepository.getEventsByOrganiser(organiserID);
+    }
+
+    public void uploadEventImage(int eventId, MultipartFile file) {
+        return userRepository.uploadEventImage(eventId, file);
     }
 }

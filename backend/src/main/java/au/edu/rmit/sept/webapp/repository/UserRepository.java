@@ -3,6 +3,8 @@ package au.edu.rmit.sept.webapp.repository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+
+import java.io.IOException;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Repository;
+import org.springframework.web.multipart.MultipartFile;
 
 @Repository
 public class UserRepository { // Data access layer
@@ -282,5 +285,9 @@ public class UserRepository { // Data access layer
         return jdbc.queryForList(sql, organiserID);
     }
 
-    
+    public void uploadEventImage(int eventId, MultipartFile file) throws IOException {
+        byte[] imageData = file.getBytes();
+        String sql = "INSERT INTO Images (Image_Event, Image_Binary) VALUES (?, ?)";
+        jdbc.update(sql, eventId, imageData);
+    }
 }

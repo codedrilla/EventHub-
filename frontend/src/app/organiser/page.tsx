@@ -183,9 +183,14 @@ export default function OrganiserPage() {
     const organiserStr = sessionStorage.getItem('userData');
     if (organiserStr != null) {
         const organiser = JSON.parse(organiserStr);
-        setOrganiserID(organiser.id)
-        setFormData(prev=>({...prev, organiserID: organiser.id}));    
-        getOrganiserEvents(organiser.id);
+        if (organiser.type === 1) {
+          setOrganiserID(organiser.id)
+          setFormData(prev=>({...prev, organiserID: organiser.id}));    
+          getOrganiserEvents(organiser.id);
+        } else {
+          console.log("Register as an Organiser");
+          router.push("/login")
+        }
     }else{
       console.log("Not Logged in");
       router.push("/login")

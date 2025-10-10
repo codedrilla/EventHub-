@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Image from 'next/image';
 import styles from '../styles/EventDetailPage.module.css';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
+import { BASE_URL } from '../page';
 
 export type EventDetailProps = {
   id: string;
@@ -24,20 +25,66 @@ export default function EventDetailPage({
   description,
   imageUrl,
   organiserID}: EventDetailProps) {
+
+  type User = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    type: number;
+  };
+
+  const params = useParams();
   const router = useRouter();
+
   const [hasRSVP, setHasRSVP] = useState(false);
-  const [isOwnEvent, setIsOwnEvent] = useState(false);
+  const [isOwnEvent, setIsOwnEvent] = useState<boolean| null>(null);
   
   // Atendee List states
   const [alPopUp, setALPopUp] = useState(false);
+  const [hasNoAttendees, setHasNoAttendees] = useState(false);
 
+  const [eventID, setEventID] = useState<number>();
+  const [attendeeIDList, setAttendeeIDList] = useState<number[]>([]);
+  const [attendees, setAttendees] = useState<User[]>([]);
 
+  // Diffreniating between organisers and users
   useEffect(()=>{
     const storedUser = sessionStorage.getItem('userData');
-    setIsOwnEvent(storedUser ? JSON.parse(storedUser).id === organiserID: false);
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setIsOwnEvent(user.id === organiserID);
+    } else {
+      setIsOwnEvent(false);
+    }
+  },[organiserID])
 
+  // Grab the event id from the url
+  useEffect(()=>{setEventID(Number(id));},[id])
+
+  // Grab all the attendee ids given event id
+  useEffect(()=>{
+    if (id) {
+      axios.get(BASE_URL + "rsvp/event/"+id).then((response)=>{
+        console.log(response.data)
+        setAttendeeIDList(response.data.RSVP_Attendee);
+      })
+    }
   },[])
 
+
+  // Send attendee ids to recieve user details on each attendee
+  function handleViewAL() {
+    if (attendeeIDList.length > 0) {
+      axios.get(BASE_URL + "user/list", {params:{ids: attendeeIDList}}).then((response)=>{
+      console.log(response)
+      setALPopUp(true)
+      setAttendees(response.data)
+    })
+    } else {
+      setHasNoAttendees(true);
+    }
+  }
 
   // --- RSVP logic ---
   const handleRSVP = () => {
@@ -83,10 +130,28 @@ export default function EventDetailPage({
   }, [id]);
   // --- end RSVP logic ---
 
+  if (isOwnEvent === null) {
+  return null; 
+  }
+
   return (
     <>
+
+     {alPopUp === true && <div className='absolute w-[40%] h-3/4 rounded-2xl ml-120 mt-10 bg-[#133336] flex flex-col items-center jutify-center z-10'>
+        <button onClick={()=>{setALPopUp(false)}} className='bg-black w-full text-lg px-1 py-1 font-bold text-white cursor-pointer'>Close</button>
+        {hasNoAttendees ? <div className='text-white font-bold text-center'> No Attendees At the Moment</div>:
+          <div>
+
+
+
+
+
+          </div>
+        }
+     </div>}
+
       {/* Hero section */}
-      <section className={styles.fullBleed+ "relative"}>
+      <section className={styles.fullBleed}>
         <div className={styles.hero}>
           {imageUrl ? (
             <Image
@@ -116,17 +181,9 @@ export default function EventDetailPage({
               <button onClick={handleRSVP} className={styles.rsvpBtn} disabled={hasRSVP}>
                 {hasRSVP? "Already Responded": "RSVP"}
               </button> :
-              <button onClick={()=>{setALPopUp(true)}} className={styles.rsvpBtn}>View Attendee list</button>
+              <button onClick={()=>{handleViewAL()}} className={styles.rsvpBtn}>View Attendee list</button>
             }
-
-            {alPopUp === true && <div className='absolute w-[20vw] h-[20vh] items-center justify-center flex flex-col'>
-              
-              
-              
-              
-              
-              
-            </div>}
+            
 
           </div>
         </div>

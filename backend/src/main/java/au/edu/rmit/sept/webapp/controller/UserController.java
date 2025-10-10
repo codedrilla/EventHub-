@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
 import au.edu.rmit.sept.webapp.service.UserService;
 import au.edu.rmit.sept.webapp.service.EmailService;
 import au.edu.rmit.sept.webapp.model.RSVPDTO;
@@ -90,7 +92,22 @@ public class UserController { //Web layer (handles HTTP requests)
                 .body(Map.of("error", "FAILED TO DELETE User"));
     }
 
+    @PostMapping("/event/gallery/upload")
+    public ResponseEntity<Map<String, Object>> uploadEventImage(
+            @RequestParam("Event_ID") int eventId,
+            @RequestParam("Event_Image") MultipartFile file) {
 
+        try {
+            userService.uploadEventImage(eventId, file);
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(Map.of("success", "Image uploaded successfully"));
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
 
     @PostMapping("/rsvp/create")
     public ResponseEntity<Map<String, Object>> addAttendee(@RequestBody RSVPDTO attendeeRequest) {

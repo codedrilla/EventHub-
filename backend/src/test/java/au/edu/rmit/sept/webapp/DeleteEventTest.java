@@ -25,7 +25,7 @@ public class DeleteEventTest {
     // Positive test case successfully delete an existing event
     @Test
     void shouldDeleteEventSuccessfully() throws Exception {
-        // Arrange — create a temporary event
+        // Arrange create a temporary event
         String name = "Deletable Event " + System.currentTimeMillis();
         jdbc.update(
                 "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, " +
@@ -35,7 +35,7 @@ public class DeleteEventTest {
         Integer eventId = jdbc.queryForObject(
                 "SELECT Event_ID FROM Events WHERE Event_Name = ?", Integer.class, name);
 
-        // Act & Assert — perform delete request
+        // Act & Assert perform delete request
         mockMvc.perform(delete("/api/event/delete/" + eventId)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -54,6 +54,19 @@ public class DeleteEventTest {
 
         mockMvc.perform(delete("/api/event/delete/" + nonExistentId)
                 .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotModified())
+                .andExpect(jsonPath("$.error").value("FAILED TO DELETE EVENT"));
+    }
+
+    @Test
+    void shouldHandleInvalidId() throws Exception {
+        // ID = 0 (not valid)
+        mockMvc.perform(delete("/api/event/delete/0"))
+                .andExpect(status().isNotModified())
+                .andExpect(jsonPath("$.error").value("FAILED TO DELETE EVENT"));
+
+        // ID = -1 (negative)
+        mockMvc.perform(delete("/api/event/delete/-1"))
                 .andExpect(status().isNotModified())
                 .andExpect(jsonPath("$.error").value("FAILED TO DELETE EVENT"));
     }

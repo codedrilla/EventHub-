@@ -87,6 +87,7 @@ export default function Page() {
       axios.post(BASE_URL + registerUrl, registrationDetails)
       .then((response)=>{
         console.log(response)
+        sessionStorage.setItem("userData", JSON.stringify(response.data));
         // If all good show success message
         setRSPU(true);
         setTimeout(() => {
@@ -110,12 +111,12 @@ export default function Page() {
         email: emailInput,
         password: passInput
       })
-      console.log('✅ Login success:', response.data)
+      console.log('Login success:', response.data)
       setIsLoginSuccess(true)
       sessionStorage.setItem('userData', JSON.stringify(response.data));
-      accountType ? router.push("/organiser") : router.push("/");
+      (response.data.type===1) ? router.push("/organiser") : router.push("/");
     } catch (error) {
-      console.error('❌ Login failed:', error)
+      console.error('Login failed:', error)
       setIsLoginSuccess(false)
     }
   }

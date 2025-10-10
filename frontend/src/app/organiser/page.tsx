@@ -1,29 +1,29 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 
-import { BASE_URL, events } from "../page";
-
-import EventCard from '../components/EventCard';
+import { BASE_URL } from "../page";
+import EventCard , { Event } from '../components/EventCard';
 import axios from 'axios';
+import {useRouter} from 'next/navigation';
 
 export default function OrganiserPage() {
-  // Event Object
-  type Event = {
-    name: string,
-    desc: string,
-    startDate: string,
-    endDate: string,
-    startTime: string,
-    endTime: string,
-    location: string,
-    capacity: number,
-    category: string,
-    keywords: Array<string>,
-    organiserID: string
-  }
 
-  const [openPopUp, setOpenPopUp] = useState(false);
+  // Holds the organiser events
+  const [organiserEvents, setOrganiserEvents] = useState<Event[]>();
+  const router = useRouter();
+  const [formPopUp, setFormPopUp] = useState(false);
+
+  // organiser ID
+  const [organiserID, setOrganiserID] = useState<number>(-1);
+
+  // Editing and deleting Popups
   const [deletePopUp, setDeletePopUp] = useState(false);
+  const [editPopUp, setEditPopUp] = useState(false);
+
+  //ID for deleting and editing
+  const [deleteID, setDeleteID] = useState<number>();
+  const [editID, setEditID] = useState<number>();
+  const [editOn, setEditOn] = useState(false); 
 
   // Input Validation Usestates
   const [titleValid, setTitleValid] = useState(true);
@@ -39,6 +39,7 @@ export default function OrganiserPage() {
 
   const nowISO = new Date().toISOString();
   const [formData, setFormData] = useState<Event>({
+    id: 0,
     name: '',
     desc: '',
     startDate: nowISO.split("T")[0],
@@ -49,19 +50,18 @@ export default function OrganiserPage() {
     capacity: 10,
     category: "Technology",
     keywords: ["Conference"],
-    organiserID: '1'
+    organiserID: -1
   });
 
   const handleFormInput = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { id, value } = e.target;
+    // console.log(id, value);
     setFormData(prev => ({
       ...prev,
       [id]:
-        id === "keywords" ? [value] :
-        id === "capacity" ? Number(value) :
-        value
+        id === "keywords" ? [value] : value
     }));
   };
 
@@ -96,58 +96,143 @@ export default function OrganiserPage() {
     setDateValid(dateOk);
     setCapValid(capOk);
 
+
     // proceed only if all valid
-    if (titleOk && descOk && locOk && timeOk && dateOk && capOk) {
+    if (titleOk && descOk && locOk && timeOk && dateOk && capOk && formData.organiserID !== -1) {
       axios.post(
-
         "http://localhost:8080/api/events/create",
-
         {
           ...formData,
           startTime: formData.startTime.substring(0, 5),
           endTime: formData.endTime.substring(0, 5),
         }
       ).then((response) => {
-        console.log(response);
-        // optionally close modal or reset form here
+        // console.log(response);
+        getOrganiserEvents(formData.organiserID);
+        setFormPopUp(false);
       }).catch((err) => {
         console.error(err);
       });
     }
   }
 
+
+  function handleDeleteEvent() {
+
+    if (deleteID) {
+      axios.delete(BASE_URL + "event/delete/"+deleteID).then((response)=>{
+        // console.log(response);
+        // getOrganiserEvents(formData.organiserID);
+        // optimised solution
+        setOrganiserEvents(prev=>prev ? prev.filter(event=>event.id !== deleteID) : []);
+        setDeletePopUp(false);
+      }).catch((err) => {
+        console.error(err);
+      });
+    }
+
+  }
+
+  function handleEditEvent() {
+
+    // console.log(formData);
+
+    axios.put(BASE_URL + "event/edit/" + editID, {...formData, keywords:[formData.keywords]}).then((response)=>{
+      // console.log(response);
+      getOrganiserEvents(formData.organiserID);
+      setFormPopUp(false);
+    }).catch((err) => {
+        console.error(err);
+    });
+
+  }
+
+  function getOrganiserEvents(organiserID:number) {
+    axios.get(BASE_URL + "events?organiserID=" + organiserID)
+    .then((response)=>{
+        // console.log(response.data);
+        const dbEvents:Event[] = response.data.map((raw_event:any):Event=>(
+          {
+            id:raw_event.Event_ID,
+            name:raw_event.Event_Name,
+            startDate:new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[0],
+            startTime: new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[1].substring(0, 5),
+            desc:raw_event.Event_Description,
+            organiserID:raw_event.Event_OrganiserID,
+            endDate:new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[0],
+            endTime: new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[1].substring(0, 5),
+            category:raw_event.Event_Category,
+            keywords:raw_event.Event_Keywords,
+            location:raw_event.Event_Location,
+            capacity:raw_event.Event_Capacity
+          }));
+
+        setOrganiserEvents(dbEvents);
+    })
+  }
+
   // Lock body scroll while any modal is open
   useEffect(() => {
-    const anyOpen = openPopUp || deletePopUp;
+    const anyOpen = formPopUp || deletePopUp;
     document.body.style.overflow = anyOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
-  }, [openPopUp, deletePopUp]);
+  }, [formPopUp, deletePopUp]);
+
+
+  useEffect(()=>{
+    const organiserStr = sessionStorage.getItem('userData');
+    if (organiserStr != null) {
+        const organiser = JSON.parse(organiserStr);
+        setOrganiserID(organiser.id)
+        setFormData(prev=>({...prev, organiserID: organiser.id}));    
+        getOrganiserEvents(organiser.id);
+    }else{
+      console.log("Not Logged in");
+      router.push("/login")
+    }
+
+  },[])
 
   return (
     <div className='relative h-full w-full bg-white flex flex-col items-center gap-10 justify-center'>
+      
       {/* Create a new event Button */}
       <div className='absolute w-full justify-start pl-10 top-20'>
         <button
-          onClick={() => { setOpenPopUp(true) }}
-          className="flex justify-center bg-[#4C7C7E] rounded-lg text-white cursor-pointer py-3 text-xl w-1/7"
-        >
+          onClick={() => { 
+            setFormPopUp(true);
+            setFormData({
+              id: 0,
+              name: '',
+              desc: '',
+              startDate: nowISO.split("T")[0],
+              endDate: nowISO.split("T")[0],
+              startTime: nowISO.split("T")[1].substring(0, 8),
+              endTime: nowISO.split("T")[1].substring(0, 8),
+              location: "",
+              capacity: 10,
+              category: "Technology",
+              keywords: ["Conference"],
+              organiserID: organiserID
+            });
+            setEditOn(false);
+          }}
+          className="flex justify-center bg-[#4C7C7E] rounded-lg text-white cursor-pointer py-3 text-xl w-1/7">
           Create New Event
         </button>
       </div>
 
-      {/* Create Event Modal */}
-      {openPopUp === true && (
+      {/* Create Event Modal */} 
+      {formPopUp === true && (
         <div
           role="dialog"
           aria-modal="true"
-          className='fixed inset-0 z-[9999] flex w-screen h-screen justify-center items-center bg-black/30 backdrop-blur-sm'
-        >
+          className='fixed inset-0 z-[9999] flex w-screen h-screen justify-center items-center bg-black/30 backdrop-blur-sm'>
           <div className='relative flex flex-col w-[80vw] h-[80vh] bg-white rounded-md border-[#133336] border-2 p-2 shadow-xl'>
             {/* Button to close the form */}
             <button
-              onClick={() => { setOpenPopUp(false) }}
-              className='absolute right-3 top-3 bg-black flex text-white rounded-full px-3 py-2 cursor-pointer w-fit'
-            >
+              onClick={() => { setFormPopUp(false) }}
+              className='absolute right-3 top-3 bg-black flex text-white rounded-full px-3 py-2 cursor-pointer w-fit'>
               Close
             </button>
 
@@ -160,7 +245,7 @@ export default function OrganiserPage() {
                     <label className='font-bold'>Title:</label>
                     {titleValid === false && <div className='text-red-800 text-sm font-bold'>Title Cannot Be Empty!</div>}
                   </div>
-                  <input id="name" onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md' />
+                  <input id="name" value={formData.name} onChange={handleFormInput} className='border-2 px-2 w-fit rounded-md' />
                 </div>
 
                 <div className='flex flex-col w-fit gap-2'>
@@ -168,7 +253,7 @@ export default function OrganiserPage() {
                     <label className='font-bold'>Location:</label>
                     {locationValid === false && <div className='text-red-800 text-sm font-bold'>Location Cannot Be Empty!</div>}
                   </div>
-                  <input id="location" onChange={handleFormInput} className='border-2 w-fit px-2 rounded-md' />
+                  <input id="location" value={formData.location} onChange={handleFormInput} className='border-2 w-fit px-2 rounded-md' />
                 </div>
 
                 <div className='flex flex-col w-fit gap-2'>
@@ -183,8 +268,7 @@ export default function OrganiserPage() {
                     onChange={handleFormInput}
                     type="number"
                     className='border-2 w-30 text-center rounded-md'
-                    value={formData.capacity}
-                  />
+                    value={formData.capacity}/>
                 </div>
               </div>
 
@@ -194,7 +278,7 @@ export default function OrganiserPage() {
                   <label className='font-bold items-center'>Description:</label>
                   {descValid === false && <div className='text-red-800 text-md font-bold'>Description Cannot Be Empty!</div>}
                 </div>
-                <textarea maxLength={450} id="desc" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none' />
+                <textarea value={formData.desc} maxLength={450} id="desc" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none' />
               </div>
 
               <div className='flex w-full gap-3'>
@@ -301,38 +385,38 @@ export default function OrganiserPage() {
             </form>
 
             <button
-              onClick={handleCreateEvent}
-              className='bg-[#133336] flex justify-center hover:bg-[#0D2224] font-bold text-white rounded-full px-3 py-2 cursor-pointer w-full'
-            >
+              onClick={editOn ? handleEditEvent : handleCreateEvent}
+              className='bg-[#133336] flex justify-center hover:bg-[#0D2224] font-bold text-white rounded-full px-3 py-2 cursor-pointer w-full'>
               Confirm
             </button>
           </div>
         </div>
       )}
 
-      <div className='font-bold text-4xl text-[#285F6B] w-full flex items-center justify-center'>Your Events</div>
+      <div className='font-bold text-4xl text-[#285F6B] w-full flex items-center pt-4 justify-center'>Your Events</div>
 
       {/* Organizers Events Display */}
-      <div className='w-[60%] h-[60%] flex gap-10'>
-        {events.map((e) => (
-          <div key={e.id} className='flex flex-col w-1/2 h-full items-center justify-center gap-2'>
-            {/* EventCard */}
-            <div className='flex flex-col w-full h-full'>
-              <EventCard e={e} />
-            </div>
+      <div className='flex flex-col w-1/2 h-full'>
+        <div className='w-full h-full flex flex-wrap p-2 items-center gap-10 overflow-y-auto'>
+          {organiserEvents !== undefined && organiserEvents.map((e:Event,i:number) => (
+            <div key={i} className='flex flex-col w-[45%] h-fit shrink-0 grow-0 items-center justify-center gap-2'>
+              {/* EventCard */}
+              <div className='flex flex-col w-full h-full'>
+                <EventCard e={e} />
+              </div>
 
-            {/* buttons container */}
-            <div className="flex flex-col w-full h-fit gap-1 items-center">
-              <button className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
-              <button
-                onClick={() => (setDeletePopUp(true))}
-                className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'
-              >
-                Delete
-              </button>
+              {/* buttons container */}
+              <div className="flex flex-col w-full h-fit gap-1 items-center">
+                <button onClick ={()=>{setEditOn(true); setEditID(e.id); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
+                <button
+                  onClick={() => {setDeletePopUp(true); setDeleteID(e.id)}}
+                  className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>
+                  Delete
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* Delete confirmation dialog */}
@@ -340,15 +424,14 @@ export default function OrganiserPage() {
         <div
           role="dialog"
           aria-modal="true"
-          className='fixed inset-0 z-[9999] flex h-screen w-screen justify-center items-center backdrop-blur-md bg-black/30'
-        >
+          className='fixed inset-0 z-[9999] flex h-screen w-screen justify-center items-center backdrop-blur-md bg-black/30'>
           <div className='bg-white rounded-md border-2 border-[#133336] flex flex-col gap-7 p-2 w-[25vw] h-[25vh] items-center justify-center shadow-xl'>
             <p className='text-lg font-bold text-[#133336] text-center'>
               Are You Sure You Want To Delete This Event?
             </p>
 
             <div className='flex gap-10 text-white'>
-              <button className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
+              <button onClick = {handleDeleteEvent}className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
               <button onClick={() => { setDeletePopUp(false) }} className='bg-[#133336] px-5 py-2 rounded-full cursor-pointer'>No</button>
             </div>
           </div>

@@ -13,6 +13,7 @@ export type EventDetailProps = {
   location: string;
   description: string;
   imageUrl: string; 
+  organiserID: number;
 };
 
 export default function EventDetailPage({
@@ -22,16 +23,23 @@ export default function EventDetailPage({
   location,
   description,
   imageUrl,
-}: EventDetailProps) {
+  organiserID}: EventDetailProps) {
   const router = useRouter();
   const [hasRSVP, setHasRSVP] = useState(false);
+  const [isOwnEvent, setIsOwnEvent] = useState(false);
+
+  useEffect(()=>{
+    const storedUser = sessionStorage.getItem('userData');
+    setIsOwnEvent(storedUser ? JSON.parse(storedUser).id === organiserID: false);
+
+  },[])
+
 
   // --- RSVP logic ---
   const handleRSVP = () => {
     // Get user data from sessionStorage
     const storedUser = sessionStorage.getItem('userData');
-    const userData = storedUser ? JSON.parse(storedUser) : null;
-
+    const userData = storedUser ? JSON.parse(storedUser) : null; 
     if (!userData) {
       console.log('No userData found in sessionStorage.');
       router.push('/login');
@@ -99,15 +107,14 @@ export default function EventDetailPage({
               <span>{location}</span>
             </div>
 
-            {!hasRSVP ? (
-              <button onClick={handleRSVP} className={styles.rsvpBtn}>
-                RSVP
-              </button>
-            ) : (
-              <button className={styles.rsvpBtn} disabled>
-                Already Responded
-              </button>
-            )}
+
+            {(!isOwnEvent) ?
+              <button onClick={handleRSVP} className={styles.rsvpBtn} disabled={hasRSVP}>
+                {hasRSVP? "Already Responded": "RSVP"}
+              </button> :
+              <button className={styles.rsvpBtn}>View Attendee list</button>
+            }
+
           </div>
         </div>
       </section>

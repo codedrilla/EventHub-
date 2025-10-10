@@ -8,6 +8,7 @@ type RawEvent = {
   Event_EndDateTime?: number | string | null;
   Event_Description?: string | null;
   Event_Location?: string | null;
+  Event_OrganiserID: number;
 };
 
 export default async function EventDetailRoute({
@@ -26,6 +27,7 @@ export default async function EventDetailRoute({
       description:
         "WE ARE BACK! Our annual badminton tournament is happening soon. Join us for a day of fun and competition!",
       imageUrl: "/badminton.png",
+      organiserID: -1
     },
     "weekly-basketball-2025-09-03": {
       id: "2",
@@ -34,6 +36,7 @@ export default async function EventDetailRoute({
       location: "MSAC Stadium",
       description: "Our weekly basketball tournament is happening as usual!",
       imageUrl: "/basketball.webp",
+      organiserID: -1
     },
     "icecream-social-2025-11-30": {
       id: "3",
@@ -43,6 +46,7 @@ export default async function EventDetailRoute({
       description:
         "Join us for an ice-cream Social Event where you can enjoy good food and make friends!",
       imageUrl: "/icecream.png",
+      organiserID: -1
     },
   };
 
@@ -92,6 +96,7 @@ export default async function EventDetailRoute({
       location: row.Event_Location ?? "Location TBA",
       description: row.Event_Description ?? "No description provided.",
       imageUrl: "",
+      organiserID: row.Event_OrganiserID
     };
 
     return <EventDetailPage {...props} />;

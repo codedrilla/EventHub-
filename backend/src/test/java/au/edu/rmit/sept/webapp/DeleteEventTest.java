@@ -22,7 +22,7 @@ public class DeleteEventTest {
     @Autowired
     private JdbcTemplate jdbc;
 
-    // Positive test: successfully delete an existing event
+    // Positive test case successfully delete an existing event
     @Test
     void shouldDeleteEventSuccessfully() throws Exception {
         // Arrange — create a temporary event
@@ -47,4 +47,14 @@ public class DeleteEventTest {
         assertThat(count).isEqualTo(0);
     }
 
+    // Negative test case no event
+    @Test
+    void shouldReturnErrorWhenEventDoesNotExist() throws Exception {
+        int nonExistentId = 999999;
+
+        mockMvc.perform(delete("/api/event/delete/" + nonExistentId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotModified())
+                .andExpect(jsonPath("$.error").value("FAILED TO DELETE EVENT"));
+    }
 }

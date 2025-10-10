@@ -117,6 +117,16 @@ public class UserService { // Business logic layer
         } catch (Exception e) {
             return -2;
         }
+
+        try {
+            String checkBanned = "SELECT * FROM Bans WHERE Ban_Email = ?";
+            if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
+                return -4;
+            }
+        } catch (Exception e) {
+            return -5;
+        }
+
         int userID = userRepository.registerUser(firstname, lastname, email, password);
         if (!(userID >= 0)) {
             return -3;
@@ -133,6 +143,16 @@ public class UserService { // Business logic layer
         } catch (Exception e) {
             return -2;
         }
+
+        try {
+            String checkBanned = "SELECT * FROM Bans WHERE Ban_Email = ?";
+            if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
+                return -4;
+            }
+        } catch (Exception e) {
+            return -5;
+        }
+
         int userID = userRepository.registerOrganiser(firstname, lastname, email, password);
         if (!(userID >= 0)) {
             return -3;
@@ -165,5 +185,10 @@ public class UserService { // Business logic layer
 
     public byte[] getImageData(int imageID) {
         return userRepository.getImageData(imageID);
+    }
+
+
+    public boolean banUser(int userID) {
+        return userRepository.banUser(userID);
     }
 }

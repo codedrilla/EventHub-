@@ -137,7 +137,7 @@ export default function OrganiserPage() {
 
     // console.log(formData);
 
-    axios.put(BASE_URL + "event/edit/" + editID, {...formData, keywords:[formData.keywords]}).then((response)=>{
+    axios.put(BASE_URL + "event/edit/" + editID, {...formData, keywords:formData.keywords}).then((response)=>{
       // console.log(response);
       getOrganiserEvents(formData.organiserID);
       setFormPopUp(false);

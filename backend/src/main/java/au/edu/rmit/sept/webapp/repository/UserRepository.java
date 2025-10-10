@@ -388,4 +388,15 @@ public class UserRepository { // Data access layer
             return null;
         }
     }
+
+    public boolean banUser(int userID) {
+        String sql = "INSERT INTO Bans (Ban_Email) VALUES (?)";
+        Map<String, Object> user = this.getUserByID(userID);
+        if (user == null || !user.containsKey("User_Email")) {
+            return false;
+        }
+        String email = (String) user.get("User_Email");
+        int rowsUpdated = jdbc.update(sql, email);
+        return rowsUpdated > 0;
+    }
 }

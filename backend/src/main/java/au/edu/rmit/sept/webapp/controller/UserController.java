@@ -264,6 +264,14 @@ public class UserController { //Web layer (handles HTTP requests)
                 return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "FAILED_TO_REGISTER_USER"));
+            case -4:
+                return ResponseEntity
+                    .status(HttpStatus.NOT_ACCEPTABLE)
+                    .body(Map.of("error", "THIS EMAIL HAS BEEN BANNED"));
+            case -5:
+                return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "DATABASE_ERROR_WHEN_CHECKING_BANNED_EMAIL"));
             default:
                 UserResponseDTO response = new UserResponseDTO(userID, registerRequest.getEmail(), registerRequest.getFirstname(), registerRequest.getLastname(), 0);
                 
@@ -357,6 +365,14 @@ public class UserController { //Web layer (handles HTTP requests)
                 return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR) 
                     .body(Map.of("error", "FAILED_TO_REGISTER_USER"));
+            case -4:
+                return ResponseEntity
+                    .status(HttpStatus.NOT_ACCEPTABLE)
+                    .body(Map.of("error", "THIS EMAIL HAS BEEN BANNED"));
+            case -5:
+                return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "DATABASE_ERROR_WHEN_CHECKING_BANNED_EMAIL"));
             default:
                 UserResponseDTO response = new UserResponseDTO(userID, registerRequest.getEmail(), registerRequest.getFirstname(), registerRequest.getLastname(), 1);
                 
@@ -421,4 +437,24 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
 
+    @DeleteMapping("/user/ban/{id}")
+    public ResponseEntity<?> banUser(@PathVariable("id") int userID) {
+        boolean banned = userService.banUser(userID);
+        if (banned) {
+            try {
+                this.deleteUser(userID);
+            } catch (Exception e) {
+                return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "User banned but failed to delete user data"));
+            }
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(Map.of("message", "User banned successfully"));
+        } else {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "User not found or failed to ban"));
+        }
+    }
 }

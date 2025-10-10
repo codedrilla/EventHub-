@@ -31,7 +31,7 @@ public class UserRepository { // Data access layer
 
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc,
             int organiserID, String category, List<String> keywords, String location, int capacity) {
-        String sql = "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_Description, Event_OrganiserID, Event_EndDateTime, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
+        String sql = "INSERT INTO Events (\"Event_Name\", \"Event_StartDateTime\", \"Event_Description\", \"Event_OrganiserID\", \"Event_EndDateTime\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\", \"Event_Capacity\") "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         // Combine into LocalDateTime and convert to Unix timestamp
@@ -63,7 +63,7 @@ public class UserRepository { // Data access layer
     }
 
     public boolean deleteEvent(int ID) {
-        String sql = "DELETE FROM Events WHERE Event_ID = ?";
+        String sql = "DELETE FROM Events WHERE \"Event_ID\" = ?";
         int rowsDeleted = jdbc.update(sql, ID);
         return rowsDeleted > 0;
     }
@@ -80,7 +80,7 @@ public class UserRepository { // Data access layer
 
 
     public boolean deleteUser(int ID) {
-        String sql = "DELETE FROM Users WHERE User_ID = ?";
+        String sql = "DELETE FROM Users WHERE \"User_ID\" = ?";
         int rowsDeleted = jdbc.update(sql, ID);
         return rowsDeleted > 0;
     }
@@ -91,7 +91,7 @@ public class UserRepository { // Data access layer
 
         jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO RSVPs (RSVP_Attendee, RSVP_Event) VALUES (?, ?)",
+                    "INSERT INTO RSVPs (\"RSVP_Attendee\", \"RSVP_Event\") VALUES (?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setInt(1, userID);
             ps.setInt(2, eventID);
@@ -102,14 +102,14 @@ public class UserRepository { // Data access layer
     }
 
     public List<Map<String, Object>> getUpcomingEvents() {
-        String sql = "SELECT * FROM Events WHERE Event_StartDateTime > ? AND Event_StartDateTime < ? ORDER BY Event_StartDateTime ASC";
+        String sql = "SELECT * FROM Events WHERE \"Event_StartDateTime\" > ? AND \"Event_StartDateTime\" < ? ORDER BY \"Event_StartDateTime\" ASC";
         long currentUnixTime = System.currentTimeMillis() / 1000;
         return jdbc.queryForList(sql, currentUnixTime, (currentUnixTime + (60L * 24 * 60 * 60)));
     }
 
 
     public boolean checkRSVP(int userID, int eventID) {
-        String query = "SELECT COUNT(*) FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
+        String query = "SELECT COUNT(*) FROM RSVPs WHERE \"RSVP_Attendee\" = ? AND \"RSVP_Event\" = ?";
         Integer count = jdbc.queryForObject(query, new Object[]{userID, eventID}, Integer.class);
         return count != null && count > 0;
     }
@@ -121,7 +121,7 @@ public class UserRepository { // Data access layer
 
 
     public Map<String, Object> getEventByID(int eventID) {
-        String sql = "SELECT * FROM Events WHERE Event_ID = ?";
+        String sql = "SELECT * FROM Events WHERE \"Event_ID\" = ?";
         try {
             return jdbc.queryForMap(sql, eventID); // returns a single row as Map
         } catch (Exception e) {
@@ -130,7 +130,7 @@ public class UserRepository { // Data access layer
     }
 
     public Map<String, Object> getEmailByID(int userID) {
-        String sql = "SELECT User_Email FROM Users WHERE User_ID = ?";
+        String sql = "SELECT \"User_Email\" FROM Users WHERE \"User_ID\" = ?";
         try {
             return jdbc.queryForMap(sql, userID); // returns one row as a Map
         } catch (Exception e) {
@@ -140,7 +140,7 @@ public class UserRepository { // Data access layer
 
 
     public Map<String, Object> getUserByID(int userID){
-        String sql = "SELECT * FROM Users WHERE User_ID = ?";
+        String sql = "SELECT * FROM Users WHERE \"User_ID\" = ?";
         try {
             return jdbc.queryForMap(sql, userID);
         } catch (Exception e) {
@@ -152,7 +152,7 @@ public class UserRepository { // Data access layer
 
     public Map<String, Object> getEventRSVPs(int eventID) {
         try {
-            String rsvpSql = "SELECT RSVP_Attendee FROM RSVPs WHERE RSVP_Event = ?";
+            String rsvpSql = "SELECT \"RSVP_Attendee\" FROM RSVPs WHERE \"RSVP_Event\" = ?";
             List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, eventID);
             List<Integer> attendees = new ArrayList<>();
             for (Map<String, Object> row : rows) {
@@ -176,7 +176,7 @@ public class UserRepository { // Data access layer
 
     public Map<String, Object> getUserRSVPs(int userID) {
         try {
-            String rsvpSql = "SELECT RSVP_Event FROM RSVPs WHERE RSVP_Attendee = ?";
+            String rsvpSql = "SELECT \"RSVP_Event\" FROM RSVPs WHERE \"RSVP_Attendee\" = ?";
             List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, userID);
             List<Integer> events = new ArrayList<>();
             for (Map<String, Object> row : rows) {
@@ -198,7 +198,7 @@ public class UserRepository { // Data access layer
     }
 
     public List<String> getEventKeywords(int eventID) {
-        String sql = "SELECT Event_Keywords FROM Events WHERE Event_ID = ?";
+        String sql = "SELECT \"Event_Keywords\" FROM Events WHERE \"Event_ID\" = ?";
         try {
             String keywords = jdbc.queryForObject(sql, String.class, eventID);
             if (keywords != null && !keywords.isEmpty()) {
@@ -258,10 +258,10 @@ public class UserRepository { // Data access layer
         String notInClause = rsvpEventIDs.stream()
                 .map(ID -> "?")
                 .collect(Collectors.joining(","));
-        sql.append(" AND Event_ID NOT IN (" + notInClause + ")");
+        sql.append(" AND \"Event_ID\" NOT IN (" + notInClause + ")");
 
         // Optionally, recommend only *upcoming* events
-        sql.append(" AND Event_StartDateTime > ? ORDER BY Event_StartDateTime ASC");
+        sql.append(" AND \"Event_StartDateTime\" > ? ORDER BY \"Event_StartDateTime\" ASC");
 
         List<Object> params = new ArrayList<>();
         for (String keyword : mostCommonKeywords) {
@@ -274,7 +274,7 @@ public class UserRepository { // Data access layer
     }
 
     public int registerUser(String firstname, String lastname, String email, String password) {
-        String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Users (\"User_FirstName\", \"User_Surname\", \"User_Password\", \"User_Email\", \"User_Type\") VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(connection -> {
@@ -291,7 +291,7 @@ public class UserRepository { // Data access layer
     }
 
     public int registerOrganiser(String firstname, String lastname, String email, String password) {
-        String sql = "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Users (\"User_FirstName\", \"User_Surname\", \"User_Password\", \"User_Email\", \"User_Type\") VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(connection -> {
@@ -309,7 +309,7 @@ public class UserRepository { // Data access layer
 
     public Map<String, Object> login(String email, String password) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_Email = ? AND User_Password = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_Email\" = ? AND \"User_Password\" = ?";
             Map<String, Object> user = jdbc.queryForMap(checkUser, email, password);
             return user;
         } catch (Exception e) {
@@ -321,15 +321,15 @@ public class UserRepository { // Data access layer
                                String endDate, String endTime, String desc,
                                String category, List<String> keywords, String location, int capacity) {
        String sql = "UPDATE Events SET "
-               + "Event_Name = ?, "
-               + "Event_StartDateTime = ?, "
-               + "Event_Description = ?, "
-               + "Event_EndDateTime = ?, "
-               + "Event_Category = ?, "
-               + "Event_Keywords = ?, "
-               + "Event_Location = ?, "
-               + "Event_Capacity = ? "
-               + "WHERE Event_ID = ?";
+               + "\"Event_Name\" = ?, "
+               + "\"Event_StartDateTime\" = ?, "
+               + "\"Event_Description\" = ?, "
+               + "\"Event_EndDateTime\" = ?, "
+               + "\"Event_Category\" = ?, "
+               + "\"Event_Keywords\" = ?, "
+               + "\"Event_Location\" = ?, "
+               + "\"Event_Capacity\" = ? "
+               + "WHERE \"Event_ID\" = ?";
 
         // Combine into LocalDateTime and convert to Unix timestamp
         String dateTimeStrStart = startDate + " " + startTime;
@@ -358,19 +358,19 @@ public class UserRepository { // Data access layer
     }
     
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
-        String sql = "SELECT * FROM Events WHERE Event_OrganiserID = ? ORDER BY Event_StartDateTime ASC";
+        String sql = "SELECT * FROM Events WHERE \"Event_OrganiserID\" = ? ORDER BY \"Event_StartDateTime\" ASC";
         return jdbc.queryForList(sql, organiserID);
     }
 
     public boolean uploadEventImage(int eventID, MultipartFile file) throws IOException {
         byte[] imageData = file.getBytes();
-        String sql = "INSERT INTO Images (Image_Event, Image_Binary) VALUES (?, ?)";
+        String sql = "INSERT INTO Images (\"Image_Event\", \"Image_Binary\") VALUES (?, ?)";
         int rowsUpdated = jdbc.update(sql, eventID, imageData);
         return rowsUpdated >= 0;
     }
 
     public List<Integer> getEventImageIDs(int eventID) {
-        String sql = "SELECT Image_ID FROM Images WHERE Image_Event = ?";
+        String sql = "SELECT \"Image_ID\" FROM Images WHERE \"Image_Event\" = ?";
         try {
             List<Integer> images = jdbc.query(sql, (rs, rowNum) -> rs.getInt("Image_ID"), eventID);
             return images;
@@ -380,7 +380,7 @@ public class UserRepository { // Data access layer
     }
 
     public byte[] getImageData(int imageID) {
-        String sql = "SELECT Image_Binary FROM Images WHERE Image_ID = ?";
+        String sql = "SELECT \"Image_Binary\" FROM Images WHERE \"Image_ID\" = ?";
         try {
             byte[] imageData = jdbc.queryForObject(sql, byte[].class, imageID);
             return imageData;

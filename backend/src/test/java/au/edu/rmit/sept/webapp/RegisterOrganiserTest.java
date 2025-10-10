@@ -38,7 +38,7 @@ public class RegisterOrganiserTest {
                                 .andExpect(jsonPath("$.type").value(1));
 
                 // Cleanup
-                jdbc.update("DELETE FROM Users WHERE User_Email = ?", email);
+                jdbc.update("DELETE FROM \"users\" WHERE \"User_Email\" = ?", email);
         }
 
         @Test
@@ -46,8 +46,8 @@ public class RegisterOrganiserTest {
                 // Arrange
                 String email = "existingorg" + System.currentTimeMillis() + "@example.com";
                 jdbc.update(
-                                "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) VALUES (?, ?, ?, ?, ?)",
-                                "Existing", "Org", "password123", email, "organiser");
+                                "INSERT INTO \"users\" (\"User_FirstName\", \"User_Surname\", \"User_Password\", \"User_Email\", \"User_Type\") VALUES (?, ?, ?, ?, ?)",
+                                "Existing", "Org", "password123", email, 1);
 
                 // Act & Assert
                 mockMvc.perform(post("/api/register/organiser")
@@ -58,7 +58,7 @@ public class RegisterOrganiserTest {
                                 .andExpect(jsonPath("$.error").value("EMAIL_ALREADY_EXISTS"));
 
                 // Cleanup
-                jdbc.update("DELETE FROM Users WHERE User_Email = ?", email);
+                jdbc.update("DELETE FROM \"users\" WHERE \"User_Email\" = ?", email);
         }
 
         // @Test

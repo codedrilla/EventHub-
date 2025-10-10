@@ -34,7 +34,7 @@ public class UserService { // Business logic layer
 
     public int addAttendee(int userID, int eventID) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_ID = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_ID\" = ?";
             if (jdbc.queryForList(checkUser, userID).isEmpty()){
                 return -2;
             }
@@ -42,7 +42,7 @@ public class UserService { // Business logic layer
             return -4;
         }
         try {
-            String checkUser = "SELECT * FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
+            String checkUser = "SELECT * FROM RSVPs WHERE \"RSVP_Attendee\" = ? AND \"RSVP_Event\" = ?";
             if (!(jdbc.queryForList(checkUser, userID, eventID).isEmpty())){
                 return -3;
             }
@@ -51,9 +51,7 @@ public class UserService { // Business logic layer
         }
         try {
             int rsvpID = userRepository.addAttendee(userID, eventID);
-
             if (!(rsvpID >= 0)){
-
                 return -1;
             }
             return rsvpID;
@@ -110,7 +108,7 @@ public class UserService { // Business logic layer
 
     public int registerUser(String firstname, String lastname, String email, String password) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_Email = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_Email\" = ?";
             if (!(jdbc.queryForList(checkUser, email).isEmpty())){
                 return -1;
             }
@@ -126,7 +124,7 @@ public class UserService { // Business logic layer
 
     public int registerOrganiser(String firstname, String lastname, String email, String password) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_Email = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_Email\" = ?";
             if (!(jdbc.queryForList(checkUser, email).isEmpty())){
                 return -1;
             }

@@ -196,7 +196,6 @@ public class UserController { //Web layer (handles HTTP requests)
     @GetMapping("/events/upcoming")
     public ResponseEntity<List<Map<String, Object>>> getUpcomingEvents() {
         List<Map<String, Object>> events = userService.getUpcomingEvents();
-        System.out.println(events);
         return ResponseEntity.ok(events);
     }
 

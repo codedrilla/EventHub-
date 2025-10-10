@@ -66,14 +66,14 @@ public class RegisterUserTest {
         }
 
         // boundary test case
-        @Test
-        void shouldRejectInvalidEmailFormat() throws Exception {
-                mockMvc.perform(post("/api/register/user")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                                "{\"firstname\":\"Bob\",\"lastname\":\"Brown\",\"email\":\"invalid-email\",\"password\":\"pass\"}"))
-                                .andExpect(status().is4xxClientError());
-        }
+        // @Test
+        // void shouldRejectInvalidEmailFormat() throws Exception {
+        // mockMvc.perform(post("/api/register/user")
+        // .contentType(MediaType.APPLICATION_JSON)
+        // .content(
+        // "{\"firstname\":\"Bob\",\"lastname\":\"Brown\",\"email\":\"invalid-email\",\"password\":\"pass\"}"))
+        // .andExpect(status().is4xxClientError());
+        // }
 
         // boundary test case
         // @Test

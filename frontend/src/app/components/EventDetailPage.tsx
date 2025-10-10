@@ -56,7 +56,8 @@ export default function EventDetailPage({
       userID: userData.id,
       eventID: id,
     };
-   
+    // At this point we know all checks have been clear so for immediate UI update set has rsvp to be true
+    setHasRSVP(true)
     axios
       .post('http://localhost:8080/api/rsvp/create', requestBody)
       .then(() =>{setHasRSVP(true)})
@@ -67,13 +68,12 @@ export default function EventDetailPage({
     const storedUser = sessionStorage.getItem('userData');
     const userData = storedUser ? JSON.parse(storedUser) : null;
 
-    if (!userData) {
+    if (userData === null) {
       console.log('No userData found in sessionStorage.');
       return;
     }
 
     const requestBody = { userID: userData.id, eventID: id };
-
     axios
       .post('http://localhost:8080/api/rsvp/check', requestBody)
       .then((response) => setHasRSVP(response.data))

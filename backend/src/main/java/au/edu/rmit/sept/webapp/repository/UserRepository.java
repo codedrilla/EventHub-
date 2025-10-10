@@ -62,9 +62,9 @@ public class UserRepository { // Data access layer
         return keyHolder.getKey().intValue();
     }
 
-    public boolean deleteEvent(int id) {
+    public boolean deleteEvent(int ID) {
         String sql = "DELETE FROM Events WHERE Event_ID = ?";
-        int rowsDeleted = jdbc.update(sql, id);
+        int rowsDeleted = jdbc.update(sql, ID);
         return rowsDeleted > 0;
     }
 
@@ -79,9 +79,9 @@ public class UserRepository { // Data access layer
     }
 
 
-    public boolean deleteUser(int id) {
+    public boolean deleteUser(int ID) {
         String sql = "DELETE FROM Users WHERE User_ID = ?";
-        int rowsDeleted = jdbc.update(sql, id);
+        int rowsDeleted = jdbc.update(sql, ID);
         return rowsDeleted > 0;
     }
 
@@ -120,19 +120,19 @@ public class UserRepository { // Data access layer
 
 
 
-    public Map<String, Object> getEventById(int eventId) {
+    public Map<String, Object> getEventByID(int eventID) {
         String sql = "SELECT * FROM Events WHERE Event_ID = ?";
         try {
-            return jdbc.queryForMap(sql, eventId); // returns a single row as Map
+            return jdbc.queryForMap(sql, eventID); // returns a single row as Map
         } catch (Exception e) {
             return null; // no event found
         }
     }
 
-    public Map<String, Object> getEmailById(int userId) {
+    public Map<String, Object> getEmailByID(int userID) {
         String sql = "SELECT User_Email FROM Users WHERE User_ID = ?";
         try {
-            return jdbc.queryForMap(sql, userId); // returns one row as a Map
+            return jdbc.queryForMap(sql, userID); // returns one row as a Map
         } catch (Exception e) {
             return null; // no user found or query failed
         }
@@ -150,10 +150,10 @@ public class UserRepository { // Data access layer
 
 
 
-    public Map<String, Object> getEventRSVPs(int eventId) {
+    public Map<String, Object> getEventRSVPs(int eventID) {
         try {
             String rsvpSql = "SELECT RSVP_Attendee FROM RSVPs WHERE RSVP_Event = ?";
-            List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, eventId);
+            List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, eventID);
             List<Integer> attendees = new ArrayList<>();
             for (Map<String, Object> row : rows) {
                 Object val = row.get("RSVP_Attendee");
@@ -165,7 +165,7 @@ public class UserRepository { // Data access layer
             }
 
             Map<String, Object> result = new HashMap<>();
-            result.put("Event_ID", eventId);
+            result.put("Event_ID", eventID);
             result.put("RSVP_Attendee", attendees);
             return result;
         } catch (Exception e) {
@@ -174,10 +174,10 @@ public class UserRepository { // Data access layer
     }
 
 
-    public Map<String, Object> getUserRSVPs(int userId) {
+    public Map<String, Object> getUserRSVPs(int userID) {
         try {
             String rsvpSql = "SELECT RSVP_Event FROM RSVPs WHERE RSVP_Attendee = ?";
-            List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, userId);
+            List<Map<String, Object>> rows = jdbc.queryForList(rsvpSql, userID);
             List<Integer> events = new ArrayList<>();
             for (Map<String, Object> row : rows) {
                 Object val = row.get("RSVP_Event");
@@ -189,7 +189,7 @@ public class UserRepository { // Data access layer
             }
 
             Map<String, Object> result = new HashMap<>();
-            result.put("User_ID", userId);
+            result.put("User_ID", userID);
             result.put("RSVP_Event", events);
             return result;
         } catch (Exception e) {
@@ -197,10 +197,10 @@ public class UserRepository { // Data access layer
         }
     }
 
-    public List<String> getEventKeywords(int eventId) {
-        String sql = "SELECT Event_Keywords FROM Events WHERE Event_id = ?";
+    public List<String> getEventKeywords(int eventID) {
+        String sql = "SELECT Event_Keywords FROM Events WHERE Event_ID = ?";
         try {
-            String keywords = jdbc.queryForObject(sql, String.class, eventId);
+            String keywords = jdbc.queryForObject(sql, String.class, eventID);
             if (keywords != null && !keywords.isEmpty()) {
                 // Split by commas and trim whitespace around each keyword
                 return Arrays.stream(keywords.split(","))
@@ -216,18 +216,18 @@ public class UserRepository { // Data access layer
         }
     }
 
-    public List<Map<String, Object>> getEventRecommendationList(int userId) {
-        Map<String, Object> userRSVPs = this.getUserRSVPs(userId);
-        List<Integer> rsvpEventIds = (List<Integer>) userRSVPs.get("RSVP_Event");
+    public List<Map<String, Object>> getEventRecommendationList(int userID) {
+        Map<String, Object> userRSVPs = this.getUserRSVPs(userID);
+        List<Integer> rsvpEventIDs = (List<Integer>) userRSVPs.get("RSVP_Event");
 
         // No RSVPS
-        if (rsvpEventIds == null || rsvpEventIds.isEmpty()) {
+        if (rsvpEventIDs == null || rsvpEventIDs.isEmpty()) {
             return null;
         }
         
         Map<String, Integer> keywordCount = new HashMap<>();
-        for (int eventId : rsvpEventIds) {
-            List<String> keywords = this.getEventKeywords(eventId);
+        for (int eventID : rsvpEventIDs) {
+            List<String> keywords = this.getEventKeywords(eventID);
             for (String keyword : keywords) {
                 keywordCount.put(keyword, keywordCount.getOrDefault(keyword, 0) + 1);
             }
@@ -255,8 +255,8 @@ public class UserRepository { // Data access layer
         );
 
         // Exclude already RSVP’d events
-        String notInClause = rsvpEventIds.stream()
-                .map(id -> "?")
+        String notInClause = rsvpEventIDs.stream()
+                .map(ID -> "?")
                 .collect(Collectors.joining(","));
         sql.append(" AND Event_ID NOT IN (" + notInClause + ")");
 
@@ -267,7 +267,7 @@ public class UserRepository { // Data access layer
         for (String keyword : mostCommonKeywords) {
             params.add("%" + keyword + "%");
         }
-        params.addAll(rsvpEventIds);
+        params.addAll(rsvpEventIDs);
         params.add(System.currentTimeMillis() / 1000);
 
         return jdbc.queryForList(sql.toString(), params.toArray());
@@ -317,7 +317,7 @@ public class UserRepository { // Data access layer
         }
     }
 
-    public boolean updateEvent(int eventId, String name, String startDate, String startTime,
+    public boolean updateEvent(int eventID, String name, String startDate, String startTime,
                                String endDate, String endTime, String desc,
                                String category, List<String> keywords, String location, int capacity) {
        String sql = "UPDATE Events SET "
@@ -351,7 +351,7 @@ public class UserRepository { // Data access layer
             ps.setString(6, String.join(",", keywords));
             ps.setString(7, location);
             ps.setInt(8, capacity);
-            ps.setInt(9, eventId);
+            ps.setInt(9, eventID);
             return ps;
         });
         return rowsUpdated > 0;
@@ -362,9 +362,30 @@ public class UserRepository { // Data access layer
         return jdbc.queryForList(sql, organiserID);
     }
 
-    public void uploadEventImage(int eventId, MultipartFile file) throws IOException {
+    public boolean uploadEventImage(int eventID, MultipartFile file) throws IOException {
         byte[] imageData = file.getBytes();
         String sql = "INSERT INTO Images (Image_Event, Image_Binary) VALUES (?, ?)";
-        jdbc.update(sql, eventId, imageData);
+        int rowsUpdated = jdbc.update(sql, eventID, imageData);
+        return rowsUpdated >= 0;
+    }
+
+    public List<Integer> getEventImageIDs(int eventID) {
+        String sql = "SELECT Image_ID FROM Images WHERE Image_Event = ?";
+        try {
+            List<Integer> images = jdbc.query(sql, (rs, rowNum) -> rs.getInt("Image_ID"), eventID);
+            return images;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public byte[] getImageData(int imageID) {
+        String sql = "SELECT Image_Binary FROM Images WHERE Image_ID = ?";
+        try {
+            byte[] imageData = jdbc.queryForObject(sql, byte[].class, imageID);
+            return imageData;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

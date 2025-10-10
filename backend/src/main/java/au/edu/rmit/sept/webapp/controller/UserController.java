@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,8 +70,8 @@ public class UserController { //Web layer (handles HTTP requests)
 
 
     @DeleteMapping("/event/delete/{id}")
-    public ResponseEntity<Map<String, Object>> deleteEvent(@PathVariable("id") int id) {
-        if (userService.deleteEvent(id)) {
+    public ResponseEntity<Map<String, Object>> deleteEvent(@PathVariable("id") int ID) {
+        if (userService.deleteEvent(ID)) {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(Map.of("success", "SUCCESSFULLY DELETED EVENT"));
@@ -81,8 +82,8 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @DeleteMapping("/user/delete/{id}")
-    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable("id") int id) {
-        if (userService.deleteUser(id)) {
+    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable("id") int ID) {
+        if (userService.deleteUser(ID)) {
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(Map.of("success", "SUCCESSFULLY DELETED User"));
@@ -94,11 +95,11 @@ public class UserController { //Web layer (handles HTTP requests)
 
     @PostMapping("/event/gallery/upload")
     public ResponseEntity<Map<String, Object>> uploadEventImage(
-            @RequestParam("Event_ID") int eventId,
+            @RequestParam("Event_ID") int eventID,
             @RequestParam("Event_Image") MultipartFile file) {
 
         try {
-            userService.uploadEventImage(eventId, file);
+            userService.uploadEventImage(eventID, file);
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(Map.of("success", "Image uploaded successfully"));
@@ -106,6 +107,44 @@ public class UserController { //Web layer (handles HTTP requests)
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/event/gallery/images/{id}")
+    public ResponseEntity<?> getEventImageIDs(@PathVariable("id") int eventID) {
+        List<Integer> imageList = userService.getEventImageIDs(eventID);
+        if (imageList == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "FAILED TO RETRIEVE EVENT IMAGES"));
+        }
+        if (imageList.size() < 1) {
+            return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(Map.of("error", "NO IMAGES FOR THE PROVIDED EVENT"));
+        }
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(imageList);   
+    }
+
+    @GetMapping("/images/{id}")
+    public ResponseEntity<?> getImageData(@PathVariable("id") int imageID) {
+        try {
+            byte[] data = userService.getImageData(imageID);
+            if (data == null || data.length == 0) {
+                return ResponseEntity
+                        .status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("error", "NO IMAGE FOUND WITH THE GIVEN ID"));
+            }
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .contentType(MediaType.IMAGE_JPEG)
+                    .body(data);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "AN ERROR OCCURED WHEN ACCESSING DATABASE"));
         }
     }
 
@@ -137,7 +176,7 @@ public class UserController { //Web layer (handles HTTP requests)
                 Map<String, Object> response = new HashMap<>();
                 response.put("id", rsvpID);
 
-                Map<String, Object> emailMap = userService.getEmailById(attendeeRequest.getUserID());
+                Map<String, Object> emailMap = userService.getEmailByID(attendeeRequest.getUserID());
                 String userEmail = null;
                 
                 if (emailMap != null) {
@@ -168,8 +207,8 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
     @GetMapping("/event")
-    public ResponseEntity<?> getEventById(@RequestParam("id") int eventId) {
-        Map<String, Object> event = userService.getEventById(eventId);
+    public ResponseEntity<?> getEventByID(@RequestParam("id") int eventID) {
+        Map<String, Object> event = userService.getEventByID(eventID);
 
         if (event != null && !event.isEmpty()) {
             return ResponseEntity
@@ -333,9 +372,9 @@ public class UserController { //Web layer (handles HTTP requests)
 
 
     @PutMapping("/event/edit/{id}")
-    public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventId, @RequestBody EventDTO eventRequest) {
+    public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventID, @RequestBody EventDTO eventRequest) {
         boolean updated = userService.updateEvent(
-            eventId,
+            eventID,
             eventRequest.getName(),
             eventRequest.getStartDate(),
             eventRequest.getStartTime(),
@@ -351,7 +390,7 @@ public class UserController { //Web layer (handles HTTP requests)
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(Map.of(
-                        "id", eventId,
+                        "id", eventID,
                         "message", "Event updated successfully"
                     ));
         } else {
@@ -371,13 +410,15 @@ public class UserController { //Web layer (handles HTTP requests)
     
     @GetMapping("/event/recommendations")
     public ResponseEntity<List<Map<String, Object>>> getEventRecommendations(
-        @RequestParam("id") int userId) {
+        @RequestParam("id") int userID) {
         
-        List<Map<String, Object>> events = userService.getEventRecommendationList(userId);
+        List<Map<String, Object>> events = userService.getEventRecommendationList(userID);
         if (events == null || events.isEmpty()) {
             System.err.println("No recommedations");
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(events);
     }
+
+
 }

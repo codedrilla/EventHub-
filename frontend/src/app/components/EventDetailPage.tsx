@@ -40,7 +40,7 @@ export default function EventDetailPage({
     // Get user data from sessionStorage
     const storedUser = sessionStorage.getItem('userData');
     const userData = storedUser ? JSON.parse(storedUser) : null; 
-    if (!userData) {
+    if (userData === null) {
       console.log('No userData found in sessionStorage.');
       router.push('/login');
       return; // stop if user isn’t logged in
@@ -50,10 +50,10 @@ export default function EventDetailPage({
       userID: userData.id,
       eventID: id,
     };
-
+   
     axios
       .post('http://localhost:8080/api/rsvp/create', requestBody)
-      .then(() => setHasRSVP(true))
+      .then(() =>{setHasRSVP(true)})
       .catch((error) => console.log(error?.response));
   };
 

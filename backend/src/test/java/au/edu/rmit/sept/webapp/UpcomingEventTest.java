@@ -1,17 +1,12 @@
 package au.edu.rmit.sept.webapp;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,9 +17,6 @@ import org.springframework.test.annotation.Rollback;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import au.edu.rmit.sept.webapp.service.UserService;
 
@@ -51,7 +43,7 @@ public class UpcomingEventTest {
 
     @Test
     void shouldReturnOnlyUpcomingEventsWithin60Days() {
-        // Arrange → insert events: one in 30 days, one in 90 days, one yesterday
+        // insert events: one in 30 days, one in 90 days, one yesterday
         LocalDateTime now = LocalDateTime.now();
         long startIn30Days = toUnix(now.plusDays(30));
         long endIn30Days = toUnix(now.plusDays(30).plusHours(2));
@@ -72,10 +64,10 @@ public class UpcomingEventTest {
                 "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location) VALUES (?,?,?,?,?,?,?,?)",
                 "Past Event", startYesterday, endYesterday, "desc", 1, "category", "test", "Brisbane");
 
-        // Act → call service
+        // call service
         List<Map<String, Object>> results = userService.getUpcomingEvents();
 
-        // Assert → only the 30-day event is returned
+        // only the 30-day event is returned
         assertThat(results)
                 .extracting(e -> e.get("Event_Name"))
                 .contains("Valid Event")
@@ -90,9 +82,9 @@ public class UpcomingEventTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        // 🔍 Print the raw JSON response
-        String jsonResponse = result.getResponse().getContentAsString();
-        System.out.println("JSON Response:\n" + jsonResponse);
+        // Print the raw JSON response debugging purpose
+        // String jsonResponse = result.getResponse().getContentAsString();
+        // System.out.println("JSON Response:\n" + jsonResponse);
 
         mockMvc.perform(get("/api/events/upcoming"))
                 // check HTTP status
@@ -112,7 +104,7 @@ public class UpcomingEventTest {
                 .andExpect(jsonPath("$[0].Event_OrganiserID").exists())
                 .andExpect(jsonPath("$[0].Event_Category").exists())
                 .andExpect(jsonPath("$[0].Event_Keywords").exists())
-                .andExpect(jsonPath("$[0].Event_Location").exists()); 
+                .andExpect(jsonPath("$[0].Event_Location").exists());
 
     }
 
@@ -134,7 +126,7 @@ public class UpcomingEventTest {
 
     @Test
     void shouldReturnEmptyListWhenNoUpcomingEvents_serviceLevel() {
-        // Arrange → clear all events first
+        // clear all events first
         jdbc.update("DELETE FROM Events");
 
         // Act
@@ -146,7 +138,7 @@ public class UpcomingEventTest {
 
     @Test
     void shouldReturnEmptyArrayWhenNoUpcomingEvents_apiLevel() throws Exception {
-        // Arrange → clear all events first
+        // clear all events first
         jdbc.update("DELETE FROM Events");
 
         // Act & Assert
@@ -171,7 +163,7 @@ public class UpcomingEventTest {
         // Act
         List<Map<String, Object>> results = userService.getUpcomingEvents();
 
-        // Assert → should include "Boundary Now Event"
+        // should include "Boundary Now Event"
         assertThat(results)
                 .extracting(e -> e.get("Event_Name"))
                 .doesNotContain("Boundary Now Event");

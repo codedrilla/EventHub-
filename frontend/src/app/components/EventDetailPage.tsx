@@ -5,6 +5,8 @@ import axios from 'axios';
 import Image from 'next/image';
 import styles from '../styles/EventDetailPage.module.css';
 import { useRouter, useParams } from 'next/navigation';
+import { BASE_URL } from '../page';
+import { useRouter, useParams } from 'next/navigation';
 import FeedbackForm from './FeedbackForm';
 
 import { BASE_URL } from '../page';
@@ -37,7 +39,18 @@ export default function EventDetailPage({
   };
 
   const params = useParams();
+
+  type User = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    type: number;
+  };
+
+  const params = useParams();
   const router = useRouter();
+
 
   const [hasRSVP, setHasRSVP] = useState(false);
   const [isOwnEvent, setIsOwnEvent] = useState<boolean| null>(null);

@@ -29,6 +29,10 @@ export default function EventDetailPage({
   const router = useRouter();
   const [hasRSVP, setHasRSVP] = useState(false);
   const [isOwnEvent, setIsOwnEvent] = useState(false);
+  
+  // Atendee List states
+  const [alPopUp, setALPopUp] = useState(false);
+
 
   useEffect(()=>{
     const storedUser = sessionStorage.getItem('userData');
@@ -84,7 +88,7 @@ export default function EventDetailPage({
   return (
     <>
       {/* Hero section */}
-      <section className={styles.fullBleed}>
+      <section className={styles.fullBleed+ "relative"}>
         <div className={styles.hero}>
           {imageUrl ? (
             <Image
@@ -114,8 +118,17 @@ export default function EventDetailPage({
               <button onClick={handleRSVP} className={styles.rsvpBtn} disabled={hasRSVP}>
                 {hasRSVP? "Already Responded": "RSVP"}
               </button> :
-              <button className={styles.rsvpBtn}>View Attendee list</button>
+              <button onClick={()=>{setALPopUp(true)}} className={styles.rsvpBtn}>View Attendee list</button>
             }
+
+            {alPopUp === true && <div className='absolute w-[20vw] h-[20vh] items-center justify-center flex flex-col'>
+              
+              
+              
+              
+              
+              
+            </div>}
 
           </div>
         </div>

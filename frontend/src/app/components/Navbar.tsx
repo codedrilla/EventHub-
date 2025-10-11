@@ -19,18 +19,19 @@ const [open, setOpen] = useState(false);
       setLogoutSuccess(true);
       setTimeout(() => {
           setLogoutSuccess(false);
+          setLogOutDD(false);
           router.push("/login")
         }, 2000)   
   }
 
-  useEffect(()=>{
-    const storageUser = sessionStorage.getItem("userData");
-    if (storageUser) {
-      setIsLoggedIn(true)
-    } else {
-      setIsLoggedIn(false)
-    }
-  },[])
+  // useEffect(()=>{
+  //   const storageUser = sessionStorage.getItem("userData");
+  //   if (storageUser) {
+  //     setIsLoggedIn(true)
+  //   } else {
+  //     setIsLoggedIn(false)
+  //   }
+  // },[])
   
 
   return (
@@ -79,7 +80,11 @@ const [open, setOpen] = useState(false);
 
       {/* Profile Button */}
        <div className="flex flex-col items-center justify-center relative">
-        <button aria-label="Profile" className={styles.iconBtn} onClick={()=>{setLogOutDD(!logOutDD)}}>
+        <button aria-label="Profile" className={styles.iconBtn} onClick={()=>{
+          const storedUser = sessionStorage.getItem("userData");
+          setIsLoggedIn(!!storedUser);
+          setLogOutDD(!logOutDD);
+          }}>
           <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-5 0-8 2.5-8 5v1h16v-1c0-2.5-3-5-8-5Z" fill="#1f2937"/>
           </svg>
@@ -93,7 +98,7 @@ const [open, setOpen] = useState(false);
             <button onClick={()=>{handleLogOut()}} className="bg-white rounded-full px-3 font-semibold py-1 cursor-pointer">Logout</button> 
             </div> 
             :
-            <button onClick={()=>{router.push("/login")}} className="bg-white rounded-full px-3 font-semibold py-1 cursor-pointer">Login/Signup</button> 
+            <button onClick={()=>{setLogOutDD(false); router.push("/login")}} className="bg-white rounded-full px-3 font-semibold py-1 cursor-pointer">Login/Signup</button> 
           }       
         </div>}
         </div> 

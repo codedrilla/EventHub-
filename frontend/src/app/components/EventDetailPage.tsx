@@ -8,6 +8,8 @@ import { useRouter, useParams } from 'next/navigation';
 import FeedbackForm from './FeedbackForm';
 
 import { BASE_URL } from '../page';
+import FeedbackForm from './FeedbackForm';
+
 
 export type EventDetailProps = {
   id: string;

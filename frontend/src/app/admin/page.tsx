@@ -16,11 +16,13 @@ import {
 
 export default function AdminPage() {
   const [events, setEvents] = useState<Event[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editedEvents, setEditedEvents] = useState<{ [id: number]: Partial<Event> }>({});
-  const [showTable, setShowTable] = useState(true);
+  const [showEventTable, setShowEventTable] = useState(true);
+  const [showUserTable, setShowUserTable] = useState(true);
 
   useEffect(() => {
     const getEvents = async () => {
@@ -35,7 +37,18 @@ export default function AdminPage() {
         setLoading(false);
       }
     };
+
+    const getUsers = async () => {
+      try {
+        const res = await axios.get(`${BASE_URL}users`);
+        setUsers(res.data);
+      } catch (err) {
+        console.error("Error fetching users:", err);
+      }
+    };
+
     getEvents();
+    getUsers();
   }, []);
 
   const handleEdit = (event: Event) => {
@@ -120,6 +133,30 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteUser = async (id: number) => {
+    if (!confirm("⚠️ Are you sure you want to delete this user?")) return;
+    try {
+      await axios.delete(`${BASE_URL}user/delete/${id}`);
+      alert("🗑️ User deleted successfully.");
+      setUsers((prev) => prev.filter((u) => u.id !== id));
+    } catch (err) {
+      console.error("Error deleting user:", err);
+      alert("Failed to delete user.");
+    }
+  };
+
+  const handleBanUser = async (id: number) => {
+    if (!confirm("🚫 Are you sure you want to ban this user?")) return;
+    try {
+      await axios.delete(`${BASE_URL}user/ban/${id}`);
+      alert("🚫 User has been banned successfully.");
+      setUsers((prev) => prev.filter((u) => u.id !== id));
+    } catch (err) {
+      console.error("Error banning user:", err);
+      alert("Failed to ban user.");
+    }
+  };
+
   const renderEditableCell = (
     field: keyof Event,
     type: "text" | "number" | "date" | "time" | "select",
@@ -172,22 +209,24 @@ export default function AdminPage() {
     );
   };
 
-  if (loading) return <p>Loading events...</p>;
+  if (loading) return <p>Loading data...</p>;
   if (error) return <p>{error}</p>;
 
   return (
     <div className={styles.container}>
+      {/* === EVENTS HEADER === */}
       <div className={styles.headerRow}>
         <h1 className={styles.title}>Admin – Upcoming Events</h1>
         <button
           className={styles.toggleButton}
-          onClick={() => setShowTable((prev) => !prev)}
+          onClick={() => setShowEventTable((prev) => !prev)}
         >
-          {showTable ? "Hide Table ▲" : "Show Table ▼"}
+          {showEventTable ? "Hide Table ▲" : "Show Table ▼"}
         </button>
       </div>
 
-      {showTable && (
+      {/* === EVENTS TABLE === */}
+      {showEventTable && (
         <>
           {events.length === 0 ? (
             <p>No events found.</p>
@@ -245,7 +284,6 @@ export default function AdminPage() {
                         <td className={styles.cell}>
                           {renderEditableCell("capacity", "number", event)}
                         </td>
-
                         <td className={styles.cell}>
                           {isEditing ? (
                             <div className={styles.keywordList}>
@@ -272,9 +310,7 @@ export default function AdminPage() {
                             </span>
                           )}
                         </td>
-
                         <td className={styles.cell}>{event.organiserID}</td>
-
                         <td className={styles.cell}>
                           {isEditing ? (
                             <button
@@ -292,7 +328,6 @@ export default function AdminPage() {
                             </button>
                           )}
                         </td>
-
                         <td className={styles.cell}>
                           <button
                             className={`${styles.button} ${styles.buttonDelete}`}
@@ -304,6 +339,69 @@ export default function AdminPage() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* === USERS HEADER === */}
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>Admin – Registered Users</h2>
+        <button
+          className={styles.toggleButton}
+          onClick={() => setShowUserTable((prev) => !prev)}
+        >
+          {showUserTable ? "Hide Table ▲" : "Show Table ▼"}
+        </button>
+      </div>
+
+      {/* === USERS TABLE === */}
+      {showUserTable && (
+        <>
+          {users.length === 0 ? (
+            <p>No users found.</p>
+          ) : (
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th className={styles.header}>ID</th>
+                    <th className={styles.header}>First Name</th>
+                    <th className={styles.header}>Last Name</th>
+                    <th className={styles.header}>Email</th>
+                    <th className={styles.header}>Type</th>
+                    <th className={styles.header}>Ban</th>
+                    <th className={styles.header}>Delete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr key={user.id}>
+                      <td className={styles.cell}>{user.id}</td>
+                      <td className={styles.cell}>{user.firstname}</td>
+                      <td className={styles.cell}>{user.lastname}</td>
+                      <td className={styles.cell}>{user.email}</td>
+                      <td className={styles.cell}>{user.type}</td>
+                      <td className={styles.cell}>
+                        <button
+                          className={`${styles.button} ${styles.buttonBan}`}
+                          onClick={() => handleBanUser(user.id)}
+                        >
+                          Ban
+                        </button>
+                      </td>
+                      <td className={styles.cell}>
+                        <button
+                          className={`${styles.button} ${styles.buttonDelete}`}
+                          onClick={() => handleDeleteUser(user.id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

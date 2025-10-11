@@ -39,9 +39,10 @@ export function mapRow(row: RawEvent): Event {
     category: row.Event_Category,
     capacity: row.Event_Capacity,
     organiserID: row.Event_OrganiserID,
-    keywords: [row.Event_Keywords],
+    keywords: row.Event_Keywords.split(","),
     desc: row.Event_Description ?? "No description provided.",
   };
+  // workshop,event
 }
 
 /**

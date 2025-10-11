@@ -399,4 +399,11 @@ public class UserRepository { // Data access layer
         int rowsUpdated = jdbc.update(sql, email);
         return rowsUpdated > 0;
     }
+
+
+    public boolean submitFeedback(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
+        String sql = "INSERT INTO Feedback (\"Feedback_Event\", \"Feedback_Rating\", \"Feedback_Comment\", \"Feedback_User\") VALUES (?, ?, ?, ?)";
+        int rowsUpdated = jdbc.update(sql, feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
+        return rowsUpdated > 0;
+    }
 }

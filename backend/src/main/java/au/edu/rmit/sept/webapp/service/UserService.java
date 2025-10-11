@@ -162,6 +162,7 @@ public class UserService { // Business logic layer
         return userRepository.login(email, password);
     }
 
+
     public boolean updateEvent(int eventID, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, List<String> keywords, String location, int capacity) {
         return userRepository.updateEvent(eventID, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
     }
@@ -188,5 +189,9 @@ public class UserService { // Business logic layer
 
     public boolean banUser(int userID) {
         return userRepository.banUser(userID);
+    }
+
+    public boolean submitFeedback(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
+        return userRepository.submitFeedback(feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
     }
 }

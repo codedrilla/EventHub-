@@ -1,7 +1,8 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 
-import { BASE_URL, RawEvent } from "../page";
+import { BASE_URL, mapRow, RawEvent } from "../page";
+
 import EventCard , { Event } from '../components/EventCard';
 import axios from 'axios';
 import {useRouter} from 'next/navigation';
@@ -150,23 +151,7 @@ export default function OrganiserPage() {
   function getOrganiserEvents(organiserID:number) {
     axios.get(BASE_URL + "events?organiserID=" + organiserID)
     .then((response)=>{
-        // console.log(response.data);
-        const dbEvents:Event[] = response.data.map((raw_event:RawEvent):Event=>(
-          {
-            id:raw_event.Event_ID,
-            name:raw_event.Event_Name,
-            startDate:new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[0],
-            startTime: new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[1].substring(0, 5),
-            desc:raw_event.Event_Description,
-            organiserID:raw_event.Event_OrganiserID,
-            endDate:new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[0],
-            endTime: new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[1].substring(0, 5),
-            category:raw_event.Event_Category,
-            keywords:[raw_event.Event_Keywords],
-            location:raw_event.Event_Location,
-            capacity:raw_event.Event_Capacity
-          }));
-
+        const dbEvents:Event[] = response.data.map(mapRow);
         setOrganiserEvents(dbEvents);
     })
   }

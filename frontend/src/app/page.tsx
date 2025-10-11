@@ -20,20 +20,20 @@ export type RawEvent = {
 };
 
 const toDate = (s?: number | null) =>
-  typeof s === "number" ? new Date(s * 1000) : null;
+  typeof s === "number" ? new Date((s * 1000)+11*60*60*1000) : null;
 
-const fmt = (d: Date) =>
+export const fmt = (d: Date) =>
   d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
-function mapRow(row: RawEvent): Event {
+export function mapRow(row: RawEvent): Event {
   const start = toDate(row.Event_StartDateTime) ?? new Date();
   const end = toDate(row.Event_EndDateTime) ?? new Date();
   return {
     id: row.Event_ID,
     name: row.Event_Name,
-    startDate: fmt(start),
+    startDate: start.toISOString().split("T")[0],
     startTime: start.toISOString().split("T")[1].substring(0,5),
-    endDate: fmt(end),
+    endDate: end.toISOString().split("T")[0],
     endTime: end.toISOString().split("T")[1].substring(0,5),
     location: row.Event_Location ?? "TBA",
     category: row.Event_Category,

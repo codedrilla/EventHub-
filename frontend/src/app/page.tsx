@@ -40,12 +40,24 @@ export function mapRow(row: RawEvent): Event {
     category: row.Event_Category,
     capacity: row.Event_Capacity,
     organiserID: row.Event_OrganiserID,
-    keywords: row.Event_Keywords
-      ? row.Event_Keywords.split(",").map(k => k.trim())
-      : [],
+    keywords: row.Event_Keywords.split(","),
     desc: row.Event_Description ?? "No description provided.",
   };
+  // workshop,event
 }
+
+/**
+ *   {
+    id: "badminton-2025-08-29",
+    title: "Badminton Tournament",
+    date: "29 Aug 2025",
+    location: "MSAC Stadium",
+    blurb: "WE ARE BACK! Our annual badminton tournament is happening soon!",
+    imageUrl: "/badminton.png",
+    link: "/events/badminton-2025-08-29",
+  }
+ */
+
 
 async function getUpcoming(): Promise<Event[]> {
   const res = await axios.get<RawEvent[]>(`${BASE_URL}events/upcoming`, {

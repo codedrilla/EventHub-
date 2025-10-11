@@ -41,7 +41,6 @@ export default function EventDetailPage({
     const storedUser = sessionStorage.getItem('userData');
     const userData = storedUser ? JSON.parse(storedUser) : null; 
     if (!userData) {
-      console.log('No userData found in sessionStorage.');
       router.push('/login');
       return; // stop if user isn’t logged in
     }
@@ -54,15 +53,17 @@ export default function EventDetailPage({
     axios
       .post('http://localhost:8080/api/rsvp/create', requestBody)
       .then(() => setHasRSVP(true))
-      .catch((error) => console.log(error?.response));
-  };
+      .catch(() => {  
+
+      });
+  
+    };
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem('userData');
     const userData = storedUser ? JSON.parse(storedUser) : null;
 
     if (!userData) {
-      console.log('No userData found in sessionStorage.');
       return;
     }
 
@@ -123,7 +124,9 @@ export default function EventDetailPage({
       <section className={styles.body}>
         <div className={styles.titleBar}>
           <h1 className={styles.title}>{title}</h1>
-          <button className={styles.galleryBtn}>Open Gallery</button>
+          <button className={styles.galleryBtn} onClick={() => router.push(`/events/${id}/gallery`)}>
+          Open Gallery
+          </button>
         </div>
 
         <p className={styles.blurb}>{description}</p>

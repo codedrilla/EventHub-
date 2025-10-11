@@ -390,7 +390,7 @@ public class UserRepository { // Data access layer
     }
 
     public boolean banUser(int userID) {
-        String sql = "INSERT INTO Bans (Ban_Email) VALUES (?)";
+        String sql = "INSERT INTO Bans (\"Ban_Email\") VALUES (?)";
         Map<String, Object> user = this.getUserByID(userID);
         if (user == null || !user.containsKey("User_Email")) {
             return false;

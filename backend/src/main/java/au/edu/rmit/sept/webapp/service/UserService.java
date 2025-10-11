@@ -194,4 +194,9 @@ public class UserService { // Business logic layer
     public boolean submitFeedback(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
         return userRepository.submitFeedback(feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
     }
+
+
+    public List<Map<String, Object>> getEventFeedback(int eventID) {
+        return userRepository.getEventFeedback(eventID);
+    }
 }

@@ -85,6 +85,7 @@ export default function EventDetailPage({
     })
     } else {
       setHasNoAttendees(true);
+      setALPopUp(true)
     }
   }
 
@@ -141,7 +142,7 @@ export default function EventDetailPage({
 
      {alPopUp === true && <div className='absolute w-[40%] h-3/4 rounded-2xl ml-120 mt-10 bg-[#133336] flex flex-col items-center jutify-center z-10'>
         <button onClick={()=>{setALPopUp(false)}} className='bg-black w-full text-lg px-1 py-1 font-bold text-white cursor-pointer'>Close</button>
-        {hasNoAttendees ? <div className='text-white font-bold text-center'> No Attendees At the Moment</div>:
+        {hasNoAttendees ? <div className='text-white font-bold text-center w-full h-full flex items-center justify-center text-lg'> No Attendees At the Moment.</div>:
           <div className='bg-white w-[95%] h-[90%] flex flex-col gap-2 px-1'>
               {attendees.map((a:User, i:number)=>(
                   <div key={i} className='hover:bg-gray-100 font-semibold hover:px-2 cursor-pointer w-full justify-between flex'><h1>{a.firstName} {a.lastName}</h1><h2 className='font-normal'>{a.email}</h2></div>

@@ -1,13 +1,49 @@
-"use client";
-import { useState } from "react";
+"use client"
 import Image from "next/image";
 import styles from "../styles/Navbar.module.css";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
 const [open, setOpen] = useState(false);
 
+
+  const router = useRouter();
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [logOutDD, setLogOutDD] = useState(false);
+  const [logOutSuccess, setLogoutSuccess] = useState(false);
+  
+  function handleLogOut() {
+      sessionStorage.clear();
+      setLogoutSuccess(true);
+      setTimeout(() => {
+          setLogoutSuccess(false);
+          router.push("/login")
+        }, 2000)   
+  }
+
+  useEffect(()=>{
+    const storageUser = sessionStorage.getItem("userData");
+    if (storageUser) {
+      setIsLoggedIn(true)
+    } else {
+      setIsLoggedIn(false)
+    }
+  },[])
+  
+
   return (
     <header className={styles.header}>
+
+     {/* Registration is Successful Message Display */}
+      {logOutSuccess === true && 
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50">
+              <div className="bg-red-800/90 px-6 py-4 rounded-xl text-white text-2xl font-semibold text-center shadow-md">
+                  Logging Out
+              </div>
+      </div>}
+
       <div className={styles.inner}>
         <button aria-label="Menu" className={styles.iconBtn}>
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
@@ -24,7 +60,7 @@ const [open, setOpen] = useState(false);
             priority
           />
         </div>
-
+      
         <div className={styles.rightIcons}>
           {/*Notification Bell*/}
           <button
@@ -40,11 +76,27 @@ const [open, setOpen] = useState(false);
             </svg>
           </button>
 
-        <button aria-label="Profile" className={styles.iconBtn}>
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+
+      {/* Profile Button */}
+       <div className="flex flex-col items-center justify-center relative">
+        <button aria-label="Profile" className={styles.iconBtn} onClick={()=>{setLogOutDD(!logOutDD)}}>
+          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-5 0-8 2.5-8 5v1h16v-1c0-2.5-3-5-8-5Z" fill="#1f2937"/>
           </svg>
         </button>
+
+        {/* Profile Button PopUp */}
+        {logOutDD === true && <div className="absolute bg-[#285F6B] w-[10vw] h-[12vh] flex flex-col items-center justify-center gap-2 mt-30 mr-20 rounded-md">
+          {isLoggedIn ? 
+            <div className="flex flex-col gap-2">
+            <button className="bg-white rounded-full px-3 font-semibold py-1 cursor-pointer">Profile</button>
+            <button onClick={()=>{handleLogOut()}} className="bg-white rounded-full px-3 font-semibold py-1 cursor-pointer">Logout</button> 
+            </div> 
+            :
+            <button onClick={()=>{router.push("/login")}} className="bg-white rounded-full px-3 font-semibold py-1 cursor-pointer">Login/Signup</button> 
+          }       
+        </div>}
+        </div> 
 
 
         {/*Notification Dropdown*/}

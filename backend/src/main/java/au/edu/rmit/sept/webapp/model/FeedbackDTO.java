@@ -39,6 +39,10 @@ public class FeedbackDTO {
         this.feedbackUser = feedbackUser;
     }
 
+    public FeedbackDTO() {
+        
+    }
+
     public FeedbackDTO(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
         this.feedbackEvent = feedbackEvent;
         this.feedbackRating = feedbackRating;

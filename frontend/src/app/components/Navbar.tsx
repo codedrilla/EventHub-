@@ -34,12 +34,13 @@ export default function Navbar() {
 
   function getRecommendedEvents() {
     if (userID != null) {
-      console.log("I am here lol")
-      axios.get(BASE_URL + "event/recommendations/" + userID).then((response)=>{
-        console.log("Recommendation:" + response)
+      axios.get(BASE_URL + "event/recommendations", { params: { id: userID } })
+      .then((response) => {
+        console.log("Recommendation:", response.data);
+        setRecommendedEvent(response.data);
       })
+      .catch(err => console.error(err));
     }
-
   }
 
   async function handleGetMyRSVP() {
@@ -54,8 +55,8 @@ export default function Navbar() {
           // Grab Event Details Given Event IDs
           setHasRSVP(true);
           axios.get(BASE_URL + "event/list", {params: { ids: eventIDs },}).then((response) => {
-            console.log(response.data);
-            setEvents(response.data)
+            // console.log(response.data);
+            setEvents(response.data);
           });
 
         } else {
@@ -81,7 +82,6 @@ export default function Navbar() {
        const user = JSON.parse(storedUser);
        setIsLoggedIn(true);
        setUserID(user.id);
-      //  getRecommendedEvents();
     } 
   },[])
 
@@ -89,6 +89,7 @@ export default function Navbar() {
   useEffect(() => {
     if (userID !== null) {
       handleGetMyRSVP();
+      getRecommendedEvents();
     }
 }, [userID]);
 

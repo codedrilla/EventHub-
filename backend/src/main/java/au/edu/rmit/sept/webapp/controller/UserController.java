@@ -220,6 +220,27 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
+    @GetMapping("/events/list")
+    public ResponseEntity<?> getListOfEvents(@RequestParam("ids") List<Integer> eventIDs) {
+        List<Map<String, Object>> events = null;
+        for (Integer ID : eventIDs) {
+            events.add(userService.getEventByID(ID));
+            if (ID < 0) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("error", "INVALID EVENT ID IN LIST"));
+            }
+        }
+        if (events == null || events.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "NO EVENTS FOUND"));
+        }
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(events);
+    }
+
     @GetMapping("/rsvp/user/{id}") 
         public ResponseEntity<Map<String, Object>> getUserRSVPs(@PathVariable("id") int userID) {
             Map<String, Object> result = userService.getUserRSVPs(userID);
@@ -456,4 +477,5 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(Map.of("error", "User not found or failed to ban"));
         }
     }
+
 }

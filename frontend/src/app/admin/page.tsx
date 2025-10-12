@@ -14,9 +14,18 @@ import {
   mapApiEventToEvent,
 } from "./utils";
 
+interface User {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  type: number;
+}
+
+
 export default function AdminPage() {
   const [events, setEvents] = useState<Event[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -56,7 +65,7 @@ export default function AdminPage() {
     setEditedEvents((prev) => ({ ...prev, [event.id]: { ...event } }));
   };
 
-  const handleChange = (id: number, field: keyof Event, value: any) => {
+  const handleChange = (id: number, field: keyof Event, value: string | number | string[]) => {
     setEditedEvents((prev) => ({
       ...prev,
       [id]: { ...prev[id], [field]: value },

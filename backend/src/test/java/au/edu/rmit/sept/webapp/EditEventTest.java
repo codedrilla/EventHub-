@@ -21,66 +21,86 @@ public class EditEventTest {
         @Autowired
         private JdbcTemplate jdbc;
 
-        // positive test case
+        // Positive test case: should update an existing event successfully
         @Test
         void shouldUpdateEventSuccessfully() throws Exception {
-                // create a test event
                 String eventName = "Editable Event " + System.currentTimeMillis();
+
+                // Create a temporary event
                 jdbc.update(
-                                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
+                                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", " +
+                                                "\"Event_Description\", \"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", "
                                                 +
-                                                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                                "\"Event_Location\", \"Event_Capacity\") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                 eventName,
                                 System.currentTimeMillis() / 1000,
                                 System.currentTimeMillis() / 1000 + 3600,
                                 "Before update", 1, "Category", "Keyword", "Old Location", 20);
 
                 Integer eventId = jdbc.queryForObject(
-                                "SELECT Event_ID FROM Events WHERE Event_Name = ?",
+                                "SELECT \"Event_ID\" FROM events WHERE \"Event_Name\" = ?",
                                 Integer.class,
                                 eventName);
 
-                // Act & Assert
+                // Act & Assert — perform PUT request to update event
                 mockMvc.perform(put("/api/event/edit/" + eventId)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"Updated Event Name\", \"startDate\":\"2025-10-06\", \"startTime\":\"12:00\", "
-                                                +
-                                                "\"endDate\":\"2025-10-06\", \"endTime\":\"14:00\", \"desc\":\"Updated Description\", "
-                                                +
-                                                "\"category\":\"Updated Category\", \"keywords\":[\"update\",\"event\"], \"location\":\"New Location\", \"capacity\":50}"))
+                                .content("""
+                                                {
+                                                  "name": "Updated Event Name",
+                                                  "startDate": "2025-10-06",
+                                                  "startTime": "12:00",
+                                                  "endDate": "2025-10-06",
+                                                  "endTime": "14:00",
+                                                  "desc": "Updated Description",
+                                                  "category": "Updated Category",
+                                                  "keywords": ["update", "event"],
+                                                  "location": "New Location",
+                                                  "capacity": 50
+                                                }
+                                                """))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.id").value(eventId))
                                 .andExpect(jsonPath("$.message").value("Event updated successfully"));
 
                 // Cleanup
-                jdbc.update("DELETE FROM Events WHERE Event_ID = ?", eventId);
+                jdbc.update("DELETE FROM events WHERE \"Event_ID\" = ?", eventId);
         }
 
-        // negative test case
+        // Negative test case: updating non-existent event
         @Test
         void shouldReturnNotFound_whenEventDoesNotExist() throws Exception {
                 int fakeEventId = 999999;
 
                 mockMvc.perform(put("/api/event/edit/" + fakeEventId)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"Fake Event\", \"startDate\":\"2025-10-06\", \"startTime\":\"12:00\", "
-                                                +
-                                                "\"endDate\":\"2025-10-06\", \"endTime\":\"14:00\", \"desc\":\"Test\", "
-                                                +
-                                                "\"category\":\"Test\", \"keywords\":[], \"location\":\"Nowhere\", \"capacity\":10}"))
+                                .content("""
+                                                {
+                                                  "name": "Fake Event",
+                                                  "startDate": "2025-10-06",
+                                                  "startTime": "12:00",
+                                                  "endDate": "2025-10-06",
+                                                  "endTime": "14:00",
+                                                  "desc": "Test",
+                                                  "category": "Test",
+                                                  "keywords": [],
+                                                  "location": "Nowhere",
+                                                  "capacity": 10
+                                                }
+                                                """))
                                 .andExpect(status().isNotFound())
                                 .andExpect(jsonPath("$.error").value("Event not found or failed to update"));
         }
 
-        // boundary test case
+        // Optional boundary test (can enable later)
         // @Test
         // void shouldHandleInvalidRequestBody() throws Exception {
-        // // Invalid data (empty body)
+        // // Invalid body
         // mockMvc.perform(put("/api/event/edit/1")
         // .contentType(MediaType.APPLICATION_JSON)
         // .content("{}"))
         // .andExpect(status().is4xxClientError());
-
+        //
         // // Missing fields
         // mockMvc.perform(put("/api/event/edit/1")
         // .contentType(MediaType.APPLICATION_JSON)

@@ -55,13 +55,13 @@ public class UpcomingEventTest {
         long endYesterday = toUnix(now.minusDays(1).plusHours(2));
 
         jdbc.update(
-                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location) VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", \"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\") VALUES (?,?,?,?,?,?,?,?)",
                 "Valid Event", startIn30Days, endIn30Days, "desc", 1, "category", "test", "Melbourne");
         jdbc.update(
-                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location) VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", \"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\") VALUES (?,?,?,?,?,?,?,?)",
                 "Too Far Event", startIn90Days, endIn90Days, "desc", 1, "category", "test", "Sydney");
         jdbc.update(
-                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location) VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", \"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\") VALUES (?,?,?,?,?,?,?,?)",
                 "Past Event", startYesterday, endYesterday, "desc", 1, "category", "test", "Brisbane");
 
         // call service
@@ -127,7 +127,8 @@ public class UpcomingEventTest {
     @Test
     void shouldReturnEmptyListWhenNoUpcomingEvents_serviceLevel() {
         // clear all events first
-        jdbc.update("DELETE FROM Events");
+        jdbc.update("DELETE FROM rsvps");
+        jdbc.update("DELETE FROM events");
 
         // Act
         List<Map<String, Object>> events = userService.getUpcomingEvents();
@@ -139,14 +140,15 @@ public class UpcomingEventTest {
     @Test
     void shouldReturnEmptyArrayWhenNoUpcomingEvents_apiLevel() throws Exception {
         // clear all events first
-        jdbc.update("DELETE FROM Events");
+        jdbc.update("DELETE FROM rsvps");
+        jdbc.update("DELETE FROM events");
 
         // Act & Assert
         mockMvc.perform(get("/api/events/upcoming"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(0)); // ✅ ensure empty array
+                .andExpect(jsonPath("$.length()").value(0)); // ensure empty array
     }
 
     @Test
@@ -157,7 +159,7 @@ public class UpcomingEventTest {
         long endNow = toUnix(now.plusHours(3));
 
         jdbc.update(
-                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, Event_OrganiserID, Event_Category, Event_Keywords, Event_Location) VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", \"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\") VALUES (?,?,?,?,?,?,?,?)",
                 "Boundary Now Event", startNow, endNow, "desc", 1, "category", "test", "Melbourne");
 
         // Act

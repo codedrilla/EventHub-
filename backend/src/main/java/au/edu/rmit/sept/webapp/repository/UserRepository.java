@@ -46,7 +46,7 @@ public class UserRepository { // Data access layer
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"Event_ID"});
             ps.setString(1, name);
             ps.setLong(2, unixTimestampStart);
             ps.setString(3, desc);
@@ -92,7 +92,7 @@ public class UserRepository { // Data access layer
         jdbc.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
                     "INSERT INTO RSVPs (\"RSVP_Attendee\", \"RSVP_Event\") VALUES (?, ?)",
-                    Statement.RETURN_GENERATED_KEYS);
+                    new String[]{"RSVP_ID"});
             ps.setInt(1, userID);
             ps.setInt(2, eventID);
             return ps;
@@ -278,7 +278,7 @@ public class UserRepository { // Data access layer
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"User_ID"});
             ps.setString(1, firstname);
             ps.setString(2, lastname);
             ps.setString(3, password);
@@ -295,7 +295,7 @@ public class UserRepository { // Data access layer
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"User_ID"});
             ps.setString(1, firstname);
             ps.setString(2, lastname);
             ps.setString(3, password);
@@ -342,7 +342,7 @@ public class UserRepository { // Data access layer
 
 
         int rowsUpdated = jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"Event_ID"});
             ps.setString(1, name);
             ps.setLong(2, unixTimestampStart);
             ps.setString(3, desc);

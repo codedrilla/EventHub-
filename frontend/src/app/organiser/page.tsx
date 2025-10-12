@@ -1,10 +1,34 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 
-import { BASE_URL, RawEvent } from "../page";
+import { BASE_URL, mapRow, RawEvent } from "../page";
+
 import EventCard , { Event } from '../components/EventCard';
 import axios from 'axios';
 import {useRouter} from 'next/navigation';
+
+
+const KEYWORD_OPTIONS = [
+  "Conference",
+  "Sports",
+  "Workshop",
+  "Seminar",
+  "Meetup",
+  "Networking",
+  "Panel Discussion",
+  "Fireside Chat",
+  "Q&A Session",
+  "Exhibition",
+  "Launch Event",
+  "Fundraiser",
+  "Party",
+  "Festival",
+  "Hackathon",
+  "Webinar",
+  "Competition",
+  "Tournament",
+];
+
 
 export default function OrganiserPage() {
 
@@ -33,6 +57,18 @@ export default function OrganiserPage() {
   const [timeValid, setTimeValid] = useState(true);
   const [capValid, setCapValid] = useState(true);
 
+  const [inputKeywords, setInputKeywords] = useState<string[]>([]);
+  const [isKeyEmpty, setIsKeyEmpty] = useState(false);
+
+  //keyword box
+  const toggleKeyword = (keyword: string) => {
+      setInputKeywords((prev) =>
+        prev.includes(keyword)
+          ? prev.filter((k) => k !== keyword)
+          : [...prev, keyword]
+      );
+    };
+
   // Event Creation Form Data
   const stringToTime = (time: string) =>
     time.split(':').reduce((acc, part) => acc * 60 + Number(part), 0);
@@ -49,7 +85,7 @@ export default function OrganiserPage() {
     location: "",
     capacity: 10,
     category: "Technology",
-    keywords: ["Conference"],
+    keywords: inputKeywords,
     organiserID: -1
   });
 
@@ -87,7 +123,13 @@ export default function OrganiserPage() {
     const timeOk = formData.startTime !== "" && formData.endTime !== "" && checkStartEndTime();
     const dateOk = formData.startDate !== "" && formData.endDate !== "" && checkStartEndDate();
     const capOk = formData.capacity >= 10 && formData.capacity <= 1000;
-
+    const newData ={
+      ...formData,
+      startTime: formData.startTime.substring(0, 5),
+      endTime: formData.endTime.substring(0, 5),
+      keywords:inputKeywords
+    }
+    // console.log(newData.keywords);
     // update UI flags
     setTitleValid(titleOk);
     setDescValid(descOk);
@@ -95,20 +137,19 @@ export default function OrganiserPage() {
     setTimeValid(timeOk);
     setDateValid(dateOk);
     setCapValid(capOk);
+    setIsKeyEmpty(inputKeywords.length === 0);
 
 
     // proceed only if all valid
-    if (titleOk && descOk && locOk && timeOk && dateOk && capOk && formData.organiserID !== -1) {
+    if (titleOk && descOk && locOk && timeOk && dateOk && capOk && !isKeyEmpty && formData.organiserID !== -1) {
       axios.post(
         "http://localhost:8080/api/events/create",
-        {
-          ...formData,
-          startTime: formData.startTime.substring(0, 5),
-          endTime: formData.endTime.substring(0, 5),
-        }
+        newData
       ).then((response) => {
         // console.log(response);
         getOrganiserEvents(formData.organiserID);
+        setFormData(prev=>({...prev, keywords:[]}));
+        setInputKeywords([]);
         setFormPopUp(false);
       }).catch((err) => {
         console.error(err);
@@ -134,39 +175,41 @@ export default function OrganiserPage() {
   }
 
   function handleEditEvent() {
+    const titleOk = formData.name.trim() !== "";
+    const descOk = formData.desc.trim() !== "";
+    const locOk = formData.location.trim() !== "";
+    const timeOk = formData.startTime !== "" && formData.endTime !== "" && checkStartEndTime();
+    const dateOk = formData.startDate !== "" && formData.endDate !== "" && checkStartEndDate();
+    const capOk = formData.capacity >= 10 && formData.capacity <= 1000;
 
-    // console.log(formData);
-
-    axios.put(BASE_URL + "event/edit/" + editID, {...formData, keywords:[formData.keywords]}).then((response)=>{
-      // console.log(response);
-      getOrganiserEvents(formData.organiserID);
-      setFormPopUp(false);
-    }).catch((err) => {
-        console.error(err);
-    });
-
+    setTitleValid(titleOk);
+    setDescValid(descOk);
+    setLocationValid(locOk);
+    setTimeValid(timeOk);
+    setDateValid(dateOk);
+    setCapValid(capOk);
+    setIsKeyEmpty(inputKeywords.length === 0);
+     const newData ={
+      ...formData,
+      startTime: formData.startTime.substring(0, 5),
+      endTime: formData.endTime.substring(0, 5),
+      keywords:inputKeywords
+    }
+    if (titleOk && descOk && locOk && timeOk && dateOk && capOk && !isKeyEmpty && formData.organiserID !== -1) {
+      axios.put(BASE_URL + "event/edit/" + editID, newData).then((response)=>{
+        getOrganiserEvents(formData.organiserID);
+        setFormPopUp(false);
+      }).catch((err) => {
+          console.error(err);
+      });
+    }
   }
 
   function getOrganiserEvents(organiserID:number) {
     axios.get(BASE_URL + "events?organiserID=" + organiserID)
     .then((response)=>{
         // console.log(response.data);
-        const dbEvents:Event[] = response.data.map((raw_event:RawEvent):Event=>(
-          {
-            id:raw_event.Event_ID,
-            name:raw_event.Event_Name,
-            startDate:new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[0],
-            startTime: new Date(raw_event.Event_StartDateTime*1000).toISOString().split("T")[1].substring(0, 5),
-            desc:raw_event.Event_Description,
-            organiserID:raw_event.Event_OrganiserID,
-            endDate:new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[0],
-            endTime: new Date(raw_event.Event_EndDateTime*1000).toISOString().split("T")[1].substring(0, 5),
-            category:raw_event.Event_Category,
-            keywords:[raw_event.Event_Keywords],
-            location:raw_event.Event_Location,
-            capacity:raw_event.Event_Capacity
-          }));
-
+        const dbEvents:Event[] = response.data.map(mapRow);
         setOrganiserEvents(dbEvents);
     })
   }
@@ -183,9 +226,14 @@ export default function OrganiserPage() {
     const organiserStr = sessionStorage.getItem('userData');
     if (organiserStr != null) {
         const organiser = JSON.parse(organiserStr);
-        setOrganiserID(organiser.id)
-        setFormData(prev=>({...prev, organiserID: organiser.id}));    
-        getOrganiserEvents(organiser.id);
+        if (organiser.type === 1) {
+          setOrganiserID(organiser.id)
+          setFormData(prev=>({...prev, organiserID: organiser.id}));    
+          getOrganiserEvents(organiser.id);
+        } else {
+          console.log("Register as an Organiser");
+          router.push("/login")
+        }
     }else{
       console.log("Not Logged in");
       router.push("/login")
@@ -212,9 +260,10 @@ export default function OrganiserPage() {
               location: "",
               capacity: 10,
               category: "Technology",
-              keywords: ["Conference"],
+              keywords: [],
               organiserID: organiserID
             });
+            setInputKeywords([]);
             setEditOn(false);
           }}
           className="flex justify-center bg-[#4C7C7E] rounded-lg text-white cursor-pointer py-3 text-xl w-1/7">
@@ -281,55 +330,48 @@ export default function OrganiserPage() {
                 <textarea value={formData.desc} maxLength={450} id="desc" onChange={handleFormInput} className='border-2 px-2 rounded-md w-full h-35 resize-none' />
               </div>
 
-              <div className='flex w-full gap-3'>
+              <div className='flex w-full gap-3 justify-center items-center'>
                 {/* Category */}
-                <label className='font-bold'>Category:</label>
-                <select id="category" onChange={handleFormInput} value={formData.category} className='border-2 rounded-md'>
-                  <option>Technology</option>
-                  <option>Music</option>
-                  <option>Career</option>
-                  <option>Health & Wellness</option>
-                  <option>Outdoor Activities</option>
-                  <option>Education</option>
-                  <option>Travel</option>
-                  <option>Food</option>
-                  <option>Arts</option>
-                </select>
-
-                {/* Keyword */}
-                <div className="ml-20 flex w-full gap-2">
-                  <div className='flex gap-3 items-center'>
-                    <label className='font-bold'>Event Keyword:</label>
-                  </div>
-                  <select id="keywords" onChange={handleFormInput} value={formData.keywords.at(0)} className="border-2 rounded-md">
-                    <option>Conference</option>
-                    <option>Sports</option>
-                    <option>Workshop</option>
-                    <option>Seminar</option>
-                    <option>Meetup</option>
-                    <option>Networking</option>
-                    <option>Panel Discussion</option>
-                    <option>Fireside Chat</option>
-                    <option>Q&amp;A Session</option>
-                    <option>Exhibition</option>
-                    <option>Fair / Expo</option>
-                    <option>Launch Event</option>
-                    <option>Fundraiser</option>
-                    <option>Party</option>
-                    <option>Celebration</option>
-                    <option>Gala</option>
-                    <option>Award Ceremony</option>
-                    <option>Social Gathering</option>
-                    <option>Retreat</option>
-                    <option>Hackathon</option>
-                    <option>Open Mic</option>
-                    <option>Webinar</option>
-                    <option>Livestream</option>
-                    <option>Pop-up</option>
-                    <option>Festival</option>
-                    <option>Competition</option>
-                    <option>Tournament</option>
+                <div className='flex items-center justify-center h-fit w-fit gap-2'>
+                  <label className='flex font-bold'>Category:</label>
+                  <select id="category" onChange={handleFormInput} value={formData.category} className='flex border-2 rounded-md'>
+                    <option>Technology</option>
+                    <option>Music</option>
+                    <option>Career</option>
+                    <option>Health & Wellness</option>
+                    <option>Outdoor Activities</option>
+                    <option>Education</option>
+                    <option>Travel</option>
+                    <option>Food</option>
+                    <option>Arts</option>
                   </select>
+                </div>
+
+                 {/* Keywords */}
+                <div className="w-full flex flex-col items-center space-y-2">
+                  <label className="text-base font-semibold text-[#1C4A4D] flex gap-2 items-center">
+                    Keywords: {isKeyEmpty === true && <h1 className='text-red-800 text-sm font-bold'>Must Choose at least one Keyword!</h1>}
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 justify-center max-h-[120px] overflow-y-auto p-1">
+                    {KEYWORD_OPTIONS.map((k) => {
+                      const isSelected = inputKeywords.includes(k);
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => toggleKeyword(k)}
+                          className={`px-2.5 py-1 rounded-full border text-xs font-medium transition
+                            ${
+                              isSelected
+                                ? 'bg-[#2f8b8b] text-white border-[#2f8b8b]'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                        >
+                          {k}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -407,7 +449,7 @@ export default function OrganiserPage() {
 
               {/* buttons container */}
               <div className="flex flex-col w-full h-fit gap-1 items-center">
-                <button onClick ={()=>{setEditOn(true); setEditID(e.id); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
+                <button onClick ={()=>{setEditOn(true); setEditID(e.id); setInputKeywords(e.keywords); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
                 <button
                   onClick={() => {setDeletePopUp(true); setDeleteID(e.id)}}
                   className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>

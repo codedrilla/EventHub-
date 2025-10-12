@@ -194,7 +194,9 @@ export default function EventDetailPage({
       <section className={styles.body}>
         <div className={styles.titleBar}>
           <h1 className={styles.title}>{title}</h1>
-          <button className={styles.galleryBtn}>Open Gallery</button>
+          <button className={styles.galleryBtn} onClick={() => router.push(`/events/${id}/gallery`)}>
+          Open Gallery
+          </button>
         </div>
 
         <p className={styles.blurb}>{description}</p>

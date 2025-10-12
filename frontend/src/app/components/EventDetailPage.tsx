@@ -19,6 +19,7 @@ export type EventDetailProps = {
   organiserID: number;
 };
 
+
 export default function EventDetailPage({
   id,
   title,
@@ -49,7 +50,16 @@ export default function EventDetailPage({
   const [eventID, setEventID] = useState<number>();
   const [attendeeIDList, setAttendeeIDList] = useState<number[]>([]);
   const [attendees, setAttendees] = useState<User[]>([]);
+  const [feedback, setFeedback] =useState<Feedback[]>([]);
 
+  type Feedback = {
+    feedbackComment:String,
+    feedbackRating:number, 
+    feedbackEvent:number, 
+    feedbackUser:number
+  }
+
+  
   // Diffreniating between organisers and users
   useEffect(()=>{
     const storedUser = sessionStorage.getItem('userData');
@@ -62,7 +72,13 @@ export default function EventDetailPage({
   },[organiserID])
 
   // Grab the event id from the url
-  useEffect(()=>{setEventID(Number(id));},[id])
+  useEffect(()=>{
+    setEventID(Number(id));
+    axios.get(BASE_URL+"event/feedback/"+id).then((response)=>{
+      console.log(response.data)
+      setFeedback(response.data);
+    });
+  },[id])
 
   // Grab all the attendee ids given event id
   useEffect(()=>{
@@ -205,23 +221,35 @@ export default function EventDetailPage({
         </p>
 
         <div className={styles.actions}>
-        <button
-  className={styles.secondaryBtn}
-  onClick={() => {
-    const url = typeof window !== 'undefined' ? window.location.href : '';
-    navigator.clipboard.writeText(url).then(
-      () => alert('Link copied'),
-      () => alert(`Copy this link:\n${url}`)
-    );
-  }}
->
-  Share
-</button>
-
+          <button
+            className={styles.secondaryBtn}
+            onClick={() => {
+              const url = typeof window !== 'undefined' ? window.location.href : '';
+              navigator.clipboard.writeText(url).then(
+                () => alert('Link copied'),
+                () => alert(`Copy this link:\n${url}`)
+              );
+            }}
+          >
+            Share
+          </button>
         </div>
-      </section>
-      <FeedbackForm eventID={Number(id)} />
+        
+        
+         <div className='flex flex-col gap-2 overflow-y-auto'>
+          <h1 className='flex text-2xl font-semibold text-[#133336]'>Event Feedback</h1>
+          {feedback.map((feedback:Feedback, i:number)=>
+            <div className="flex  flex-col w-1/3 h-fit p-2 border-2 rounded-lg border-[#133336] gap-2" key={i}>
+              <div className='flex w-fit'>  Comment: {feedback.feedbackComment}</div>
+              <div className='flex w-fit'>Rating: {feedback.feedbackRating}</div>
+            </div> 
+          )}
 
-    </>
+
+          </div>
+    </section>
+    <FeedbackForm eventID={Number(id)} />
+
+  </>
   );
 }

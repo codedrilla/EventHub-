@@ -1,13 +1,20 @@
 "use client";
 
+import axios from "axios";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BASE_URL } from "../page";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  eventID:number
 };
 
-export default function UploadPhotoModal({ open, onClose }: Props) {
+export default function UploadPhotoModal({ open, onClose, eventID }: Props) {
+
+  const router = useRouter();
+
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,6 +39,38 @@ export default function UploadPhotoModal({ open, onClose }: Props) {
     e.preventDefault();
     takeFiles(e.dataTransfer.files);
   };
+  
+  
+  
+  const handleGalleryUpload = ()=>{
+    const sessionUser = sessionStorage.getItem("userData");
+    if (sessionUser !== null){
+      // const user = JSON.parse(sessionUser);
+      // console.log(eventID);
+      if (files.length > 0){
+        console.log(
+          {'Event_ID':eventID,  "Event_Image":files[0].size}
+        )
+        axios.post(BASE_URL+"event/gallery/upload",
+          {'Event_ID':eventID, 
+            "Event_Image":files[0]
+          },
+          {
+            headers: {
+              "Content-Type": "multipart/form-data"
+            }
+        })
+        .then((response)=>{
+          console.log(response)
+        })
+      }else{
+        console.log("Please choose at least 1 file");
+      }
+    } else {
+      console.log("Login first")
+      router.push("/login")
+    } 
+  }
 
   return (
     <div
@@ -104,7 +143,7 @@ export default function UploadPhotoModal({ open, onClose }: Props) {
           <button className="rounded-lg border px-4 py-2 hover:bg-gray-50" onClick={onClose}>
             Cancel
           </button>
-          <button className="rounded-lg bg-sky-600 px-4 py-2 text-white hover:bg-sky-700">
+          <button onClick={()=>{handleGalleryUpload()}} className="rounded-lg bg-sky-600 px-4 py-2 text-white cursor-pointer hover:bg-sky-700">
             Submit
           </button>
         </div>

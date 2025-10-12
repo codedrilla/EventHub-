@@ -76,12 +76,6 @@ public class UpcomingEventTest {
 
     @Test
     void jsonShouldReturnUpcomingEvents() throws Exception {
-
-        MvcResult result = mockMvc.perform(get("/api/events/upcoming")
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andReturn();
-
         // Print the raw JSON response debugging purpose
         // String jsonResponse = result.getResponse().getContentAsString();
         // System.out.println("JSON Response:\n" + jsonResponse);
@@ -105,7 +99,6 @@ public class UpcomingEventTest {
                 .andExpect(jsonPath("$[0].Event_Category").exists())
                 .andExpect(jsonPath("$[0].Event_Keywords").exists())
                 .andExpect(jsonPath("$[0].Event_Location").exists());
-
     }
 
     @Test

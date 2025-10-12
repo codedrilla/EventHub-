@@ -84,10 +84,10 @@ class EventRecommendationTest {
     void shouldReturnNoContentWhenUserHasNoRSVPs() throws Exception {
         // Insert user
         jdbc.update("""
-                    INSERT INTO "Users" ("User_FirstName", "User_Surname", "User_Password", "User_Email", "User_Type")
+                    INSERT INTO Users ("User_FirstName", "User_Surname", "User_Password", "User_Email", "User_Type")
                     VALUES (?, ?, ?, ?, ?)
                 """, "Empty", "User", "nopass", "emptyuser@example.com", 0);
-        int userId = jdbc.queryForObject("SELECT \"User_ID\" FROM \"Users\" WHERE \"User_Email\" = ?", Integer.class,
+        int userId = jdbc.queryForObject("SELECT \"User_ID\" FROM Users WHERE \"User_Email\" = ?", Integer.class,
                 "emptyuser@example.com");
 
         // Call recommendation API

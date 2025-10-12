@@ -61,10 +61,10 @@ class BanUserTest {
 
         // Confirm user was deleted and added to Bans table
         Integer countUsers = jdbc.queryForObject("""
-                    SELECT COUNT(*) FROM "Users" WHERE "User_ID" = ?
+                    SELECT COUNT(*) FROM Users WHERE "User_ID" = ?
                 """, Integer.class, userId);
         Integer countBans = jdbc.queryForObject("""
-                    SELECT COUNT(*) FROM "Bans" WHERE "Ban_Email" = ?
+                    SELECT COUNT(*) FROM Bans WHERE "Ban_Email" = ?
                 """, Integer.class, email);
 
         assert countUsers != null && countUsers == 0;

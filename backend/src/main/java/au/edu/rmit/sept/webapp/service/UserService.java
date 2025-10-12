@@ -179,42 +179,47 @@ public class UserService { // Business logic layer
 
     @Scheduled(cron = "0 */2 * * * *", zone = "Australia/Melbourne")
     public void sendEventReminders() {
-        List<Map<String, Object>> attendees = userRepository.getUpcomingEventAttendeeDetails();
+        System.out.println("[UserService] Running scheduled event reminder task...");
 
-        System.err.println(attendees);
+        List<Map<String, Object>> attendees = userRepository.getUpcomingEventAttendeeDetails();
+        System.out.println("[UserService] Attendees fetched: " + (attendees == null ? 0 : attendees.size()));
+
         if (attendees == null || attendees.isEmpty()) {
-            return; // nothing to send
+            System.out.println("[UserService] No attendees found. Exiting.");
+            return;
         }
 
-        // ✅ Formatter for full date and time (e.g., "2025-10-09 14:35")
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
                 .withZone(ZoneId.of("Australia/Melbourne"));
 
+        int sentCount = 0;
+
         for (Map<String, Object> user : attendees) {
-            String email = (String) user.get("USER_EMAIL");
-            String firstName = (String) user.get("USER_FirstName");
-            List<Map<String, Object>> events = (List<Map<String, Object>>) user.get("Events");
+            String email = (String) user.get("user_email");
+            String firstName = (String) user.get("user_firstname");
+            List<Map<String, Object>> events = (List<Map<String, Object>>) user.get("events");
+
+            if (email == null || events == null || events.isEmpty()) continue;
+
+            System.out.println("[UserService] Preparing reminder for: " + email + " (" + events.size() + " events)");
 
             StringBuilder message = new StringBuilder();
             message.append("Hi ").append(firstName).append(",\n\n")
                 .append("Here are your upcoming events:\n");
 
             for (Map<String, Object> e : events) {
-                Object startObj = e.get("Event_StartDateTime");
+                Object startObj = e.get("event_startdatetime");
                 String formattedStart = "(unknown time)";
-
-                // ✅ Convert from Unix seconds → formatted date/time
                 if (startObj != null) {
                     try {
                         long unixSeconds = Long.parseLong(startObj.toString());
                         formattedStart = formatter.format(Instant.ofEpochSecond(unixSeconds));
                     } catch (NumberFormatException ignored) {}
                 }
-
                 message.append("- ")
-                    .append(e.get("Event_Name"))
+                    .append(e.get("event_name"))
                     .append(" at ")
-                    .append(e.get("Event_Location"))
+                    .append(e.get("event_location"))
                     .append(" (")
                     .append(formattedStart)
                     .append(")\n");
@@ -222,13 +227,16 @@ public class UserService { // Business logic layer
 
             message.append("\nSee you soon!\n");
 
-            emailService.sendRSVPConfirmation(
-                email,
-                "Your upcoming events",
-                message.toString()
-            );
+            if (message.toString().contains("- ")) {
+                System.out.println("[UserService] Sending email to " + email);
+                emailService.sendRSVPConfirmation(email, "Your upcoming events", message.toString());
+                sentCount++;
+            }
         }
+
+        System.out.println("[UserService] ✅ Finished sending reminders. Total sent: " + sentCount);
     }
+
 
     public List<Map<String, Object>> getEventRecommendationList(int userID) {
         return userRepository.getEventRecommendationList(userID);

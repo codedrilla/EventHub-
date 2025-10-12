@@ -197,72 +197,82 @@ public class UserRepository { // Data access layer
         }
     }
 
+    
     public List<Map<String, Object>> getUpcomingEventAttendeeDetails() {
-        String sql = """
-            SELECT 
-                u.User_Email AS USER_EMAIL,
-                u.User_FirstName AS USER_FirstName,
-                e.Event_Name AS Event_Name,
-                e.Event_StartDateTime AS Event_StartDateTime,
-                e.Event_EndDateTime AS Event_EndDateTime,
-                e.Event_Location AS Event_Location,
-                r.RSVP_ID AS RSVP_ID
-            FROM RSVPs r
-            JOIN Users u ON r.RSVP_Attendee = u.User_ID
-            JOIN Events e ON r.RSVP_Event = e.Event_ID
-            """;
         try {
-            List<Map<String, Object>> results = jdbc.queryForList(sql);
-            System.err.println(results);
+            System.out.println("[UserRepository] Fetching upcoming event attendee details...");
+
+            List<Map<String, Object>> rsvps = jdbc.queryForList("SELECT * FROM rsvps");
+            List<Map<String, Object>> users = jdbc.queryForList("SELECT * FROM users");
+            List<Map<String, Object>> events = jdbc.queryForList("SELECT * FROM events");
+
+            System.out.println("[UserRepository] Loaded RSVPs: " + rsvps.size() +
+                            ", Users: " + users.size() +
+                            ", Events: " + events.size());
+
+            Map<Object, Map<String, Object>> userMap = new HashMap<>();
+            for (Map<String, Object> u : users) userMap.put(u.get("user_id"), u);
+
+            Map<Object, Map<String, Object>> eventMap = new HashMap<>();
+            for (Map<String, Object> e : events) eventMap.put(e.get("event_id"), e);
+
+            long now = System.currentTimeMillis() / 1000;
+            long nextDay = now + 24 * 60 * 60;
+
             Map<String, Map<String, Object>> grouped = new LinkedHashMap<>();
 
-            long now = System.currentTimeMillis() / 1000; // current time in seconds
-            long nextDay = now + 24 * 60 * 60;            // 24 hours later
+            for (Map<String, Object> rsvp : rsvps) {
+                Object eventId = rsvp.get("rsvp_event");
+                Object userId = rsvp.get("rsvp_attendee");
 
-            for (Map<String, Object> row : results) {
-                Object startObj = row.get("Event_StartDateTime");
+                Map<String, Object> event = eventMap.get(eventId);
+                Map<String, Object> user = userMap.get(userId);
+
+                if (event == null || user == null) continue;
+
+                Object startObj = event.get("event_startdatetime");
                 if (startObj == null) continue;
 
                 long startTime;
                 try {
                     startTime = Long.parseLong(startObj.toString());
                 } catch (NumberFormatException e) {
-                    continue; // skip invalid timestamps
+                    continue;
                 }
 
-                // ✅ Filter: only include events starting within the next 24 hours
                 if (startTime < now || startTime > nextDay) continue;
 
-                String email = (String) row.get("USER_EMAIL");
+                String email = (String) user.get("user_email");
 
-                // Create user entry if not exists
                 grouped.computeIfAbsent(email, k -> {
                     Map<String, Object> userData = new HashMap<>();
-                    userData.put("USER_EMAIL", email);
-                    userData.put("USER_FirstName", row.get("USER_FirstName"));
-                    userData.put("Events", new ArrayList<Map<String, Object>>());
+                    userData.put("user_email", email);
+                    userData.put("user_firstname", user.get("user_firstname"));
+                    userData.put("events", new ArrayList<Map<String, Object>>());
                     return userData;
                 });
 
-                // Add event to user's event list
-                List<Map<String, Object>> events = (List<Map<String, Object>>) grouped.get(email).get("Events");
-                events.add(Map.of(
-                    "Event_Name", row.get("Event_Name"),
-                    "Event_StartDateTime", row.get("Event_StartDateTime"),
-                    "Event_EndDateTime", row.get("Event_EndDateTime"),
-                    "Event_Location", row.get("Event_Location"),
-                    "RSVP_ID", row.get("RSVP_ID")
+                List<Map<String, Object>> userEvents = (List<Map<String, Object>>) grouped.get(email).get("events");
+                userEvents.add(Map.of(
+                    "event_name", event.get("event_name"),
+                    "event_startdatetime", event.get("event_startdatetime"),
+                    "event_enddatetime", event.get("event_enddatetime"),
+                    "event_location", event.get("event_location"),
+                    "rsvp_id", rsvp.get("rsvp_id")
                 ));
             }
 
-            // Return as a list (one entry per user)
+            System.out.println("[UserRepository] Grouped users with upcoming events: " + grouped.size());
             return new ArrayList<>(grouped.values());
 
         } catch (Exception ex) {
             ex.printStackTrace();
             return Collections.emptyList();
         }
-    }    public List<String> getEventKeywords(int eventID) {
+    }
+
+
+    public List<String> getEventKeywords(int eventID) {
         String sql = "SELECT \"Event_Keywords\" FROM Events WHERE \"Event_ID\" = ?";
         try {
             String keywords = jdbc.queryForObject(sql, String.class, eventID);

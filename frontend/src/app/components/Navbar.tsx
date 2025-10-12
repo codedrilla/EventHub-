@@ -37,7 +37,7 @@ export default function Navbar() {
       const user = JSON.parse(storedUser);
       axios.get(BASE_URL + "event/recommendations", { params: { id: user.id } })
       .then((response) => {
-        console.log("Recommendation:", response.data);
+        // console.log("Recommendation:", response.data);
         setRecommendedEvent(response.data);
       })
       .catch(err => console.error(err));
@@ -68,7 +68,7 @@ export default function Navbar() {
               // Grab Event Details Given Event IDs
               setHasRSVP(true);
               axios.get(BASE_URL + "event/list", {params: { ids: eventIDs }}).then((response) => {
-                console.log(response.data);
+                // console.log(response.data);
                 setEvents(response.data);
               });
             } else {

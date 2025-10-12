@@ -1,6 +1,6 @@
 /* Header bar */
 .header {
-  background: var(--brand);
+  background-color: #7FBFC8;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -10,7 +10,7 @@
 /* Inner layout (3-column grid: menu | brand | profile) */
 .inner {
   display: grid;
-  grid-template-columns: 40px 1fr 40px;
+  grid-template-columns: 40px 1fr auto;
   align-items: center;
   max-width: 100%;      
   margin: 0 auto;
@@ -43,4 +43,51 @@
   width: auto;
   display: block;
   margin-top: 13px;
+}
+
+
+.rightIcons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+/* Dropdown panel */
+.notifPanel {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  width: 300px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 12px 16px;
+  z-index: 20;
+}
+
+/* Titles & layout */
+.panelTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.simpleList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.emptyHint {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.panelDivider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 10px 0;
 }

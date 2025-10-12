@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Image from 'next/image';
 import styles from '../styles/EventDetailPage.module.css';
+import FeedbackForm from './FeedbackForm';
+
 import { useRouter, useParams } from 'next/navigation';
 import { BASE_URL } from '../page';
 
@@ -218,6 +220,8 @@ export default function EventDetailPage({
 
         </div>
       </section>
+      <FeedbackForm />
+
     </>
   );
 }

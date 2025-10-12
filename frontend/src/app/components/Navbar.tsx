@@ -17,7 +17,8 @@ export default function Navbar() {
   const [userID, setUserID] = useState<number| null>(null);
 
   const [eventID, setEventID] = useState<number[]>([]);
-  const [events, setEvents] = useState<RawEvent>();
+  const [events, setEvents] = useState<RawEvent[]>([]);
+  const [recommendedEvent, setRecommendedEvent] = useState<RawEvent[]>([]);
   const [hasRSVP, setHasRSVP] = useState(false);
 
   
@@ -31,23 +32,31 @@ export default function Navbar() {
         }, 2000)   
   }
 
+  function getRecommendedEvents() {
+    if (userID != null) {
+      console.log("I am here lol")
+      axios.get(BASE_URL + "event/recommendations/" + userID).then((response)=>{
+        console.log("Recommendation:" + response)
+      })
+    }
+
+  }
+
   async function handleGetMyRSVP() {
     if (userID != null) {
       try {
         // Grab Event IDs
         const eventIDRes = await axios.get(`${BASE_URL}rsvp/user/${userID}`);
-        const eventids: number[] = eventIDRes.data.RSVP_Event;
-        setEventID(eventids);
+        const eventIDs: number[] = eventIDRes.data.RSVP_Event;
+        setEventID(eventIDs);
 
-        // console.log("These are the event ids: " + eventids);
-
-        if (eventids && eventids.length > 0) {
+        if (eventIDs && eventIDs.length > 0) {
           // Grab Event Details Given Event IDs
           setHasRSVP(true);
-          axios.get(`http://localhost:8080/api/event?id=${eventids.at(0)}`).then((response)=>{
-            console.log(response)
+          axios.get(BASE_URL + "event/list", {params: { ids: eventIDs },}).then((response) => {
+            console.log(response.data);
             setEvents(response.data)
-           });
+          });
 
         } else {
             setHasRSVP(false);
@@ -59,15 +68,29 @@ export default function Navbar() {
     }
   }
 
+  async function onNotificationClick() {
+    if (!open) {
+      await handleGetMyRSVP();
+    }
+    setOpen(prev => !prev);
+  }
+
   useEffect(()=>{
     const storedUser = sessionStorage.getItem("userData");
     if (storedUser != null) {
        const user = JSON.parse(storedUser);
        setIsLoggedIn(true);
        setUserID(user.id);
+      //  getRecommendedEvents();
     } 
   },[])
-  
+
+  // Fetching rsvps upon user.id setup
+  useEffect(() => {
+    if (userID !== null) {
+      handleGetMyRSVP();
+    }
+}, [userID]);
 
   return (
     <header className={styles.header}>
@@ -102,7 +125,7 @@ export default function Navbar() {
           <button
             aria-label="Notifications"
             className={styles.iconBtn}
-            onClick={()=>{setOpen(!open); handleGetMyRSVP()}}
+            onClick={()=>onNotificationClick()}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -147,10 +170,16 @@ export default function Navbar() {
                 <li className={styles.emptyHint}>
                   {isLoggedIn ? 
                     <div>
-                      {hasRSVP ? <div>{events?.Event_Name}, {events?.Event_Location}</div> : <div>You Have not RSVP'd to an Event</div>}
-                        
+                      {hasRSVP ? 
+                        <div className="flex flex-col overflow-y-auto">
+                          {events.map((e:RawEvent, i:number)=>(
+                            <div key={i}>{e?.Event_Name}, {e?.Event_Location}</div> 
+                          ))}
+                        </div> 
+                        : 
+                        <div>You Have not RSVP'd to an Event</div>}
                     </div> 
-                    : 
+                     : 
                     <div>Please Login First</div>}
                 </li>
               </ul>
@@ -160,6 +189,14 @@ export default function Navbar() {
               <h4 className={styles.panelTitle}>My Recommendations</h4>
               <ul className={styles.simpleList}>
                 <li className={styles.emptyHint}>
+                  {hasRSVP ? 
+                    <div className="flex flex-col overflow-y-auto">
+                          {recommendedEvent.map((e:RawEvent, i:number)=>(
+                            <div key={i}>{e?.Event_Name}, {e?.Event_Location}</div> 
+                          ))}
+                        </div> 
+                  : 
+                  <div>No Recommendations.</div>}
                 </li>
               </ul>
             </div>

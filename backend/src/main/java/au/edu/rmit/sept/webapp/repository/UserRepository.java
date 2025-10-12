@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.stream.Collectors;
-
+import java.util.LinkedHashMap;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -196,6 +196,81 @@ public class UserRepository { // Data access layer
             return null;
         }
     }
+
+    
+    public List<Map<String, Object>> getUpcomingEventAttendeeDetails() {
+        try {
+            System.out.println("[UserRepository] Fetching upcoming event attendee details...");
+
+            List<Map<String, Object>> rsvps = jdbc.queryForList("SELECT * FROM rsvps");
+            List<Map<String, Object>> users = jdbc.queryForList("SELECT * FROM users");
+            List<Map<String, Object>> events = jdbc.queryForList("SELECT * FROM events");
+
+            System.out.println("[UserRepository] Loaded RSVPs: " + rsvps.size() +
+                            ", Users: " + users.size() +
+                            ", Events: " + events.size());
+
+            Map<Object, Map<String, Object>> userMap = new HashMap<>();
+            for (Map<String, Object> u : users) userMap.put(u.get("user_id"), u);
+
+            Map<Object, Map<String, Object>> eventMap = new HashMap<>();
+            for (Map<String, Object> e : events) eventMap.put(e.get("event_id"), e);
+
+            long now = System.currentTimeMillis() / 1000;
+            long nextDay = now + 24 * 60 * 60;
+
+            Map<String, Map<String, Object>> grouped = new LinkedHashMap<>();
+
+            for (Map<String, Object> rsvp : rsvps) {
+                Object eventId = rsvp.get("rsvp_event");
+                Object userId = rsvp.get("rsvp_attendee");
+
+                Map<String, Object> event = eventMap.get(eventId);
+                Map<String, Object> user = userMap.get(userId);
+
+                if (event == null || user == null) continue;
+
+                Object startObj = event.get("event_startdatetime");
+                if (startObj == null) continue;
+
+                long startTime;
+                try {
+                    startTime = Long.parseLong(startObj.toString());
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+
+                if (startTime < now || startTime > nextDay) continue;
+
+                String email = (String) user.get("user_email");
+
+                grouped.computeIfAbsent(email, k -> {
+                    Map<String, Object> userData = new HashMap<>();
+                    userData.put("user_email", email);
+                    userData.put("user_firstname", user.get("user_firstname"));
+                    userData.put("events", new ArrayList<Map<String, Object>>());
+                    return userData;
+                });
+
+                List<Map<String, Object>> userEvents = (List<Map<String, Object>>) grouped.get(email).get("events");
+                userEvents.add(Map.of(
+                    "event_name", event.get("event_name"),
+                    "event_startdatetime", event.get("event_startdatetime"),
+                    "event_enddatetime", event.get("event_enddatetime"),
+                    "event_location", event.get("event_location"),
+                    "rsvp_id", rsvp.get("rsvp_id")
+                ));
+            }
+
+            System.out.println("[UserRepository] Grouped users with upcoming events: " + grouped.size());
+            return new ArrayList<>(grouped.values());
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
 
     public List<String> getEventKeywords(int eventID) {
         String sql = "SELECT \"Event_Keywords\" FROM Events WHERE \"Event_ID\" = ?";

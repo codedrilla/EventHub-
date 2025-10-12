@@ -12,17 +12,24 @@ import java.util.Map;
 import java.io.IOException;
 import java.sql.*;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Service
 public class UserService { // Business logic layer
     private final UserRepository userRepository;
     private final JdbcTemplate jdbc;
+
+    @Autowired
+    private EmailService emailService;
+
     @Autowired
     public UserService(UserRepository userRepository,JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.jdbc = jdbcTemplate;
     }
-
 
     public int createEvent(String name, String startDate, String startTime, String endDate, String endTime, String desc, int organiserID, String category, List<String> keywords, String location, int capacity) {
         int eventID = userRepository.createEvent(name, startDate, startTime, endDate, endTime, desc, organiserID, category, keywords, location, capacity);
@@ -169,6 +176,67 @@ public class UserService { // Business logic layer
     public List<Map<String, Object>> getEventsByOrganiser(int organiserID) {
         return userRepository.getEventsByOrganiser(organiserID);
     }
+
+    @Scheduled(cron = "0 */2 * * * *", zone = "Australia/Melbourne")
+    public void sendEventReminders() {
+        System.out.println("[UserService] Running scheduled event reminder task...");
+
+        List<Map<String, Object>> attendees = userRepository.getUpcomingEventAttendeeDetails();
+        System.out.println("[UserService] Attendees fetched: " + (attendees == null ? 0 : attendees.size()));
+
+        if (attendees == null || attendees.isEmpty()) {
+            System.out.println("[UserService] No attendees found. Exiting.");
+            return;
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                .withZone(ZoneId.of("Australia/Melbourne"));
+
+        int sentCount = 0;
+
+        for (Map<String, Object> user : attendees) {
+            String email = (String) user.get("user_email");
+            String firstName = (String) user.get("user_firstname");
+            List<Map<String, Object>> events = (List<Map<String, Object>>) user.get("events");
+
+            if (email == null || events == null || events.isEmpty()) continue;
+
+            System.out.println("[UserService] Preparing reminder for: " + email + " (" + events.size() + " events)");
+
+            StringBuilder message = new StringBuilder();
+            message.append("Hi ").append(firstName).append(",\n\n")
+                .append("Here are your upcoming events:\n");
+
+            for (Map<String, Object> e : events) {
+                Object startObj = e.get("event_startdatetime");
+                String formattedStart = "(unknown time)";
+                if (startObj != null) {
+                    try {
+                        long unixSeconds = Long.parseLong(startObj.toString());
+                        formattedStart = formatter.format(Instant.ofEpochSecond(unixSeconds));
+                    } catch (NumberFormatException ignored) {}
+                }
+                message.append("- ")
+                    .append(e.get("event_name"))
+                    .append(" at ")
+                    .append(e.get("event_location"))
+                    .append(" (")
+                    .append(formattedStart)
+                    .append(")\n");
+            }
+
+            message.append("\nSee you soon!\n");
+
+            if (message.toString().contains("- ")) {
+                System.out.println("[UserService] Sending email to " + email);
+                emailService.sendRSVPConfirmation(email, "Your upcoming events", message.toString());
+                sentCount++;
+            }
+        }
+
+        System.out.println("[UserService] ✅ Finished sending reminders. Total sent: " + sentCount);
+    }
+
 
     public List<Map<String, Object>> getEventRecommendationList(int userID) {
         return userRepository.getEventRecommendationList(userID);

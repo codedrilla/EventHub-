@@ -5,9 +5,11 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 // temporary change to test back end CI
 @SpringBootApplication
+@EnableScheduling
 public class WebappApplication {
 
     public static void main(String[] args) { // Main Spring Boot entry point

@@ -1,8 +1,13 @@
-package au.edu.rmit.sept.webapp.resources;
+package au.edu.rmit.sept.webapp.model;
 
-public class AttendeeAddRequest {
+public class RSVPDTO {
     private int userID;
     private int eventID;
+    private int RSVPID;
+
+    public int getRSVPID() {
+        return RSVPID;
+    }
 
     public int getUserID() {
         return userID;

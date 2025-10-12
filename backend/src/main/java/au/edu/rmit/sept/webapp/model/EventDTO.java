@@ -1,19 +1,56 @@
-package au.edu.rmit.sept.webapp.resources;
+package au.edu.rmit.sept.webapp.model;
 
 import java.util.List;
 
-public class EventCreateRequest {
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+public class EventDTO {
+    @NotBlank
     private String name;
+
+    @NotBlank
     private String startDate;
+
+    @NotBlank
     private String startTime;
+
+    @NotBlank
     private String endDate;
+
+    @NotBlank
     private String endTime;
+
+    @NotBlank
     private String desc;
+
+    @NotBlank
     private int organiserID;
+
+    @NotBlank
     private String category;
+
+    @NotNull
     private List<String> keywords;
+
+    @NotBlank
     private String location;
+
+
+    @Min(1)
+    @NotNull
     private int capacity;
+
+    private int id;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public int getCapacity() {
         return this.capacity;

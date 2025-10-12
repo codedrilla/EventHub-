@@ -193,7 +193,7 @@ export default function Navbar() {
                   {hasRSVP ? 
                     <div className="flex flex-col overflow-y-auto">
                           {recommendedEvent.map((e:RawEvent, i:number)=>(
-                            <div key={i}>{e?.Event_Name}, {e?.Event_Location}</div> 
+                            <div key={i}>{e?.Event_Name}</div> 
                           ))}
                         </div> 
                   : 

@@ -123,8 +123,8 @@ export default function EventDetailPage({
     // At this point we know all checks have been clear so for immediate UI update set has rsvp to be true
     setHasRSVP(true)
     axios
-      .post('http://localhost:8080/api/rsvp/create', requestBody)
-      .then(() =>{setHasRSVP(true)})
+      .post(`${BASE_URL}rsvp/create`, requestBody)
+      .then(() => setHasRSVP(true))
       .catch((error) => console.log(error?.response));
   };
 
@@ -139,7 +139,7 @@ export default function EventDetailPage({
 
     const requestBody = { userID: userData.id, eventID: id };
     axios
-      .post('http://localhost:8080/api/rsvp/check', requestBody)
+      .post(`${BASE_URL}rsvp/check`, requestBody)
       .then((response) => setHasRSVP(response.data))
       .catch((error) => {
         if (error?.response?.data?.error === 'ALREADY_RSVPED') {

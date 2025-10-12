@@ -1,6 +1,7 @@
 // app/events/[id]/page.tsx
 import { RawEvent } from "@/app/page";
 import EventDetailPage, { EventDetailProps } from "../../components/EventDetailPage";
+import { BASE_URL } from "../../page";
 
 
 export default async function EventDetailRoute({

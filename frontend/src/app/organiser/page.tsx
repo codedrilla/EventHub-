@@ -241,6 +241,61 @@ export default function OrganiserPage() {
 
   },[])
 
+  const exportSingleEventToCSV = async (event: Event) => {
+    if (!event?.id) {
+      alert("Invalid event selected.");
+      return;
+    }
+
+    try {
+      // Fetch RSVP attendee IDs
+      const rsvpRes = await axios.get(`${BASE_URL}rsvp/event/${event.id}`);
+      const rsvpData = rsvpRes.data;
+
+      const attendeeIds: number[] = rsvpData?.RSVP_Attendee || [];
+      if (attendeeIds.length === 0) {
+        alert("No RSVPs found for this event.");
+        return;
+      }
+
+      // Fetch each user’s data
+      const users = await Promise.all(
+        attendeeIds.map(async (userId: number) => {
+          const userRes = await axios.get(`${BASE_URL}user/${userId}`);
+          return userRes.data;
+        })
+      );
+
+      // Build attendee CSV (no quotes)
+      const headers = ["ID", "Email", "First Name", "Last Name", "Type"];
+      const rows = users.map((u: any) => [
+        u.id,
+        u.email,
+        u.firstName,
+        u.lastName,
+        u.type,
+      ]);
+
+      const csvContent = [
+        headers.join(","),        // Header row
+        ...rows.map(r => r.join(",")), // Data rows
+      ].join("\n");
+
+      // Trigger download
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${event.name.replace(/\s+/g, "_")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+    } catch (err) {
+      console.error("Error exporting attendees:", err);
+      alert("Error exporting attendee list. Check console for details.");
+    }
+  };
+
   return (
     <div className='relative h-full w-full bg-white flex flex-col items-center gap-10 justify-center'>
       
@@ -440,19 +495,37 @@ export default function OrganiserPage() {
       {/* Organizers Events Display */}
       <div className='flex flex-col w-1/2 h-full'>
         <div className='w-full h-full flex flex-wrap p-2 items-center gap-10 overflow-y-auto'>
-          {organiserEvents !== undefined && organiserEvents.map((e:Event,i:number) => (
+          {organiserEvents !== undefined && organiserEvents.map((e: Event, i: number) => (
             <div key={i} className='flex flex-col w-[45%] h-fit shrink-0 grow-0 items-center justify-center gap-2'>
+              
               {/* EventCard */}
               <div className='flex flex-col w-full h-full'>
                 <EventCard e={e} />
               </div>
 
-              {/* buttons container */}
+              {/* Buttons container */}
               <div className="flex flex-col w-full h-fit gap-1 items-center">
-                <button onClick ={()=>{setEditOn(true); setEditID(e.id); setInputKeywords(e.keywords); setFormData(e); setFormPopUp(true)}} className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'>Edit</button>
+                {/* Edit */}
+                <button 
+                  onClick={() => { setEditOn(true); setEditID(e.id); setInputKeywords(e.keywords); setFormData(e); setFormPopUp(true) }} 
+                  className='cursor-pointer bg-[#133336] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'
+                >
+                  Edit
+                </button>
+
+                {/* Export as CSV */}
                 <button
-                  onClick={() => {setDeletePopUp(true); setDeleteID(e.id)}}
-                  className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'>
+                  onClick={() => exportSingleEventToCSV(e)}
+                  className='cursor-pointer bg-[#007B83] hover:bg-[#4C7C7E] rounded-full text-white w-full text-center py-1 font-bold pb-2'
+                >
+                  Export as CSV
+                </button>
+
+                {/* Delete */}
+                <button
+                  onClick={() => { setDeletePopUp(true); setDeleteID(e.id) }}
+                  className='flex cursor-pointer text-center bg-red-700 hover:bg-red-800 rounded-full justify-center items-center px-2 font-bold text-white w-2/3 h-8'
+                >
                   Delete
                 </button>
               </div>
@@ -473,12 +546,13 @@ export default function OrganiserPage() {
             </p>
 
             <div className='flex gap-10 text-white'>
-              <button onClick = {handleDeleteEvent}className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
+              <button onClick={handleDeleteEvent} className='bg-red-900 px-5 py-2 rounded-full cursor-pointer'>Yes</button>
               <button onClick={() => { setDeletePopUp(false) }} className='bg-[#133336] px-5 py-2 rounded-full cursor-pointer'>No</button>
             </div>
           </div>
         </div>
       )}
+
     </div>
   )
 }

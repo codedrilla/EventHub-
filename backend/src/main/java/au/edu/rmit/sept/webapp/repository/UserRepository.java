@@ -406,4 +406,14 @@ public class UserRepository { // Data access layer
         int rowsUpdated = jdbc.update(sql, feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
         return rowsUpdated > 0;
     }
+
+
+    public List<Map<String, Object>> getEventFeedback(int eventID) {
+        String sql = "SELECT * FROM Feedback WHERE \"Feedback_Event\" = ?";
+        try {
+            return jdbc.queryForList(sql, eventID);
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

@@ -409,6 +409,33 @@ public class UserController { //Web layer (handles HTTP requests)
         }
     }
 
+    @GetMapping("/event/feedback/{id}")
+    public ResponseEntity<?> getEventFeedback(@PathVariable("id") int eventID) {
+        List<Map<String, Object>> feedbackList = userService.getEventFeedback(eventID);
+        if (feedbackList == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "FAILED TO RETRIEVE EVENT FEEDBACK"));
+        }
+        if (feedbackList.size() < 1) {
+            return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(Map.of("error", "NO FEEDBACK FOR THE PROVIDED EVENT"));
+        }
+        List<FeedbackDTO> feedbackDTOs = feedbackList.stream().map(feedback ->
+            new FeedbackDTO(
+                (int) feedback.get("Feedback_ID"),
+                (int) feedback.get("Feedback_Event"),
+                ((Number) feedback.get("Feedback_Rating")).shortValue(),
+                (String) feedback.get("Feedback_Comment"),
+                (int) feedback.get("Feedback_User")
+            )
+        ).toList();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(feedbackDTOs);   
+    }
+
 
     @PutMapping("/event/edit/{id}")
     public ResponseEntity<Map<String, Object>> editEvent(@PathVariable("id") int eventID, @RequestBody EventDTO eventRequest) {

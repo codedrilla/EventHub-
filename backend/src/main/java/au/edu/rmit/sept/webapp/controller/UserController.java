@@ -26,6 +26,7 @@ import au.edu.rmit.sept.webapp.model.UserDTO;
 import au.edu.rmit.sept.webapp.model.UserResponseDTO;
 import au.edu.rmit.sept.webapp.repository.UserRepository;
 import au.edu.rmit.sept.webapp.model.EventDTO;
+import au.edu.rmit.sept.webapp.model.FeedbackDTO;
 import au.edu.rmit.sept.webapp.model.LoginDTO;
 import au.edu.rmit.sept.webapp.model.EventReturnDTO;
 
@@ -320,6 +321,23 @@ public class UserController { //Web layer (handles HTTP requests)
                 .body(response);
     }
 
+    @GetMapping("/user/list")
+    public ResponseEntity<?> getListOfUsers(@RequestParam("ids") List<Integer> userIDs) {
+        List<UserResponseDTO> usersList = new java.util.ArrayList<>();
+        for (int ID : userIDs) {
+            Map<String, Object> user = userService.getUserByID(ID);
+            usersList.add(new UserResponseDTO(ID, (String)user.get("User_Email"), (String)user.get("User_FirstName"), (String)user.get("User_Surname"), (int)user.get("User_Type")));
+        }
+        if (usersList == null || usersList.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(List.of(Map.of("error", "NO USERS FOUND")));
+        }
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(usersList);
+    }
+
 
     @GetMapping("/users")
     public ResponseEntity<?> getAllUsers() { //admin only function, need to return sensitive fields
@@ -407,7 +425,57 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
 
+    @PostMapping("/feedback")
+    public ResponseEntity<?> submitFeedback(@RequestBody FeedbackDTO feedbackRequest) {
+        try {
+            boolean success = userService.submitFeedback(
+                feedbackRequest.getFeedbackEvent(),
+                feedbackRequest.getFeedbackRating(),
+                feedbackRequest.getFeedbackComment(),
+                feedbackRequest.getFeedbackUser()
+            );
+            if (success) {
+                return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(Map.of("success", "FEEDBACK SUBMITTED"));
+            } else {
+                return ResponseEntity
+                    .status(HttpStatus.NOT_ACCEPTABLE)
+                    .body(Map.of("error", "INVALID_FEEDBACK_DATA"));
+            }
+        } catch (Exception e) {
+            return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", "FAILED_TO_SUBMIT_FEEDBACK"));
+        }
+    }
 
+    @GetMapping("/event/feedback/{id}")
+    public ResponseEntity<?> getEventFeedback(@PathVariable("id") int eventID) {
+        List<Map<String, Object>> feedbackList = userService.getEventFeedback(eventID);
+        if (feedbackList == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "FAILED TO RETRIEVE EVENT FEEDBACK"));
+        }
+        if (feedbackList.size() < 1) {
+            return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(Map.of("error", "NO FEEDBACK FOR THE PROVIDED EVENT"));
+        }
+        List<FeedbackDTO> feedbackDTOs = feedbackList.stream().map(feedback ->
+            new FeedbackDTO(
+                (int) feedback.get("Feedback_ID"),
+                (int) feedback.get("Feedback_Event"),
+                ((Number) feedback.get("Feedback_Rating")).shortValue(),
+                (String) feedback.get("Feedback_Comment"),
+                (int) feedback.get("Feedback_User")
+            )
+        ).toList();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(feedbackDTOs);   
+    }
 
 
     @PutMapping("/event/edit/{id}")

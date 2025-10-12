@@ -27,6 +27,7 @@ import au.edu.rmit.sept.webapp.model.UserResponseDTO;
 import au.edu.rmit.sept.webapp.repository.UserRepository;
 import au.edu.rmit.sept.webapp.model.EventDTO;
 import au.edu.rmit.sept.webapp.model.LoginDTO;
+import au.edu.rmit.sept.webapp.model.EventReturnDTO;
 
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -222,10 +223,11 @@ public class UserController { //Web layer (handles HTTP requests)
 
     @GetMapping("/event/list")
     public ResponseEntity<?> getListOfEvents(@RequestParam("ids") List<Integer> eventIDs) {
-        List<EventDTO> events = new java.util.ArrayList<>();
+        List<EventReturnDTO> events = new java.util.ArrayList<>();
         for (Integer ID : eventIDs) {
             Map<String, Object> event = userService.getEventByID(ID);
-            events.add(new EventDTO(
+            System.out.println(event);
+            events.add(new EventReturnDTO(
                 (int)ID, 
                 (String)event.get("Event_Name"), 
                 (String)event.get("Event_StartDate"), 
@@ -233,9 +235,9 @@ public class UserController { //Web layer (handles HTTP requests)
                 (String)event.get("Event_EndDate"), 
                 (String)event.get("Event_EndTime"), 
                 (String)event.get("Event_Desc"), 
-                (int)event.get("Organiser_ID"), 
+                (int)event.get("Event_OrganiserID"), 
                 (String)event.get("Event_Category"), 
-                (List<String>)event.get("Event_Keywords"), 
+                (String)event.get("Event_Keywords"), 
                 (String)event.get("Event_Location"), 
                 (int)event.get("Event_Capacity")));
             if (ID < 0) {

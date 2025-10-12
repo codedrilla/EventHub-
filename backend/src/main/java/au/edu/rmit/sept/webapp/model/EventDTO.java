@@ -34,6 +34,7 @@ public class EventDTO {
     @NotNull
     private List<String> keywords;
 
+
     @NotBlank
     private String location;
 

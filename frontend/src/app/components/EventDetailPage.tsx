@@ -5,8 +5,6 @@ import axios from 'axios';
 import Image from 'next/image';
 import styles from '../styles/EventDetailPage.module.css';
 import { useRouter, useParams } from 'next/navigation';
-import FeedbackForm from './FeedbackForm';
-
 import { BASE_URL } from '../page';
 import FeedbackForm from './FeedbackForm';
 
@@ -222,7 +220,7 @@ export default function EventDetailPage({
 
         </div>
       </section>
-      <FeedbackForm />
+      <FeedbackForm eventID={Number(id)} />
 
     </>
   );

@@ -3,8 +3,76 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
-export default function FilterButton() {
+type FilterButtonProps = {
+  onFilter: (filters: {
+    startDate?: string;
+    endDate?: string;
+    category?: string;
+    keywords?: string[];
+  }) => void;
+};
+
+const CATEGORY_OPTIONS = [
+  "Technology",
+  "Music",
+  "Career",
+  "Health & Wellness",
+  "Outdoor Activities",
+  "Education",
+  "Travel",
+  "Food",
+  "Arts",
+];
+
+const KEYWORD_OPTIONS = [
+  "Conference",
+  "Sports",
+  "Workshop",
+  "Seminar",
+  "Meetup",
+  "Networking",
+  "Panel Discussion",
+  "Fireside Chat",
+  "Q&A Session",
+  "Exhibition",
+  "Launch Event",
+  "Fundraiser",
+  "Party",
+  "Festival",
+  "Hackathon",
+  "Webinar",
+  "Competition",
+  "Tournament",
+];
+
+export default function FilterButton({ onFilter }: FilterButtonProps) {
   const [open, setOpen] = useState(false);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [category, setCategory] = useState('');
+  const [keywords, setKeywords] = useState<string[]>([]);
+
+  const toggleKeyword = (keyword: string) => {
+    setKeywords((prev) =>
+      prev.includes(keyword)
+        ? prev.filter((k) => k !== keyword)
+        : [...prev, keyword]
+    );
+  };
+
+  const handleSubmit = () => {
+    onFilter({ startDate, endDate, category, keywords });
+    setOpen(false);
+  };
+
+  const handleReset = () => {
+    setStartDate('');
+    setEndDate('');
+    setCategory('');
+    setKeywords([]);
+    onFilter({});
+    setOpen(false);
+  };
 
   return (
     <>
@@ -22,7 +90,6 @@ export default function FilterButton() {
           stroke="#334155"
           strokeWidth="2"
           strokeLinecap="round"
-          aria-hidden="true"
         >
           <path d="M3 5h18M6 12h12M10 19h4" />
         </svg>
@@ -36,96 +103,127 @@ export default function FilterButton() {
               if (e.target === e.currentTarget) setOpen(false);
             }}
           >
-            <div className="w-[92%] max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-              <div className="relative mb-5">
-                <h2 className="text-center text-2xl font-extrabold text-slate-900">
-                  Search an event
+            <div className="w-[92%] max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+              {/* Header */}
+              <div className="relative mb-4">
+                <h2 className="text-center text-xl font-bold text-slate-900">
+                  Search Events
                 </h2>
                 <button
                   aria-label="Close filter"
                   onClick={() => setOpen(false)}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-xl text-slate-500 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-lg text-slate-500 hover:text-slate-700"
                 >
                   ✕
                 </button>
               </div>
 
-              <form className="flex flex-col items-center text-center space-y-5 w-full mx-auto">
-                {/* Date */}
-                <div className="w-[320px] flex flex-col items-center">
-                  <label className="mb-2 text-base font-medium text-slate-900">
-                    Date
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit();
+                }}
+                className="flex flex-col items-center text-center space-y-4 w-full mx-auto"
+              >
+                {/* Date Range */}
+                <div className="w-full flex flex-col items-center space-y-2">
+                  <label className="text-base font-medium text-slate-900">
+                    Start Date Range
                   </label>
-                  <div className="w-[320px] h-14 rounded-xl bg-[#0f4c4c] shadow-md ring-1 ring-slate-200 flex items-center">
+                  <div className="flex gap-2 w-full justify-center">
                     <input
                       type="date"
-                      className="w-full h-full bg-transparent text-white placeholder-white/70 outline-none px-4 [appearance:none] [-webkit-appearance:none] [-moz-appearance:none]"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="w-1/2 h-12 rounded-lg bg-[#0f4c4c] text-white outline-none px-3"
+                      placeholder="Start"
+                    />
+                    <input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="w-1/2 h-12 rounded-lg bg-[#0f4c4c] text-white outline-none px-3"
+                      placeholder="End"
                     />
                   </div>
                 </div>
 
                 {/* Category */}
-                <div className="w-[320px] flex flex-col items-center">
-                  <label className="mb-2 text-base font-medium text-slate-900">
+                <div className="w-full flex flex-col items-center space-y-1">
+                  <label className="text-base font-medium text-slate-900">
                     Category
                   </label>
-                  <div className="relative w-[320px] h-14">
-                    <div className="w-full h-full rounded-xl bg-[#0f4c4c] shadow-md ring-1 ring-slate-200 flex items-center">
-                      <select
-                        defaultValue=""
-                        className="w-full h-full bg-transparent text-white outline-none pr-10 pl-4
-                                   [appearance:none] [-webkit-appearance:none] [-moz-appearance:none]
-                                   [&>option]:bg-[#0f4c4c] [&>option]:text-white"
-                      >
-                        <option value="">Any</option>
-                        <option>Technology & Innovation</option>
-                        <option>Music & Performing Arts</option>
-                        <option>Career & Professional Growth</option>
-                        <option>Health & Wellness</option>
-                        <option>Food & Drink</option>
-                        <option>Sports & Outdoor Activities</option>
-                        <option>Arts & Culture</option>
-                        <option>Social & Community</option>
-                        <option>Education & Learning</option>
-                        <option>Travel & Adventure</option>
-                      </select>
-                    </div>
+                  <div className="relative w-full">
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="w-full h-12 rounded-lg bg-[#0f4c4c] text-white outline-none pl-4 pr-8
+                                 [appearance:none] [&>option]:bg-[#0f4c4c] [&>option]:text-white"
+                    >
+                      <option value="">Any</option>
+                      {CATEGORY_OPTIONS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
                     <svg
-                      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"
-                      width="18"
-                      height="18"
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                      width="16"
+                      height="16"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="white"
                       strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
                     >
                       <path d="m6 9 6 6 6-6" />
                     </svg>
                   </div>
                 </div>
 
-                {/* Keyword */}
-                <div className="w-[320px] flex flex-col items-center">
-                  <label className="mb-2 text-base font-medium text-slate-900">
-                    Keyword
+                {/* Keywords */}
+                <div className="w-full flex flex-col items-center space-y-2">
+                  <label className="text-base font-medium text-slate-900">
+                    Keywords
                   </label>
-                  <div className="w-[320px] h-14 rounded-xl bg-[#0f4c4c] shadow-md ring-1 ring-slate-200 flex items-center">
-                    <input
-                      type="text"
-                      placeholder="e.g. badminton"
-                      className="w-full h-full bg-transparent text-white placeholder-white/70 outline-none px-4"
-                    />
+                  <div className="flex flex-wrap gap-1.5 justify-center max-h-[120px] overflow-y-auto p-1">
+                    {KEYWORD_OPTIONS.map((k) => {
+                      const isSelected = keywords.includes(k);
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => toggleKeyword(k)}
+                          className={`px-2.5 py-1 rounded-full border text-xs font-medium transition
+                            ${
+                              isSelected
+                                ? 'bg-[#2f8b8b] text-white border-[#2f8b8b]'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                        >
+                          {k}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="mt-10 w-[320px] h-14 rounded-lg bg-[#2f8b8b] text-lg font-semibold text-white transition hover:scale-[1.03]"
-                >
-                  Search
-                </button>
+                {/* Buttons */}
+                <div className="flex flex-col gap-2 mt-5 w-full">
+                  <button
+                    type="submit"
+                    className="h-12 rounded-lg bg-[#2f8b8b] text-base font-semibold text-white hover:scale-[1.03] transition"
+                  >
+                    Apply Filters
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="h-12 rounded-lg bg-slate-200 text-base font-semibold text-slate-700 hover:bg-slate-300 transition"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
               </form>
             </div>
           </div>,
@@ -134,5 +232,3 @@ export default function FilterButton() {
     </>
   );
 }
-
-

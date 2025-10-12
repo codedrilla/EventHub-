@@ -390,7 +390,7 @@ public class UserRepository { // Data access layer
     }
 
     public boolean banUser(int userID) {
-        String sql = "INSERT INTO Bans (Ban_Email) VALUES (?)";
+        String sql = "INSERT INTO Bans (\"Ban_Email\") VALUES (?)";
         Map<String, Object> user = this.getUserByID(userID);
         if (user == null || !user.containsKey("User_Email")) {
             return false;
@@ -398,5 +398,22 @@ public class UserRepository { // Data access layer
         String email = (String) user.get("User_Email");
         int rowsUpdated = jdbc.update(sql, email);
         return rowsUpdated > 0;
+    }
+
+
+    public boolean submitFeedback(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
+        String sql = "INSERT INTO Feedback (\"Feedback_Event\", \"Feedback_Rating\", \"Feedback_Comment\", \"Feedback_User\") VALUES (?, ?, ?, ?)";
+        int rowsUpdated = jdbc.update(sql, feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
+        return rowsUpdated > 0;
+    }
+
+
+    public List<Map<String, Object>> getEventFeedback(int eventID) {
+        String sql = "SELECT * FROM Feedback WHERE \"Feedback_Event\" = ?";
+        try {
+            return jdbc.queryForList(sql, eventID);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

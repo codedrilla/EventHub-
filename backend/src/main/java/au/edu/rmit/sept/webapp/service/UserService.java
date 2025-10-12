@@ -117,7 +117,7 @@ public class UserService { // Business logic layer
         }
 
         try {
-            String checkBanned = "SELECT * FROM Bans WHERE Ban_Email = ?";
+            String checkBanned = "SELECT * FROM Bans WHERE \"Ban_Email\" = ?";
             if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
                 return -4;
             }
@@ -143,7 +143,7 @@ public class UserService { // Business logic layer
         }
 
         try {
-            String checkBanned = "SELECT * FROM Bans WHERE Ban_Email = ?";
+            String checkBanned = "SELECT * FROM Bans WHERE \"Ban_Email\" = ?";
             if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
                 return -4;
             }

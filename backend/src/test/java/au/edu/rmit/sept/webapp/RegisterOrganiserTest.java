@@ -29,8 +29,8 @@ public class RegisterOrganiserTest {
                 // Act & Assert
                 mockMvc.perform(post("/api/register/organiser")
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"firstname\":\"Oliver\",\"lastname\":\"Brown\",\"email\":\"" + email
-                                                + "\",\"password\":\"strongpass\"}"))
+                                .content("{\"firstname\":\"Oliver\",\"lastname\":\"Brown\",\"email\":\"" 
+                                        + email + "\",\"password\":\"strongpass\"}"))
                                 .andExpect(status().isCreated())
                                 .andExpect(jsonPath("$.email").value(email))
                                 .andExpect(jsonPath("$.firstName").value("Oliver"))

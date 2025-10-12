@@ -50,7 +50,7 @@ export default async function EventDetailRoute({
   // --- 2) Numeric IDs: fetch from backend ---
   if (/^\d+$/.test(id)) {
     const res = await fetch(
-      `http://localhost:8080/api/event?id=${encodeURIComponent(id)}`,
+      `http://backend:8080/api/event?id=${encodeURIComponent(id)}`,
       { next: { revalidate: 60 } }
     );
 

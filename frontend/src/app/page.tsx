@@ -5,7 +5,7 @@ import axios from "axios";
 import EventCard, { Event } from "./components/EventCard";
 import FilterButton from "./components/FilterButton";
 
-export const BASE_URL = "http://localhost:8080/api/";
+export const BASE_URL = "http://backend:8080/api/";
 
 export type RawEvent = {
   Event_ID: number,

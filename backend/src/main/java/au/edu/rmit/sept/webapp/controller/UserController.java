@@ -223,23 +223,10 @@ public class UserController { //Web layer (handles HTTP requests)
 
     @GetMapping("/event/list")
     public ResponseEntity<?> getListOfEvents(@RequestParam("ids") List<Integer> eventIDs) {
-        List<EventReturnDTO> events = new java.util.ArrayList<>();
+        List<Map<String,Object>> events = new java.util.ArrayList<>();
         for (Integer ID : eventIDs) {
             Map<String, Object> event = userService.getEventByID(ID);
-            System.out.println(event);
-            events.add(new EventReturnDTO(
-                (int)ID, 
-                (String)event.get("Event_Name"), 
-                (String)event.get("Event_StartDate"), 
-                (String)event.get("Event_StartTime"), 
-                (String)event.get("Event_EndDate"), 
-                (String)event.get("Event_EndTime"), 
-                (String)event.get("Event_Desc"), 
-                (int)event.get("Event_OrganiserID"), 
-                (String)event.get("Event_Category"), 
-                (String)event.get("Event_Keywords"), 
-                (String)event.get("Event_Location"), 
-                (int)event.get("Event_Capacity")));
+            events.add(event);
             if (ID < 0) {
                 return ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)

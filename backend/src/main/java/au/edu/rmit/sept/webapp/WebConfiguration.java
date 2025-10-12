@@ -14,7 +14,7 @@ public class WebConfiguration {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")      // apply to all endpoints
-                        .allowedOrigins("*")    // allow any origin
+                        .allowedOriginPatterns("*")    // allow any origin
                         .allowedMethods("*")    // allow all HTTP methods
                         .allowedHeaders("*");   // allow all headers
             }

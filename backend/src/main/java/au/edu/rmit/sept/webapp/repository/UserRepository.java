@@ -247,7 +247,7 @@ public class UserRepository { // Data access layer
 
         // Now go through all the events they have not RSVP to
         String keywordCondition = mostCommonKeywords.stream()
-                .map(k -> "Event_Keywords LIKE ?")
+                .map(k -> "\"Event_Keywords\" LIKE ?")
                 .collect(Collectors.joining(" OR "));
 
         StringBuilder sql = new StringBuilder(

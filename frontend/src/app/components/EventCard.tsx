@@ -1,5 +1,6 @@
 import Image from "next/image";
 import styles from "../styles/EventCard.module.css";
+import { fmt } from "../page";
 
 // export type Event = {
 //   id: string;
@@ -27,7 +28,6 @@ export type Event = {
 }
 
 export default function EventCard({ e }: { e: Event }) {
-  console.log('event is: ',e);
   return (
     <article className={styles.card}>
       <div className={styles.mediaWrap}>
@@ -58,7 +58,7 @@ export default function EventCard({ e }: { e: Event }) {
             </svg>
             <span>{e.startTime}</span>
             <span>:</span>  
-            <span>{e.startDate}</span>
+            <span>{fmt(new Date(e.startDate))}</span>
           </div>
 
           <div className={styles.row}>

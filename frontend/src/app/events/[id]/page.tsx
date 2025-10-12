@@ -1,16 +1,8 @@
 // app/events/[id]/page.tsx
+import { RawEvent } from "@/app/page";
 import EventDetailPage, { EventDetailProps } from "../../components/EventDetailPage";
 import { BASE_URL } from "@/app/page";
 
-type RawEvent = {
-  Event_ID: number;
-  Event_Name: string;
-  Event_StartDateTime: number | string;
-  Event_EndDateTime?: number | string | null;
-  Event_Description?: string | null;
-  Event_Location?: string | null;
-  Event_OrganiserID: number;
-};
 
 export default async function EventDetailRoute({
   params,
@@ -74,7 +66,7 @@ export default async function EventDetailRoute({
     }
 
     const row: RawEvent = await res.json();
-
+    console.log("event page",row);
     const toDate = (v: number | string | null | undefined) =>
       v == null ? null : new Date(Number(v) * 1000);
 
@@ -96,7 +88,7 @@ export default async function EventDetailRoute({
       date: start && end ? `${fmt(start)} — ${fmt(end)}` : fmt(start),
       location: row.Event_Location ?? "Location TBA",
       description: row.Event_Description ?? "No description provided.",
-      imageUrl: "",
+      imageUrl: "/"+row.Event_Category+".png",
       organiserID: row.Event_OrganiserID
     };
 

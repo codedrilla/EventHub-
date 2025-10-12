@@ -117,7 +117,7 @@ public class UserService { // Business logic layer
         }
 
         try {
-            String checkBanned = "SELECT * FROM Bans WHERE Ban_Email = ?";
+            String checkBanned = "SELECT * FROM Bans WHERE \"Ban_Email\" = ?";
             if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
                 return -4;
             }
@@ -143,7 +143,7 @@ public class UserService { // Business logic layer
         }
 
         try {
-            String checkBanned = "SELECT * FROM Bans WHERE Ban_Email = ?";
+            String checkBanned = "SELECT * FROM Bans WHERE \"Ban_Email\" = ?";
             if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
                 return -4;
             }
@@ -161,6 +161,7 @@ public class UserService { // Business logic layer
     public Map<String, Object> login(String email, String password) {
         return userRepository.login(email, password);
     }
+
 
     public boolean updateEvent(int eventID, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, List<String> keywords, String location, int capacity) {
         return userRepository.updateEvent(eventID, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
@@ -188,5 +189,14 @@ public class UserService { // Business logic layer
 
     public boolean banUser(int userID) {
         return userRepository.banUser(userID);
+    }
+
+    public boolean submitFeedback(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
+        return userRepository.submitFeedback(feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
+    }
+
+
+    public List<Map<String, Object>> getEventFeedback(int eventID) {
+        return userRepository.getEventFeedback(eventID);
     }
 }

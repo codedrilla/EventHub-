@@ -14,7 +14,6 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [logOutDD, setLogOutDD] = useState(false);
   const [logOutSuccess, setLogoutSuccess] = useState(false);
-  const [userID, setUserID] = useState<number| null>(null);
 
   const [eventID, setEventID] = useState<number[]>([]);
   const [events, setEvents] = useState<RawEvent[]>([]);
@@ -33,8 +32,10 @@ export default function Navbar() {
   }
 
   function getRecommendedEvents() {
-    if (userID != null) {
-      axios.get(BASE_URL + "event/recommendations", { params: { id: userID } })
+    const storedUser = sessionStorage.getItem("userData");
+    if (storedUser != null) {
+      const user = JSON.parse(storedUser);
+      axios.get(BASE_URL + "event/recommendations", { params: { id: user.id } })
       .then((response) => {
         console.log("Recommendation:", response.data);
         setRecommendedEvent(response.data);
@@ -43,55 +44,45 @@ export default function Navbar() {
     }
   }
 
-  async function handleGetMyRSVP() {
-    if (userID != null) {
-      try {
-        // Grab Event IDs
-        const eventIDRes = await axios.get(`${BASE_URL}rsvp/user/${userID}`);
-        const eventIDs: number[] = eventIDRes.data.RSVP_Event;
-        setEventID(eventIDs);
-
-        if (eventIDs && eventIDs.length > 0) {
-          // Grab Event Details Given Event IDs
-          setHasRSVP(true);
-          axios.get(BASE_URL + "event/list", {params: { ids: eventIDs },}).then((response) => {
-            // console.log(response.data);
-            setEvents(response.data);
-          });
-
-        } else {
-            setHasRSVP(false);
-        }
-
-      } catch (err) {
-        console.error("Error:", err)
-      }
+  function handleNotifDropDown(){
+    setIsLoggedIn(sessionStorage.getItem("userData")!== null);
+    if (!open){
+      getRecommendedEvents();
+      handleGetMyRSVP()
+      setOpen(true);
+    }else{
+      setOpen(false);
     }
   }
 
-  async function onNotificationClick() {
-    if (!open) {
-      await handleGetMyRSVP();
-    }
-    setOpen(prev => !prev);
-  }
-
-  useEffect(()=>{
+  function handleGetMyRSVP() {
     const storedUser = sessionStorage.getItem("userData");
     if (storedUser != null) {
-       const user = JSON.parse(storedUser);
-       setIsLoggedIn(true);
-       setUserID(user.id);
-    } 
-  },[])
-
-  // Fetching rsvps upon user.id setup
-  useEffect(() => {
-    if (userID !== null) {
-      handleGetMyRSVP();
-      getRecommendedEvents();
+      const user = JSON.parse(storedUser);
+        try { 
+          // Grab Event IDs
+          axios.get(`${BASE_URL}rsvp/user/${user.id}`).then((eventIDRes)=>{
+            const eventIDs: number[] = eventIDRes.data.RSVP_Event;
+            setEventID(eventIDs);
+            if (eventIDs && eventIDs.length > 0) {
+              // Grab Event Details Given Event IDs
+              setHasRSVP(true);
+              axios.get(BASE_URL + "event/list", {params: { ids: eventIDs }}).then((response) => {
+                console.log(response.data);
+                setEvents(response.data);
+              });
+            } else {
+                setHasRSVP(false);
+            }
+          })
+          
+        } catch (err) {
+          console.error("Error:", err)
+        }
     }
-}, [userID]);
+  }
+
+
 
   return (
     <header className={styles.header}>
@@ -126,7 +117,7 @@ export default function Navbar() {
           <button
             aria-label="Notifications"
             className={styles.iconBtn}
-            onClick={()=>onNotificationClick()}
+            onClick={handleNotifDropDown}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
               <path

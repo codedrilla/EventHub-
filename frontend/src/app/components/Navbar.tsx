@@ -169,7 +169,7 @@ export default function Navbar() {
                           ))}
                         </div> 
                         : 
-                        <div>You Have not RSVP'd to an Event</div>}
+                        <div>You Have not RSVP&apos;d to an Event</div>}
                     </div> 
                      : 
                     <div>Please Login First</div>}

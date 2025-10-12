@@ -7,6 +7,14 @@ import EventCard , { Event } from '../components/EventCard';
 import axios from 'axios';
 import {useRouter} from 'next/navigation';
 
+interface User {
+  id: string | number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  type: string;
+}
+
 
 const KEYWORD_OPTIONS = [
   "Conference",
@@ -272,7 +280,7 @@ export default function OrganiserPage() {
 
       // Build attendee CSV (no quotes)
       const headers = ["ID", "Email", "First Name", "Last Name", "Type"];
-      const rows = users.map((u: any) => [
+      const rows = users.map((u: User) => [
         u.id,
         u.email,
         u.firstName,

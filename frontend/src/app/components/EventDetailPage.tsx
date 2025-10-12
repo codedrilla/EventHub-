@@ -53,7 +53,7 @@ export default function EventDetailPage({
   const [feedback, setFeedback] =useState<Feedback[]>([]);
 
   type Feedback = {
-    feedbackComment:String,
+    feedbackComment:string,
     feedbackRating:number, 
     feedbackEvent:number, 
     feedbackUser:number

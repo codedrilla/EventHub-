@@ -34,7 +34,7 @@ public class UserService { // Business logic layer
 
     public int addAttendee(int userID, int eventID) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_ID = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_ID\" = ?";
             if (jdbc.queryForList(checkUser, userID).isEmpty()){
                 return -2;
             }
@@ -42,7 +42,7 @@ public class UserService { // Business logic layer
             return -4;
         }
         try {
-            String checkUser = "SELECT * FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?";
+            String checkUser = "SELECT * FROM RSVPs WHERE \"RSVP_Attendee\" = ? AND \"RSVP_Event\" = ?";
             if (!(jdbc.queryForList(checkUser, userID, eventID).isEmpty())){
                 return -3;
             }
@@ -51,9 +51,7 @@ public class UserService { // Business logic layer
         }
         try {
             int rsvpID = userRepository.addAttendee(userID, eventID);
-
             if (!(rsvpID >= 0)){
-
                 return -1;
             }
             return rsvpID;
@@ -110,13 +108,23 @@ public class UserService { // Business logic layer
 
     public int registerUser(String firstname, String lastname, String email, String password) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_Email = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_Email\" = ?";
             if (!(jdbc.queryForList(checkUser, email).isEmpty())){
                 return -1;
             }
         } catch (Exception e) {
             return -2;
         }
+
+        try {
+            String checkBanned = "SELECT * FROM Bans WHERE \"Ban_Email\" = ?";
+            if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
+                return -4;
+            }
+        } catch (Exception e) {
+            return -5;
+        }
+
         int userID = userRepository.registerUser(firstname, lastname, email, password);
         if (!(userID >= 0)) {
             return -3;
@@ -126,13 +134,23 @@ public class UserService { // Business logic layer
 
     public int registerOrganiser(String firstname, String lastname, String email, String password) {
         try {
-            String checkUser = "SELECT * FROM Users WHERE User_Email = ?";
+            String checkUser = "SELECT * FROM Users WHERE \"User_Email\" = ?";
             if (!(jdbc.queryForList(checkUser, email).isEmpty())){
                 return -1;
             }
         } catch (Exception e) {
             return -2;
         }
+
+        try {
+            String checkBanned = "SELECT * FROM Bans WHERE \"Ban_Email\" = ?";
+            if (!(jdbc.queryForList(checkBanned, email).isEmpty())){
+                return -4;
+            }
+        } catch (Exception e) {
+            return -5;
+        }
+
         int userID = userRepository.registerOrganiser(firstname, lastname, email, password);
         if (!(userID >= 0)) {
             return -3;
@@ -143,6 +161,7 @@ public class UserService { // Business logic layer
     public Map<String, Object> login(String email, String password) {
         return userRepository.login(email, password);
     }
+
 
     public boolean updateEvent(int eventID, String name, String startDate, String startTime, String endDate, String endTime, String desc, String category, List<String> keywords, String location, int capacity) {
         return userRepository.updateEvent(eventID, name, startDate, startTime, endDate, endTime, desc, category, keywords, location, capacity);
@@ -165,5 +184,19 @@ public class UserService { // Business logic layer
 
     public byte[] getImageData(int imageID) {
         return userRepository.getImageData(imageID);
+    }
+
+
+    public boolean banUser(int userID) {
+        return userRepository.banUser(userID);
+    }
+
+    public boolean submitFeedback(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {
+        return userRepository.submitFeedback(feedbackEvent, feedbackRating, feedbackComment, feedbackUser);
+    }
+
+
+    public List<Map<String, Object>> getEventFeedback(int eventID) {
+        return userRepository.getEventFeedback(eventID);
     }
 }

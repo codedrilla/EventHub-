@@ -70,14 +70,17 @@
 
 /* === Body content === */
 .body {
-  max-width: 1040px;
-  margin: 0 auto;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;   
+  width: 100vw;     
   padding: 28px 20px 60px;
   background: #fff;
   color: #0f172a;
   border-radius: 0;
-
 }
+
 
 /* Title bar: left title, right button */
 .titleBar {

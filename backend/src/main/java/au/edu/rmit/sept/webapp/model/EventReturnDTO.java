@@ -1,19 +1,75 @@
-package au.edu.rmit.sept.webapp.resources;
+package au.edu.rmit.sept.webapp.model;
 
 import java.util.List;
 
-public class EventCreateRequest {
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+public class EventReturnDTO {
+    @NotBlank
     private String name;
+
+    @NotBlank
     private String startDate;
+
+    @NotBlank
     private String startTime;
+
+    @NotBlank
     private String endDate;
+
+    @NotBlank
     private String endTime;
+
+    @NotBlank
     private String desc;
+
+    @NotBlank
     private int organiserID;
+
+    @NotBlank
     private String category;
-    private List<String> keywords;
+
+    @NotNull
+    private String keywords;
+
+
+    @NotBlank
     private String location;
+
+
+    @Min(1)
+    @NotNull
     private int capacity;
+
+    private int id;
+
+    public EventReturnDTO( int id, @NotBlank String name, @NotBlank String startDate, @NotBlank String startTime,
+            @NotBlank String endDate, @NotBlank String endTime, @NotBlank String desc, @NotBlank int organiserID,
+            @NotBlank String category, @NotNull String keywords, @NotBlank String location,
+            @Min(1) @NotNull int capacity) {
+        this.name = name;
+        this.startDate = startDate;
+        this.startTime = startTime;
+        this.endDate = endDate;
+        this.endTime = endTime;
+        this.desc = desc;
+        this.organiserID = organiserID;
+        this.category = category;
+        this.keywords = keywords;
+        this.location = location;
+        this.capacity = capacity;
+        this.id = id;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public int getCapacity() {
         return this.capacity;
@@ -87,11 +143,11 @@ public class EventCreateRequest {
         this.category = category;
     }
 
-    public List<String> getKeywords() {
+    public String getKeywords() {
         return this.keywords;
     }
 
-    public void setKeywords(List<String> keywords) {
+    public void setKeywords(String keywords) {
         this.keywords = keywords;
     }
 

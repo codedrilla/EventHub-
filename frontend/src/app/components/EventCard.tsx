@@ -1,23 +1,39 @@
 import Image from "next/image";
 import styles from "../styles/EventCard.module.css";
+import { fmt } from "../page";
+
+// export type Event = {
+//   id: string;
+//   title: string;
+//   date: string;
+//   location: string;
+//   blurb: string;
+//   imageUrl: string;
+//   link?: string;
+// };
 
 export type Event = {
-  id: string;
-  title: string;
-  date: string;
-  location: string;
-  blurb: string;
-  imageUrl: string;
-  link?: string;
-};
+  id: number,
+  name: string, //Event_Name
+  desc: string,
+  startDate: string,
+  endDate: string,
+  startTime: string,
+  endTime: string,
+  location: string,
+  capacity: number,
+  category: string,
+  keywords: Array<string>,
+  organiserID: number
+}
 
 export default function EventCard({ e }: { e: Event }) {
   return (
     <article className={styles.card}>
       <div className={styles.mediaWrap}>
         <Image
-          src={e.imageUrl}
-          alt={e.title}
+          src={"/" +e.category+".png"}
+          alt={e.category}
           width={640}   
           height={360} 
           className={styles.media}
@@ -25,8 +41,8 @@ export default function EventCard({ e }: { e: Event }) {
       </div>
 
       <div className={styles.body}>
-        <a href={e.link ?? "#"} className={styles.title}>
-          {e.title}
+        <a href={"/events/"+e.id} className={styles.title}>
+          {e.name}
         </a>
 
         <div className={styles.meta}>
@@ -40,7 +56,9 @@ export default function EventCard({ e }: { e: Event }) {
                 strokeLinecap="round"
               />
             </svg>
-            <span>{e.date}</span>
+            <span>{e.startTime}</span>
+            <span>:</span>  
+            <span>{fmt(new Date(e.startDate))}</span>
           </div>
 
           <div className={styles.row}>
@@ -52,7 +70,7 @@ export default function EventCard({ e }: { e: Event }) {
           </div>
         </div>
 
-        <p className={styles.blurb}>{e.blurb}</p>
+        <p className={styles.blurb}>{e.desc}</p>
       </div>
     </article>
   );

@@ -1,14 +1,7 @@
 // app/events/[id]/page.tsx
+import { RawEvent } from "@/app/page";
 import EventDetailPage, { EventDetailProps } from "../../components/EventDetailPage";
 
-type RawEvent = {
-  Event_ID: number;
-  Event_Name: string;
-  Event_StartDateTime: number | string;
-  Event_EndDateTime?: number | string | null;
-  Event_Description?: string | null;
-  Event_Location?: string | null;
-};
 
 export default async function EventDetailRoute({
   params,
@@ -26,6 +19,7 @@ export default async function EventDetailRoute({
       description:
         "WE ARE BACK! Our annual badminton tournament is happening soon. Join us for a day of fun and competition!",
       imageUrl: "/badminton.png",
+      organiserID: -1
     },
     "weekly-basketball-2025-09-03": {
       id: "2",
@@ -34,6 +28,7 @@ export default async function EventDetailRoute({
       location: "MSAC Stadium",
       description: "Our weekly basketball tournament is happening as usual!",
       imageUrl: "/basketball.webp",
+      organiserID: -1
     },
     "icecream-social-2025-11-30": {
       id: "3",
@@ -43,6 +38,7 @@ export default async function EventDetailRoute({
       description:
         "Join us for an ice-cream Social Event where you can enjoy good food and make friends!",
       imageUrl: "/icecream.png",
+      organiserID: -1
     },
   };
 
@@ -69,7 +65,7 @@ export default async function EventDetailRoute({
     }
 
     const row: RawEvent = await res.json();
-
+    console.log("event page",row);
     const toDate = (v: number | string | null | undefined) =>
       v == null ? null : new Date(Number(v) * 1000);
 
@@ -91,7 +87,8 @@ export default async function EventDetailRoute({
       date: start && end ? `${fmt(start)} — ${fmt(end)}` : fmt(start),
       location: row.Event_Location ?? "Location TBA",
       description: row.Event_Description ?? "No description provided.",
-      imageUrl: "",
+      imageUrl: "/"+row.Event_Category+".png",
+      organiserID: row.Event_OrganiserID
     };
 
     return <EventDetailPage {...props} />;

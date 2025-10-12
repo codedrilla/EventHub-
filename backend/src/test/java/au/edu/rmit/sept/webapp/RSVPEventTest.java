@@ -7,9 +7,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-
-import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -29,23 +26,23 @@ class RSVPEventTest {
                 String uniqueEmail = "test" + System.currentTimeMillis() + "@example.com";
 
                 jdbc.update(
-                                "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) "
+                                "INSERT INTO users (\"User_FirstName\", \"User_Surname\", \"User_Password\", \"User_Email\", \"User_Type\") "
                                                 +
                                                 "VALUES (?, ?, ?, ?, ?)",
-                                "Test", "User", "password123", uniqueEmail, "regular");
+                                "Test", "User", "password123", uniqueEmail, 0);
 
                 // Get generated user ID
                 Integer userId = jdbc.queryForObject(
-                                "SELECT User_ID FROM Users WHERE User_Email = ?",
+                                "SELECT \"User_ID\" FROM users WHERE \"User_Email\" = ?",
                                 Integer.class,
                                 uniqueEmail);
 
                 // Insert test event
                 String uniqueEventName = "Test Event " + System.currentTimeMillis();
                 jdbc.update(
-                                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, "
+                                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", "
                                                 +
-                                                "Event_OrganiserID, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
+                                                "\"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\", \"Event_Capacity\") "
                                                 +
                                                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                 uniqueEventName,
@@ -55,7 +52,7 @@ class RSVPEventTest {
 
                 // Get generated Event ID
                 Integer eventId = jdbc.queryForObject(
-                                "SELECT Event_ID FROM Events WHERE Event_Name = ?",
+                                "SELECT \"Event_ID\" FROM events WHERE \"Event_Name\" = ?",
                                 Integer.class,
                                 uniqueEventName);
 
@@ -67,17 +64,9 @@ class RSVPEventTest {
                                 .andExpect(jsonPath("$.id").exists());
 
                 // Clean up
-                jdbc.update(
-                                "DELETE FROM Users WHERE User_Email = ?",
-                                uniqueEmail);
-
-                jdbc.update(
-                                "DELETE FROM Events WHERE Event_Name = ?",
-                                uniqueEventName);
-
-                jdbc.update(
-                                "DELETE FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?",
-                                userId, eventId);
+                jdbc.update("DELETE FROM rsvps WHERE \"RSVP_Attendee\" = ? AND \"RSVP_Event\" = ?", userId, eventId);
+                jdbc.update("DELETE FROM events WHERE \"Event_ID\" = ?", eventId);
+                jdbc.update("DELETE FROM users WHERE \"User_ID\" = ?", userId);
         }
 
         @Test
@@ -85,22 +74,22 @@ class RSVPEventTest {
                 // Insert test user
                 String uniqueEmail = "dup" + System.currentTimeMillis() + "@example.com";
                 jdbc.update(
-                                "INSERT INTO Users (User_FirstName, User_Surname, User_Password, User_Email, User_Type) "
+                                "INSERT INTO users (\"User_FirstName\", \"User_Surname\", \"User_Password\", \"User_Email\", \"User_Type\") "
                                                 +
                                                 "VALUES (?, ?, ?, ?, ?)",
-                                "Test", "User", "password123", uniqueEmail, "regular");
+                                "Test", "User", "password123", uniqueEmail, 0);
 
                 Integer userId = jdbc.queryForObject(
-                                "SELECT User_ID FROM Users WHERE User_Email = ?",
+                                "SELECT \"User_ID\" FROM users WHERE \"User_Email\" = ?",
                                 Integer.class,
                                 uniqueEmail);
 
                 // Insert test event
                 String uniqueEventName = "Duplicate RSVP Event " + System.currentTimeMillis();
                 jdbc.update(
-                                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, "
+                                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", "
                                                 +
-                                                "Event_OrganiserID, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
+                                                "\"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\", \"Event_Capacity\") "
                                                 +
                                                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                 uniqueEventName,
@@ -109,7 +98,7 @@ class RSVPEventTest {
                                 "Desc", userId, "Category", "Keyword", "Location", 10);
 
                 Integer eventId = jdbc.queryForObject(
-                                "SELECT Event_ID FROM Events WHERE Event_Name = ?",
+                                "SELECT \"Event_ID\" FROM events WHERE \"Event_Name\" = ?",
                                 Integer.class,
                                 uniqueEventName);
 
@@ -127,9 +116,9 @@ class RSVPEventTest {
                                 .andExpect(jsonPath("$.error").value("ALREADY_RSVPED"));
 
                 // Clean up
-                jdbc.update("DELETE FROM RSVPs WHERE RSVP_Attendee = ? AND RSVP_Event = ?", userId, eventId);
-                jdbc.update("DELETE FROM Events WHERE Event_ID = ?", eventId);
-                jdbc.update("DELETE FROM Users WHERE User_ID = ?", userId);
+                jdbc.update("DELETE FROM rsvps WHERE \"RSVP_Attendee\" = ? AND \"RSVP_Event\" = ?", userId, eventId);
+                jdbc.update("DELETE FROM events WHERE \"Event_ID\" = ?", eventId);
+                jdbc.update("DELETE FROM users WHERE \"User_ID\" = ?", userId);
         }
 
         @Test
@@ -137,9 +126,9 @@ class RSVPEventTest {
                 // Insert a valid event (so the event exists)
                 String uniqueEventName = "Event No User " + System.currentTimeMillis();
                 jdbc.update(
-                                "INSERT INTO Events (Event_Name, Event_StartDateTime, Event_EndDateTime, Event_Description, "
+                                "INSERT INTO events (\"Event_Name\", \"Event_StartDateTime\", \"Event_EndDateTime\", \"Event_Description\", "
                                                 +
-                                                "Event_OrganiserID, Event_Category, Event_Keywords, Event_Location, Event_Capacity) "
+                                                "\"Event_OrganiserID\", \"Event_Category\", \"Event_Keywords\", \"Event_Location\", \"Event_Capacity\") "
                                                 +
                                                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                 uniqueEventName,
@@ -148,7 +137,7 @@ class RSVPEventTest {
                                 "Desc", 1, "Category", "Keyword", "Location", 10);
 
                 Integer eventId = jdbc.queryForObject(
-                                "SELECT Event_ID FROM Events WHERE Event_Name = ?",
+                                "SELECT \"Event_ID\" FROM events WHERE \"Event_Name\" = ?",
                                 Integer.class,
                                 uniqueEventName);
 
@@ -161,7 +150,6 @@ class RSVPEventTest {
                                 .andExpect(jsonPath("$.error").value("USER_NOT_FOUND"));
 
                 // Clean up
-                jdbc.update("DELETE FROM Events WHERE Event_ID = ?", eventId);
+                jdbc.update("DELETE FROM events WHERE \"Event_ID\" = ?", eventId);
         }
-
 }

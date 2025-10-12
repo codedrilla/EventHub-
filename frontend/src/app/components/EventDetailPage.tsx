@@ -8,8 +8,6 @@ import { useRouter, useParams } from 'next/navigation';
 import { BASE_URL } from '../page';
 import FeedbackForm from './FeedbackForm';
 
-import { useRouter, useParams } from 'next/navigation';
-import { BASE_URL } from '../page';
 
 export type EventDetailProps = {
   id: string;
@@ -77,8 +75,8 @@ export default function EventDetailPage({
   useEffect(()=>{
     setEventID(Number(id));
     axios.get(BASE_URL+"event/feedback/"+id).then((response)=>{
-      console.log(response.data)
-      setFeedback(response.data);
+      console.log(response)
+      setFeedback(response.data ? response.data:[]);
     });
   },[id])
 

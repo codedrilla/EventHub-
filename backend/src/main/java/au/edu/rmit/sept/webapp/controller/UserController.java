@@ -28,6 +28,7 @@ import au.edu.rmit.sept.webapp.repository.UserRepository;
 import au.edu.rmit.sept.webapp.model.EventDTO;
 import au.edu.rmit.sept.webapp.model.FeedbackDTO;
 import au.edu.rmit.sept.webapp.model.LoginDTO;
+import au.edu.rmit.sept.webapp.model.EventReturnDTO;
 
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -220,6 +221,29 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(Map.of("error", "Event not found"));
         }
     }
+
+    @GetMapping("/event/list")
+    public ResponseEntity<?> getListOfEvents(@RequestParam("ids") List<Integer> eventIDs) {
+        List<Map<String,Object>> events = new java.util.ArrayList<>();
+        for (Integer ID : eventIDs) {
+            Map<String, Object> event = userService.getEventByID(ID);
+            events.add(event);
+            if (ID < 0) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("error", "INVALID EVENT ID IN LIST"));
+            }
+        }
+        if (events == null || events.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "NO EVENTS FOUND"));
+        }
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(events);
+    }
+
 
     @GetMapping("/rsvp/user/{id}") 
         public ResponseEntity<Map<String, Object>> getUserRSVPs(@PathVariable("id") int userID) {
@@ -524,4 +548,5 @@ public class UserController { //Web layer (handles HTTP requests)
                     .body(Map.of("error", "User not found or failed to ban"));
         }
     }
+
 }

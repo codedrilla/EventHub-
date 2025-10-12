@@ -12,12 +12,12 @@ public class UserDTO {
     @NotBlank
     private String password;
 
-    private int type;
+    private int type = 0;
 
     public int getType() {
         return type;
     }
-    private int id;
+    private int id = 0;
 
     public UserDTO() {
         

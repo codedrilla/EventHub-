@@ -1,6 +1,6 @@
 /* Header bar */
 .header {
-  background: var(--brand);
+  background-color: #7FBFC8;
   position: sticky;
   top: 0;
   z-index: 30;

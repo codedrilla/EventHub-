@@ -34,6 +34,7 @@ public class EventDTO {
     @NotNull
     private List<String> keywords;
 
+
     @NotBlank
     private String location;
 
@@ -43,6 +44,24 @@ public class EventDTO {
     private int capacity;
 
     private int id;
+
+    public EventDTO( int id, @NotBlank String name, @NotBlank String startDate, @NotBlank String startTime,
+            @NotBlank String endDate, @NotBlank String endTime, @NotBlank String desc, @NotBlank int organiserID,
+            @NotBlank String category, @NotNull List<String> keywords, @NotBlank String location,
+            @Min(1) @NotNull int capacity) {
+        this.name = name;
+        this.startDate = startDate;
+        this.startTime = startTime;
+        this.endDate = endDate;
+        this.endTime = endTime;
+        this.desc = desc;
+        this.organiserID = organiserID;
+        this.category = category;
+        this.keywords = keywords;
+        this.location = location;
+        this.capacity = capacity;
+        this.id = id;
+    }
 
     public int getId() {
         return id;

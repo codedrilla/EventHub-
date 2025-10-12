@@ -5,6 +5,7 @@ import axios from 'axios';
 import Image from 'next/image';
 import styles from '../styles/EventDetailPage.module.css';
 import { useRouter } from 'next/navigation';
+import { BASE_URL } from '../page';
 
 export type EventDetailProps = {
   id: string;
@@ -52,7 +53,7 @@ export default function EventDetailPage({
     };
 
     axios
-      .post('http://localhost:8080/api/rsvp/create', requestBody)
+      .post(`${BASE_URL}rsvp/create`, requestBody)
       .then(() => setHasRSVP(true))
       .catch((error) => console.log(error?.response));
   };
@@ -69,7 +70,7 @@ export default function EventDetailPage({
     const requestBody = { userID: userData.id, eventID: id };
 
     axios
-      .post('http://localhost:8080/api/rsvp/check', requestBody)
+      .post(`${BASE_URL}rsvp/check`, requestBody)
       .then((response) => setHasRSVP(response.data))
       .catch((error) => {
         if (error?.response?.data?.error === 'ALREADY_RSVPED') {

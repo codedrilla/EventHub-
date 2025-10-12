@@ -100,7 +100,7 @@ export default function OrganiserPage() {
     // proceed only if all valid
     if (titleOk && descOk && locOk && timeOk && dateOk && capOk && formData.organiserID !== -1) {
       axios.post(
-        "http://localhost:8080/api/events/create",
+        `${BASE_URL}events/create`,
         {
           ...formData,
           startTime: formData.startTime.substring(0, 5),

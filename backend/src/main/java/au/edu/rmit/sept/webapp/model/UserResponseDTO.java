@@ -14,6 +14,10 @@ public class UserResponseDTO {
         this.lastName = lastName;
         this.type = type;
     }
+
+    public UserResponseDTO() {
+        
+    }
     public int getId() { return id; }
     public String getEmail() { return email; }
     public String getFirstName() { return firstName; }

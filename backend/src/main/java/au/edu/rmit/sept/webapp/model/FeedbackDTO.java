@@ -40,6 +40,7 @@ public class FeedbackDTO {
     }
 
     public FeedbackDTO() {
+        
     }
 
     public FeedbackDTO(int feedbackEvent, short feedbackRating, String feedbackComment, int feedbackUser) {

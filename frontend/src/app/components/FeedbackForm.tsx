@@ -1,10 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import axios from "axios";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { BASE_URL } from "../page";
 
-export default function FeedbackForm() {
+export default function FeedbackForm({eventID}:{eventID:number}) {
+
+  const router = useRouter();
+  const params = useParams();
+
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userID, setUserID] = useState(-1);
+
+
+  function handlePostFeedback() {
+
+    if (isLoggedIn === true) {
+     
+      if (userID !== -1) { 
+        const formData = {feedbackUser:userID, feedbackRating:rating, feedbackComment:comment, feedbackEvent:eventID}
+        console.log(formData);
+      axios.post(BASE_URL + "feedback", formData)
+      .then((response)=>{
+          console.log(response)
+        })
+      }
+
+    } else {
+      router.push("/login")
+      console.log("Please Login/Singup")
+    }
+
+  }
+
+  // Check is logged in
+  useEffect(()=>{
+    const storedUser = sessionStorage.getItem("userData");
+    if (storedUser != null) {
+       const user = JSON.parse(storedUser);
+       setIsLoggedIn(true);
+       setUserID(user.id);
+    } 
+  },[])
 
   return (
     <div className="max-w-lg mx-auto bg-white rounded-xl border border-gray-200 shadow-sm p-8 mt-10">
@@ -48,6 +89,7 @@ export default function FeedbackForm() {
       <button
         type="button"
         className="w-full bg-sky-600 text-white py-2 rounded-md hover:bg-sky-700 font-semibold"
+        onClick={()=>handlePostFeedback()}
       >
         Submit Feedback
       </button>

@@ -46,6 +46,19 @@ export function mapRow(row: RawEvent): Event {
   // workshop,event
 }
 
+/**
+ *   {
+    id: "badminton-2025-08-29",
+    title: "Badminton Tournament",
+    date: "29 Aug 2025",
+    location: "MSAC Stadium",
+    blurb: "WE ARE BACK! Our annual badminton tournament is happening soon!",
+    imageUrl: "/badminton.png",
+    link: "/events/badminton-2025-08-29",
+  }
+ */
+
+
 async function getUpcoming(): Promise<Event[]> {
   const res = await axios.get<RawEvent[]>(`${BASE_URL}events/upcoming`, {
     headers: { "Cache-Control": "no-cache" },

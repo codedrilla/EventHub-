@@ -57,6 +57,7 @@ export default function Page() {
   const [RegPassOn, setRegPassOn] = useState(false)
   
   // Login and Registration Success
+  const [inHandleLogin, setIHL] = useState(false);
   const [isLoginSuccess, setIsLoginSuccess] = useState(true);
   const [isRegSucess, setIsRegSuccess] = useState(true);
 
@@ -112,9 +113,13 @@ export default function Page() {
         password: passInput
       })
       console.log('Login success:', response.data)
-      setIsLoginSuccess(true)
       sessionStorage.setItem('userData', JSON.stringify(response.data));
-      (response.data.type===1) ? router.push("/organiser") : router.push("/");
+      setIsLoginSuccess(true)
+      setIHL(true);
+      setTimeout(() => {
+          setIsLoginSuccess(false);
+          (response.data.type===1) ? router.push("/organiser") : router.push("/");
+        }, 2000)
     } catch (error) {
       console.error('Login failed:', error)
       setIsLoginSuccess(false)
@@ -129,6 +134,14 @@ export default function Page() {
         <div className="fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50">
               <div className="bg-green-600/90 px-6 py-4 rounded-xl text-white text-2xl font-semibold text-center shadow-md">
                   Registration Successful!
+              </div>
+      </div>}
+
+      {/* Registration is Successful Message Display */}
+      {isLoginSuccess === true && inHandleLogin === true && 
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50">
+              <div className="bg-green-600/90 px-6 py-4 rounded-xl text-white text-2xl font-semibold text-center shadow-md">
+                  Login Successful!
               </div>
       </div>}
 
@@ -176,7 +189,7 @@ export default function Page() {
 
                   {/* Login Button */}
                   <button type='submit' className='bg-black text-white w-1/3 font-bold text-lg py-1 rounded-xl cursor-pointer'>Login</button>
-                  {isLoginSuccess === false && <div className='mt-5 bg-red-800 text-white px-10 py-1 text-lg font-bold flex justify-center'>Login Has Failed!</div>}
+                  {isLoginSuccess === false && <div className='mt-5 bg-red-800 text-white rounded-md px-10 py-1 text-lg font-bold flex justify-center'>Login Has Failed!</div>}
               </div>
 
             </form> 

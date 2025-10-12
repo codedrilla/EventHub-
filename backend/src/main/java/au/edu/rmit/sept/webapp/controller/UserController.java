@@ -26,6 +26,7 @@ import au.edu.rmit.sept.webapp.model.UserDTO;
 import au.edu.rmit.sept.webapp.model.UserResponseDTO;
 import au.edu.rmit.sept.webapp.repository.UserRepository;
 import au.edu.rmit.sept.webapp.model.EventDTO;
+import au.edu.rmit.sept.webapp.model.FeedbackDTO;
 import au.edu.rmit.sept.webapp.model.LoginDTO;
 
 import org.springframework.web.bind.annotation.RequestParam;
@@ -383,7 +384,30 @@ public class UserController { //Web layer (handles HTTP requests)
     }
 
 
-
+    @PostMapping("/feedback")
+    public ResponseEntity<?> submitFeedback(@RequestBody FeedbackDTO feedbackRequest) {
+        try {
+            boolean success = userService.submitFeedback(
+                feedbackRequest.getFeedbackEvent(),
+                feedbackRequest.getFeedbackRating(),
+                feedbackRequest.getFeedbackComment(),
+                feedbackRequest.getFeedbackUser()
+            );
+            if (success) {
+                return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(Map.of("success", "FEEDBACK SUBMITTED"));
+            } else {
+                return ResponseEntity
+                    .status(HttpStatus.NOT_ACCEPTABLE)
+                    .body(Map.of("error", "INVALID_FEEDBACK_DATA"));
+            }
+        } catch (Exception e) {
+            return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", "FAILED_TO_SUBMIT_FEEDBACK"));
+        }
+    }
 
 
     @PutMapping("/event/edit/{id}")

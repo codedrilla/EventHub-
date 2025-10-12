@@ -3,16 +3,23 @@ import Image from "next/image";
 import styles from "../styles/Navbar.module.css";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BASE_URL, RawEvent } from "../page";
+import axios from "axios";
 
 export default function Navbar() {
-const [open, setOpen] = useState(false);
-
-
   const router = useRouter();
+
+  const [open, setOpen] = useState(false);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [logOutDD, setLogOutDD] = useState(false);
   const [logOutSuccess, setLogoutSuccess] = useState(false);
+  const [userID, setUserID] = useState<number| null>(null);
+
+  const [eventID, setEventID] = useState<number[]>([]);
+  const [events, setEvents] = useState<RawEvent>();
+  const [hasRSVP, setHasRSVP] = useState(false);
+
   
   function handleLogOut() {
       sessionStorage.clear();
@@ -24,14 +31,42 @@ const [open, setOpen] = useState(false);
         }, 2000)   
   }
 
-  // useEffect(()=>{
-  //   const storageUser = sessionStorage.getItem("userData");
-  //   if (storageUser) {
-  //     setIsLoggedIn(true)
-  //   } else {
-  //     setIsLoggedIn(false)
-  //   }
-  // },[])
+  async function handleGetMyRSVP() {
+    if (userID != null) {
+      try {
+        // Grab Event IDs
+        const eventIDRes = await axios.get(`${BASE_URL}rsvp/user/${userID}`);
+        const eventids: number[] = eventIDRes.data.RSVP_Event;
+        setEventID(eventids);
+
+        // console.log("These are the event ids: " + eventids);
+
+        if (eventids && eventids.length > 0) {
+          // Grab Event Details Given Event IDs
+          setHasRSVP(true);
+          axios.get(`http://localhost:8080/api/event?id=${eventids.at(0)}`).then((response)=>{
+            console.log(response)
+            setEvents(response.data)
+           });
+
+        } else {
+            setHasRSVP(false);
+        }
+
+      } catch (err) {
+        console.error("Error:", err)
+      }
+    }
+  }
+
+  useEffect(()=>{
+    const storedUser = sessionStorage.getItem("userData");
+    if (storedUser != null) {
+       const user = JSON.parse(storedUser);
+       setIsLoggedIn(true);
+       setUserID(user.id);
+    } 
+  },[])
   
 
   return (
@@ -67,7 +102,7 @@ const [open, setOpen] = useState(false);
           <button
             aria-label="Notifications"
             className={styles.iconBtn}
-            onClick={() => setOpen(!open)}
+            onClick={()=>{setOpen(!open); handleGetMyRSVP()}}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -110,7 +145,13 @@ const [open, setOpen] = useState(false);
               <h4 className={styles.panelTitle}>My RSVPs</h4>
               <ul className={styles.simpleList}>
                 <li className={styles.emptyHint}>
-                  Your upcoming RSVPs will appear here.
+                  {isLoggedIn ? 
+                    <div>
+                      {hasRSVP ? <div>{events?.Event_Name}, {events?.Event_Location}</div> : <div>You Have not RSVP'd to an Event</div>}
+                        
+                    </div> 
+                    : 
+                    <div>Please Login First</div>}
                 </li>
               </ul>
 

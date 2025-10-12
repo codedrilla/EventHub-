@@ -19,6 +19,9 @@ public class UserDTO {
     }
     private int id;
 
+    public UserDTO() {
+        
+    }
 
     public UserDTO(int id, @NotBlank String firstname, @NotBlank String lastname, @NotBlank String email,
             @NotBlank String password, int type) {
